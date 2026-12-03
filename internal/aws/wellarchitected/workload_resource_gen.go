@@ -355,6 +355,64 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 				stringplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
+		// Property: PillarPriorities
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The priorities of the pillars, which are used to order items in the improvement plan. Each pillar is represented by its pillar ID.",
+		//	  "items": {
+		//	    "maxLength": 64,
+		//	    "minLength": 1,
+		//	    "type": "string"
+		//	  },
+		//	  "type": "array"
+		//	}
+		"pillar_priorities": schema.ListAttribute{ /*START ATTRIBUTE*/
+			ElementType: types.StringType,
+			Description: "The priorities of the pillars, which are used to order items in the improvement plan. Each pillar is represented by its pillar ID.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.List{ /*START VALIDATORS*/
+				listvalidator.ValueStringsAre(
+					stringvalidator.UTF8LengthBetween(1, 64),
+				),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+				listplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: ProfileArns
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The list of profile ARNs associated with the workload.",
+		//	  "items": {
+		//	    "maxLength": 2084,
+		//	    "minLength": 0,
+		//	    "pattern": "^arn:aws[-a-z]*:wellarchitected:[a-z]{2}(-gov)?-[a-z]+-\\d:\\d{12}:profile/[a-z0-9]+$",
+		//	    "type": "string"
+		//	  },
+		//	  "maxItems": 1,
+		//	  "minItems": 0,
+		//	  "type": "array"
+		//	}
+		"profile_arns": schema.ListAttribute{ /*START ATTRIBUTE*/
+			ElementType: types.StringType,
+			Description: "The list of profile ARNs associated with the workload.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.List{ /*START VALIDATORS*/
+				listvalidator.SizeBetween(0, 1),
+				listvalidator.ValueStringsAre(
+					stringvalidator.UTF8LengthBetween(0, 2084),
+					stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws[-a-z]*:wellarchitected:[a-z]{2}(-gov)?-[a-z]+-\\d:\\d{12}:profile/[a-z0-9]+$"), ""),
+				),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+				listplanmodifier.UseStateForUnknown(),
+				listplanmodifier.RequiresReplaceIfConfigured(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
 		// Property: ReviewOwner
 		// CloudFormation resource type schema:
 		//
@@ -531,6 +589,8 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 		"lenses":                             "Lenses",
 		"non_aws_regions":                    "NonAwsRegions",
 		"notes":                              "Notes",
+		"pillar_priorities":                  "PillarPriorities",
+		"profile_arns":                       "ProfileArns",
 		"review_owner":                       "ReviewOwner",
 		"tags":                               "Tags",
 		"trusted_advisor_integration_status": "TrustedAdvisorIntegrationStatus",

@@ -10,6 +10,8 @@ import (
 	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
+	"github.com/hashicorp/terraform-plugin-framework-validators/float64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -156,7 +158,7 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 		//	        "description": "Where the notification is sent.",
 		//	        "properties": {
 		//	          "Arn": {
-		//	            "description": "The ARN of the target. For sns, the ARN of the Amazon SNS topic. For slack and pagerduty, the ARN of a CloudWatch Omni integration.",
+		//	            "description": "The ARN of the target. For sns, the ARN of the Amazon SNS topic. For slack and pagerduty, the ARN of a CloudWatch Omni integration. For investigation, the ARN of an external agent integration in the same account and Region; the rule's StateValues must list one or more of WARNING, CRITICAL and NODATA.",
 		//	            "maxLength": 1024,
 		//	            "minLength": 1,
 		//	            "pattern": "^arn:.+$",
@@ -164,7 +166,7 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 		//	          },
 		//	          "Metadata": {
 		//	            "additionalProperties": false,
-		//	            "description": "Settings specific to the target, as key-value pairs (up to 20). The keys depend on the integration type. Not used for sns targets.",
+		//	            "description": "Settings specific to the target, as key-value pairs (up to 20). The keys depend on the integration type. Not used for sns and investigation targets.",
 		//	            "patternProperties": {
 		//	              "": {
 		//	                "maxLength": 1024,
@@ -174,11 +176,12 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 		//	            "type": "object"
 		//	          },
 		//	          "Type": {
-		//	            "description": "The target type. Valid values: sns, slack, pagerduty.",
+		//	            "description": "The target type. Valid values: sns, slack, pagerduty, investigation.",
 		//	            "enum": [
 		//	              "sns",
 		//	              "slack",
-		//	              "pagerduty"
+		//	              "pagerduty",
+		//	              "investigation"
 		//	            ],
 		//	            "type": "string"
 		//	          }
@@ -229,7 +232,7 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
 							// Property: Arn
 							"arn": schema.StringAttribute{ /*START ATTRIBUTE*/
-								Description: "The ARN of the target. For sns, the ARN of the Amazon SNS topic. For slack and pagerduty, the ARN of a CloudWatch Omni integration.",
+								Description: "The ARN of the target. For sns, the ARN of the Amazon SNS topic. For slack and pagerduty, the ARN of a CloudWatch Omni integration. For investigation, the ARN of an external agent integration in the same account and Region; the rule's StateValues must list one or more of WARNING, CRITICAL and NODATA.",
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
@@ -245,7 +248,7 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 							"metadata":          // Pattern: ""
 							schema.MapAttribute{ /*START ATTRIBUTE*/
 								ElementType: types.StringType,
-								Description: "Settings specific to the target, as key-value pairs (up to 20). The keys depend on the integration type. Not used for sns targets.",
+								Description: "Settings specific to the target, as key-value pairs (up to 20). The keys depend on the integration type. Not used for sns and investigation targets.",
 								Optional:    true,
 								Computed:    true,
 								PlanModifiers: []planmodifier.Map{ /*START PLAN MODIFIERS*/
@@ -254,7 +257,7 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 							}, /*END ATTRIBUTE*/
 							// Property: Type
 							"type": schema.StringAttribute{ /*START ATTRIBUTE*/
-								Description: "The target type. Valid values: sns, slack, pagerduty.",
+								Description: "The target type. Valid values: sns, slack, pagerduty, investigation.",
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
@@ -262,6 +265,7 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 										"sns",
 										"slack",
 										"pagerduty",
+										"investigation",
 									),
 									fwvalidators.NotNullString(),
 								}, /*END VALIDATORS*/
@@ -365,15 +369,171 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 		//
 		//	{
 		//	  "additionalProperties": false,
-		//	  "description": "The rule that defines how the alert is evaluated.",
+		//	  "description": "The rule that defines how the alert is evaluated. Specify exactly one of TelemetryRule and SloRule. An alert cannot change from one to the other: an update that does so fails. To change the kind, give the alert a new logical ID, so that CloudFormation creates a new alert and deletes the old one.",
 		//	  "oneOf": [
 		//	    {
 		//	      "required": [
 		//	        "TelemetryRule"
 		//	      ]
+		//	    },
+		//	    {
+		//	      "required": [
+		//	        "SloRule"
+		//	      ]
 		//	    }
 		//	  ],
 		//	  "properties": {
+		//	    "SloRule": {
+		//	      "additionalProperties": false,
+		//	      "description": "A rule on the burn rate or the error budget of a service level objective (SLO) in the same space as the alert.",
+		//	      "properties": {
+		//	        "Condition": {
+		//	          "additionalProperties": false,
+		//	          "description": "What changes the alert's state. Specify exactly one of BurnRate and ErrorBudget.",
+		//	          "oneOf": [
+		//	            {
+		//	              "required": [
+		//	                "BurnRate"
+		//	              ]
+		//	            },
+		//	            {
+		//	              "required": [
+		//	                "ErrorBudget"
+		//	              ]
+		//	            }
+		//	          ],
+		//	          "properties": {
+		//	            "BurnRate": {
+		//	              "additionalProperties": false,
+		//	              "anyOf": [
+		//	                {
+		//	                  "required": [
+		//	                    "WarningThreshold"
+		//	                  ]
+		//	                },
+		//	                {
+		//	                  "required": [
+		//	                    "CriticalThreshold"
+		//	                  ]
+		//	                }
+		//	              ],
+		//	              "description": "A burn-rate condition. With one window, the burn rate over WindowMinutes is compared with the thresholds. With ShortWindowMinutes as well, the lower of the two burn rates is compared, so the alert changes state only when both windows breach. Specify at least one of WarningThreshold and CriticalThreshold. Each is breached at or above its value.",
+		//	              "properties": {
+		//	                "CriticalThreshold": {
+		//	                  "description": "The alert is CRITICAL when the burn rate reaches this multiple of the sustainable rate. Greater than 0, and greater than WarningThreshold when both are set.",
+		//	                  "type": "number"
+		//	                },
+		//	                "ShortWindowMinutes": {
+		//	                  "description": "The short window of a pair, in minutes. A multiple of 5, from 5 through 10080, and shorter than WindowMinutes. Omit for a single window. Recommended pairs: 60/5, 360/30, 1440/60 and 4320/360.",
+		//	                  "maximum": 10080,
+		//	                  "minimum": 5,
+		//	                  "type": "integer"
+		//	                },
+		//	                "WarningThreshold": {
+		//	                  "description": "The alert is WARNING when the burn rate reaches this multiple of the sustainable rate. Greater than 0.",
+		//	                  "type": "number"
+		//	                },
+		//	                "WindowMinutes": {
+		//	                  "description": "The burn-rate window, in minutes. A multiple of 5, from 5 through 10080 (7 days). WindowMinutes x 60 must be at least Evaluation IntervalSeconds.",
+		//	                  "maximum": 10080,
+		//	                  "minimum": 5,
+		//	                  "type": "integer"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "WindowMinutes"
+		//	              ],
+		//	              "type": "object"
+		//	            },
+		//	            "ErrorBudget": {
+		//	              "additionalProperties": false,
+		//	              "anyOf": [
+		//	                {
+		//	                  "required": [
+		//	                    "WarningThreshold"
+		//	                  ]
+		//	                },
+		//	                {
+		//	                  "required": [
+		//	                    "CriticalThreshold"
+		//	                  ]
+		//	                }
+		//	              ],
+		//	              "description": "An error-budget condition on the share of the error budget used over the SLO's window, from 0 to 1. Specify at least one of WarningThreshold and CriticalThreshold. Each is breached at or above its value. A CriticalThreshold of 1 is breached when the SLO misses its target.",
+		//	              "properties": {
+		//	                "CriticalThreshold": {
+		//	                  "description": "The alert is CRITICAL when the used share reaches this value. Greater than 0, at most 1, and greater than WarningThreshold when both are set.",
+		//	                  "maximum": 1,
+		//	                  "type": "number"
+		//	                },
+		//	                "WarningThreshold": {
+		//	                  "description": "The alert is WARNING when the used share reaches this value. Greater than 0, at most 1.",
+		//	                  "maximum": 1,
+		//	                  "type": "number"
+		//	                }
+		//	              },
+		//	              "type": "object"
+		//	            }
+		//	          },
+		//	          "type": "object"
+		//	        },
+		//	        "Evaluation": {
+		//	          "additionalProperties": false,
+		//	          "description": "How often the alert is evaluated, and how long a change must last before the state changes.",
+		//	          "properties": {
+		//	            "IntervalSeconds": {
+		//	              "description": "The time between evaluations, in seconds. Valid values: 60, 120, 300, 600, 900, 1800, 3600.",
+		//	              "type": "integer"
+		//	            },
+		//	            "PendingDurationSeconds": {
+		//	              "description": "How long a threshold breach must last before the alert changes state, in seconds. Must be a multiple of IntervalSeconds. 0 changes state immediately.",
+		//	              "type": "integer"
+		//	            },
+		//	            "RecoveryDurationSeconds": {
+		//	              "description": "How long the result must stay within its thresholds before the alert returns to OK, in seconds. Must be a multiple of IntervalSeconds. 0 returns to OK immediately.",
+		//	              "type": "integer"
+		//	            }
+		//	          },
+		//	          "required": [
+		//	            "IntervalSeconds"
+		//	          ],
+		//	          "type": "object"
+		//	        },
+		//	        "NoData": {
+		//	          "additionalProperties": false,
+		//	          "description": "How the alert behaves when an evaluation returns no data. If omitted, the alert reports NODATA.",
+		//	          "properties": {
+		//	            "TreatAs": {
+		//	              "description": "The state to report when an evaluation returns no data. Valid values: OK, WARNING, CRITICAL, NODATA.",
+		//	              "enum": [
+		//	                "OK",
+		//	                "WARNING",
+		//	                "CRITICAL",
+		//	                "NODATA"
+		//	              ],
+		//	              "type": "string"
+		//	            }
+		//	          },
+		//	          "required": [
+		//	            "TreatAs"
+		//	          ],
+		//	          "type": "object"
+		//	        },
+		//	        "SloId": {
+		//	          "description": "The ID of the SLO. It must be in the same space as the alert.",
+		//	          "maxLength": 32,
+		//	          "minLength": 32,
+		//	          "pattern": "^[0-9a-f]{32}$",
+		//	          "type": "string"
+		//	        }
+		//	      },
+		//	      "required": [
+		//	        "SloId",
+		//	        "Condition",
+		//	        "Evaluation"
+		//	      ],
+		//	      "type": "object"
+		//	    },
 		//	    "TelemetryRule": {
 		//	      "additionalProperties": false,
 		//	      "description": "A rule that queries telemetry, evaluates the result against a condition, and sets how missing data is handled.",
@@ -492,13 +652,211 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 		//	      "type": "object"
 		//	    }
 		//	  },
-		//	  "required": [
-		//	    "TelemetryRule"
-		//	  ],
 		//	  "type": "object"
 		//	}
 		"rule": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: SloRule
+				"slo_rule": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: Condition
+						"condition": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: BurnRate
+								"burn_rate": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: CriticalThreshold
+										"critical_threshold": schema.Float64Attribute{ /*START ATTRIBUTE*/
+											Description: "The alert is CRITICAL when the burn rate reaches this multiple of the sustainable rate. Greater than 0, and greater than WarningThreshold when both are set.",
+											Optional:    true,
+											Computed:    true,
+											PlanModifiers: []planmodifier.Float64{ /*START PLAN MODIFIERS*/
+												float64planmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: ShortWindowMinutes
+										"short_window_minutes": schema.Int64Attribute{ /*START ATTRIBUTE*/
+											Description: "The short window of a pair, in minutes. A multiple of 5, from 5 through 10080, and shorter than WindowMinutes. Omit for a single window. Recommended pairs: 60/5, 360/30, 1440/60 and 4320/360.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.Int64{ /*START VALIDATORS*/
+												int64validator.Between(5, 10080),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+												int64planmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: WarningThreshold
+										"warning_threshold": schema.Float64Attribute{ /*START ATTRIBUTE*/
+											Description: "The alert is WARNING when the burn rate reaches this multiple of the sustainable rate. Greater than 0.",
+											Optional:    true,
+											Computed:    true,
+											PlanModifiers: []planmodifier.Float64{ /*START PLAN MODIFIERS*/
+												float64planmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: WindowMinutes
+										"window_minutes": schema.Int64Attribute{ /*START ATTRIBUTE*/
+											Description: "The burn-rate window, in minutes. A multiple of 5, from 5 through 10080 (7 days). WindowMinutes x 60 must be at least Evaluation IntervalSeconds.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.Int64{ /*START VALIDATORS*/
+												int64validator.Between(5, 10080),
+												fwvalidators.NotNullInt64(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+												int64planmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "A burn-rate condition. With one window, the burn rate over WindowMinutes is compared with the thresholds. With ShortWindowMinutes as well, the lower of the two burn rates is compared, so the alert changes state only when both windows breach. Specify at least one of WarningThreshold and CriticalThreshold. Each is breached at or above its value.",
+									Optional:    true,
+									Computed:    true,
+									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+										objectplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: ErrorBudget
+								"error_budget": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: CriticalThreshold
+										"critical_threshold": schema.Float64Attribute{ /*START ATTRIBUTE*/
+											Description: "The alert is CRITICAL when the used share reaches this value. Greater than 0, at most 1, and greater than WarningThreshold when both are set.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.Float64{ /*START VALIDATORS*/
+												float64validator.AtMost(1.000000),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.Float64{ /*START PLAN MODIFIERS*/
+												float64planmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: WarningThreshold
+										"warning_threshold": schema.Float64Attribute{ /*START ATTRIBUTE*/
+											Description: "The alert is WARNING when the used share reaches this value. Greater than 0, at most 1.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.Float64{ /*START VALIDATORS*/
+												float64validator.AtMost(1.000000),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.Float64{ /*START PLAN MODIFIERS*/
+												float64planmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "An error-budget condition on the share of the error budget used over the SLO's window, from 0 to 1. Specify at least one of WarningThreshold and CriticalThreshold. Each is breached at or above its value. A CriticalThreshold of 1 is breached when the SLO misses its target.",
+									Optional:    true,
+									Computed:    true,
+									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+										objectplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "What changes the alert's state. Specify exactly one of BurnRate and ErrorBudget.",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.Object{ /*START VALIDATORS*/
+								fwvalidators.NotNullObject(),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: Evaluation
+						"evaluation": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: IntervalSeconds
+								"interval_seconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
+									Description: "The time between evaluations, in seconds. Valid values: 60, 120, 300, 600, 900, 1800, 3600.",
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.Int64{ /*START VALIDATORS*/
+										fwvalidators.NotNullInt64(),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+										int64planmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: PendingDurationSeconds
+								"pending_duration_seconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
+									Description: "How long a threshold breach must last before the alert changes state, in seconds. Must be a multiple of IntervalSeconds. 0 changes state immediately.",
+									Optional:    true,
+									Computed:    true,
+									PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+										int64planmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: RecoveryDurationSeconds
+								"recovery_duration_seconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
+									Description: "How long the result must stay within its thresholds before the alert returns to OK, in seconds. Must be a multiple of IntervalSeconds. 0 returns to OK immediately.",
+									Optional:    true,
+									Computed:    true,
+									PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+										int64planmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "How often the alert is evaluated, and how long a change must last before the state changes.",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.Object{ /*START VALIDATORS*/
+								fwvalidators.NotNullObject(),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: NoData
+						"no_data": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: TreatAs
+								"treat_as": schema.StringAttribute{ /*START ATTRIBUTE*/
+									Description: "The state to report when an evaluation returns no data. Valid values: OK, WARNING, CRITICAL, NODATA.",
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.String{ /*START VALIDATORS*/
+										stringvalidator.OneOf(
+											"OK",
+											"WARNING",
+											"CRITICAL",
+											"NODATA",
+										),
+										fwvalidators.NotNullString(),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+										stringplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "How the alert behaves when an evaluation returns no data. If omitted, the alert reports NODATA.",
+							Optional:    true,
+							Computed:    true,
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: SloId
+						"slo_id": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "The ID of the SLO. It must be in the same space as the alert.",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.String{ /*START VALIDATORS*/
+								stringvalidator.UTF8LengthBetween(32, 32),
+								stringvalidator.RegexMatches(regexp.MustCompile("^[0-9a-f]{32}$"), ""),
+								fwvalidators.NotNullString(),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+								stringplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "A rule on the burn rate or the error budget of a service level objective (SLO) in the same space as the alert.",
+					Optional:    true,
+					Computed:    true,
+					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+						objectplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
 				// Property: TelemetryRule
 				"telemetry_rule": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
@@ -569,7 +927,14 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 								}, /*END ATTRIBUTE*/
 							}, /*END SCHEMA*/
 							Description: "The thresholds that set the alert's state. Specify at least one of WarningThreshold and CriticalThreshold.",
-							Required:    true,
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.Object{ /*START VALIDATORS*/
+								fwvalidators.NotNullObject(),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
 						}, /*END ATTRIBUTE*/
 						// Property: Evaluation
 						"evaluation": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
@@ -577,7 +942,14 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 								// Property: IntervalSeconds
 								"interval_seconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
 									Description: "The time between evaluations, in seconds. Valid values: 30, 60, 120, 300, 600, 900, 1800, 3600.",
-									Required:    true,
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.Int64{ /*START VALIDATORS*/
+										fwvalidators.NotNullInt64(),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+										int64planmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
 								}, /*END ATTRIBUTE*/
 								// Property: PendingDurationSeconds
 								"pending_duration_seconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
@@ -599,7 +971,14 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 								}, /*END ATTRIBUTE*/
 							}, /*END SCHEMA*/
 							Description: "How often the alert is evaluated, and how long a change must last before the state changes.",
-							Required:    true,
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.Object{ /*START VALIDATORS*/
+								fwvalidators.NotNullObject(),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
 						}, /*END ATTRIBUTE*/
 						// Property: NoData
 						"no_data": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
@@ -636,32 +1015,53 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 								// Property: Expression
 								"expression": schema.StringAttribute{ /*START ATTRIBUTE*/
 									Description: "The query expression. For PromQL, the series value is returned in a field named value.",
-									Required:    true,
+									Optional:    true,
+									Computed:    true,
 									Validators: []validator.String{ /*START VALIDATORS*/
 										stringvalidator.UTF8LengthBetween(1, 10000),
+										fwvalidators.NotNullString(),
 									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+										stringplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
 								}, /*END ATTRIBUTE*/
 								// Property: Language
 								"language": schema.StringAttribute{ /*START ATTRIBUTE*/
 									Description: "The query language. Valid values: SQL, PROMQL.",
-									Required:    true,
+									Optional:    true,
+									Computed:    true,
 									Validators: []validator.String{ /*START VALIDATORS*/
 										stringvalidator.OneOf(
 											"SQL",
 											"PROMQL",
 										),
+										fwvalidators.NotNullString(),
 									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+										stringplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
 								}, /*END ATTRIBUTE*/
 							}, /*END SCHEMA*/
 							Description: "The query the alert runs, and the language it is written in.",
-							Required:    true,
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.Object{ /*START VALIDATORS*/
+								fwvalidators.NotNullObject(),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
 						}, /*END ATTRIBUTE*/
 					}, /*END SCHEMA*/
 					Description: "A rule that queries telemetry, evaluates the result against a condition, and sets how missing data is handled.",
-					Required:    true,
+					Optional:    true,
+					Computed:    true,
+					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+						objectplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
 			}, /*END SCHEMA*/
-			Description: "The rule that defines how the alert is evaluated.",
+			Description: "The rule that defines how the alert is evaluated. Specify exactly one of TelemetryRule and SloRule. An alert cannot change from one to the other: an update that does so fails. To change the kind, give the alert a new logical ID, so that CloudFormation creates a new alert and deletes the old one.",
 			Required:    true,
 		}, /*END ATTRIBUTE*/
 		// Property: SpaceId
@@ -784,7 +1184,7 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 	}
 
 	schema := schema.Schema{
-		Description: "Resource Type definition for AWS::CloudWatch::Alert. An alert runs a SQL or PromQL query in a CloudWatch Omni space on a fixed interval, compares the result against warning and critical thresholds, and sends notifications to Amazon SNS topics or integrations when its state changes.",
+		Description: "Resource Type definition for AWS::CloudWatch::Alert. An alert runs a SQL or PromQL query in a CloudWatch Omni space on a fixed interval, or reads the burn rate or error budget of a service level objective (SLO), compares the result against warning and critical thresholds, and sends notifications to Amazon SNS topics or integrations, or requests an investigation, when its state changes.",
 		Version:     1,
 		Attributes:  attributes,
 	}
@@ -809,11 +1209,13 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 		"account_id":                "AccountId",
 		"alert_id":                  "AlertId",
 		"arn":                       "Arn",
+		"burn_rate":                 "BurnRate",
 		"comparator":                "Comparator",
 		"condition":                 "Condition",
 		"created_at":                "CreatedAt",
 		"critical_threshold":        "CriticalThreshold",
 		"description":               "Description",
+		"error_budget":              "ErrorBudget",
 		"evaluation":                "Evaluation",
 		"expression":                "Expression",
 		"interval_seconds":          "IntervalSeconds",
@@ -829,6 +1231,9 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 		"query":                     "Query",
 		"recovery_duration_seconds": "RecoveryDurationSeconds",
 		"rule":                      "Rule",
+		"short_window_minutes":      "ShortWindowMinutes",
+		"slo_id":                    "SloId",
+		"slo_rule":                  "SloRule",
 		"space_id":                  "SpaceId",
 		"state_values":              "StateValues",
 		"tags":                      "Tags",
@@ -842,6 +1247,7 @@ func alertResource(ctx context.Context) (resource.Resource, error) {
 		"updated_at":                "UpdatedAt",
 		"value":                     "Value",
 		"warning_threshold":         "WarningThreshold",
+		"window_minutes":            "WindowMinutes",
 	})
 
 	opts = opts.WithCreateTimeoutInMinutes(0).WithDeleteTimeoutInMinutes(0)
