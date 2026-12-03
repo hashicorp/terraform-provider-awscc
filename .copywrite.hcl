@@ -10,7 +10,6 @@ project {
   # Supports doublestar glob patterns for more flexibility in defining which
   # files or folders should be ignored
   header_ignore = [
-    "internal/provider/generators/allschemas/*.hcl",
     "internal/provider/import_examples_gen.json",
     "examples/list-resources/*/*.tfquery.hcl",
     "examples/resources/*/import.sh",
