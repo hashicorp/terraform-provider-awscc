@@ -165,5 +165,3 @@ for the full reason taxonomy and `-recheck`.
   task-oriented runbooks.
 - **Suppression/freeze spec:**
   [suppressed-and-frozen.md](../../../contributing/docs/suppressed-and-frozen.md).
-- **Legacy removal plan:**
-  [removing-the-legacy-generation-process.md](../../../contributing/docs/removing-the-legacy-generation-process.md).
