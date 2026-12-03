@@ -1,0 +1,1 @@
+$ terraform import awscc_amplifygen3_domain_association.example "domain_association_arn"

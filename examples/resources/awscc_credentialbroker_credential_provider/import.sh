@@ -1,0 +1,1 @@
+$ terraform import awscc_credentialbroker_credential_provider.example "credential_provider_arn"
