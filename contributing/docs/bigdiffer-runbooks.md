@@ -222,6 +222,6 @@ When bigdiffer fully replaces the legacy process, retire the legacy generator ta
 
 * **Detected changes — new / changed / unchanged / frozen / missing.** Every type is generate-and-compile-gated every run; New and Changed also refresh their schema bytes from AWS, Unchanged only re-verifies the machinery still produces the same output, Frozen (pinned via `frozen_since`) are never re-evaluated, and Missing means discovery could not describe the type.
 * **Per-type lines** for anything frozen or suppressed, with the policy summary and reason — your issue-filing worklist. `-sync` also repeats these as an action-item recap at the end of the run.
-* **Anomalies** — retained-but-unexplained rows (in the overlay, gone from AWS, with no `frozen_since`/`non_provisionable`/checkout pin), duplicate blocks, and naming-invariant violations. Investigate these before merging.
+* **Anomalies** — retained-but-unexplained rows (in the overlay, gone from AWS, with no `frozen_since`/`non_provisionable`), duplicate blocks, and naming-invariant violations. Investigate these before merging.
 
 Full output — including the external tools' per-file lines — is written to a gitignored `.bigdiffer-<command>.log`; the console shows only the structural lines above.

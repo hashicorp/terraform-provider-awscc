@@ -4,7 +4,7 @@
 # Suppressed and frozen: what the knobs mean, and what they should mean
 
 `all_schemas.hcl` has five levers for excluding a type (or one artifact of a
-type) from generation, plus a sixth external one (the checkout file). None of
+type) from generation. None of
 them currently record *why* they were pulled. This doc has two parts:
 
 - **Part 1** describes exactly where things stand today, grounded in the real
@@ -44,7 +44,6 @@ them currently record *why* they were pulled. This doc has two parts:
 | `non_provisionable` | bool | whole type | annotation only: AWS lists the type but it cannot actually be provisioned (no generation impact) |
 | `suppression_reason_resource` / `_singular_data_source` / `_plural_data_source` | string | one artifact each | one reason per artifact, not one shared field — see below |
 | `frozen_reason` | string | whole type | why the schema is pinned; independent of any artifact's own reason |
-| `internal/update/suppressions_checkout.txt` | file, external | whole type | a separate, older mechanism: pins specific `internal/service/cloudformation/schemas/AWS_*.json` files via `git checkout` so a refresh keeps last-good bytes. Orthogonal to everything above; read-only cross-reference in bigdiffer today (see `bigdiffer-design.md` §5 and "Deferred and future work" for the planned fold into `frozen_since`) |
 
 One structural fact shapes everything else: a resource, its singular data
 source, and its plural data source are generated from **the same schema file**.
@@ -384,10 +383,6 @@ re-probe against, never silently guessed over.
 
 ### What does not change
 
-- The checkout file (`suppressions_checkout.txt`) remains a separate, read-only
-  cross-reference, exactly as documented in `bigdiffer-design.md` §5. Folding
-  it into `frozen_since` is unrelated to this spec and stays a future migration.
-  `-recheck` does not touch it.
 - `non_provisionable` remains a bare annotation with no generation effect and no
   reason requirement (it says AWS lists the type as un-provisionable, not that
   bigdiffer failed to generate it).

@@ -28,8 +28,8 @@ default: build
 all: schemas resources singular-data-sources plural-data-sources build docs-all ## Generate all schemas, resources, data sources, documentation, and build the provider
 
 # NOTE: The schema/generation targets below (schemas, resources,
-# singular-data-sources, plural-data-sources, cleanschemas, suppressions,
-# biglister, docs-*) are the LEGACY generation path. The current weekly process
+# singular-data-sources, plural-data-sources, cleanschemas, biglister,
+# docs-*) are the LEGACY generation path. The current weekly process
 # uses `go run ./internal/tools/bigdiffer -sync` (+ `-docs`); see
 # contributing/docs/bigdiffer-runbooks.md. These targets are
 # retained as a fallback and are slated for removal after a few clean cycles.
@@ -368,19 +368,6 @@ cleanschemas: ## Clean generated schema files
 	@echo "==> Cleaning generated schema files..."
 	rm internal/service/cloudformation/schemas/AWS_*.json
 
-suppressions: ## Checkout suppressed schema files
-	@echo "==> Checking out suppressions..."
-	@echo "==> Currently updates to some schemas should be suppressed as they have changes which"
-	@echo "==> prevent Terraform schema generation (or they no longer exist and are pending major version removal)"
-	@echo "==> Add any new suppressions to the internal/update/suppressions_checkout.txt file"
-	@SUPPRESSION_FILES=$$(grep -v '^#' internal/update/suppressions_checkout.txt | grep -v '^$$' | tr '\n' ' '); \
-	if [ -n "$$SUPPRESSION_FILES" ]; then \
-		echo "==> Reverting $$(echo $$SUPPRESSION_FILES | wc -w | tr -d ' ') suppressed schema files..."; \
-		git checkout $$SUPPRESSION_FILES; \
-	else \
-		echo "==> No suppressions found"; \
-	fi
-
 biglister: prereq-go ## List all resources and data sources
 	@echo "==> Listing all currently available resources and data sources..."
 	@OUTPUT_FILE="internal/provider/generators/allschemas/available_schemas.$$(date -u -I).hcl"; \
@@ -440,7 +427,6 @@ biglister: prereq-go ## List all resources and data sources
 .PHONY: schemas
 .PHONY: singular-data-sources
 .PHONY: smoke
-.PHONY: suppressions
 .PHONY: test
 .PHONY: testacc
 .PHONY: tools
