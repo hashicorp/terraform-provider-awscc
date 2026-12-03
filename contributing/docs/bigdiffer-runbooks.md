@@ -157,7 +157,7 @@ The job: not "would regenerating break anything," but "is `all_schemas.hcl` itse
 make bigdiffer-lint
 ```
 
-Re-sorts and re-formats the overlay against itself and fails if the committed file isn't already that shape, if `registrations_gen.go` is stale relative to the overlay, or if any suppressed/frozen fact has no reason recorded. It also flags (advisory, not a failure) any retained row with nothing explaining why it's still there. Offline, writes nothing — CI runs this on every PR.
+Re-sorts and re-formats the overlay against itself and fails if the committed file isn't already that shape, if `registrations_gen.go` is missing or stale relative to the overlay, or if any suppressed/frozen fact has no reason recorded. It also flags (advisory, not a failure) any retained row with nothing explaining why it's still there. Offline, writes nothing — CI runs this on every PR.
 
 A formatting or registration-staleness failure is fixed as a side effect of any real `-sync`/`-reconcile` run; there is no separate "just fix the formatting" command. For a reason-less suppression or freeze, see [Revisiting an old suppression or freeze](#revisiting-an-old-suppression-or-freeze).
 

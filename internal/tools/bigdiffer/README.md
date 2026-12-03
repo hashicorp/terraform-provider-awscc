@@ -111,8 +111,8 @@ Flags:
   default; use this directly for an examples-only or doc-template change, or
   to finish a run that failed only at the documentation step
 - `-lint` — verify `all_schemas.hcl` is normalized (sorted, canonical, correct
-  count header) and anomaly-free, and that `registrations_gen.go` is up to
-  date; offline, writes nothing, suitable for CI
+  count header) and anomaly-free, and that `registrations_gen.go` exists and is
+  up to date; offline, writes nothing, suitable for CI
 - `-recheck` — re-probe every suppressed/frozen row with no recorded reason (or
   one tagged `unknown`) and propose a reclassification; offline except reading
   the committed schema cache, never writes `all_schemas.hcl`
@@ -131,7 +131,9 @@ Flags:
   gate promotes this run (a type whose regenerated output differs from
   committed and compiles is promoted too, so a machinery change self-heals
   across the corpus)
-- `internal/provider/registrations_gen.go` — the blank-import registration file
+- `internal/provider/registrations_gen.go` — the blank-import file that registers
+  every resource and data source with the provider (the only registration
+  mechanism)
 - `internal/provider/import_examples_gen.json` — the import-examples aggregate
 - `CHANGELOG.md` — a `FEATURES:` draft for newly user-visible artifacts
 - `examples/**`, `docs/**` — regenerated documentation, unless `-no-docs`
@@ -160,7 +162,7 @@ for the full reason taxonomy and `-recheck`.
   deferred-work list.
 - **Runbooks:**
   [bigdiffer-runbooks.md](../../../contributing/docs/bigdiffer-runbooks.md) —
-  task-oriented runbooks, plus the legacy fallback.
+  task-oriented runbooks.
 - **Suppression/freeze spec:**
   [suppressed-and-frozen.md](../../../contributing/docs/suppressed-and-frozen.md).
 - **Legacy removal plan:**
