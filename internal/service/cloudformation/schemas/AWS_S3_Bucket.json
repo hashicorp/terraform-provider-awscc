@@ -1987,6 +1987,14 @@
       "description": "",
       "type": "string"
     },
+    "DefaultStorageClass": {
+      "description": "",
+      "type": "string",
+      "enum": [
+        "STANDARD",
+        "INTELLIGENT_TIERING"
+      ]
+    },
     "WebsiteConfiguration": {
       "description": "Information used to configure the bucket as a static website. For more information, see [Hosting Websites on Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/dev/WebsiteHosting.html).",
       "$ref": "#/definitions/WebsiteConfiguration"
