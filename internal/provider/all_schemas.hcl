@@ -4816,15 +4816,21 @@ resource_schema "aws_iotcoredeviceadvisor_suite_definition" {
 
 resource_schema "aws_iotevents_alarm_model" {
   cloudformation_type_name = "AWS::IoTEvents::AlarmModel"
+  frozen_reason            = "manual: withdrawn from AWS, pending major-version removal"
+  frozen_since             = "2026-12-03"
   non_provisionable        = true
 }
 
 resource_schema "aws_iotevents_detector_model" {
   cloudformation_type_name = "AWS::IoTEvents::DetectorModel"
+  frozen_reason            = "manual: withdrawn from AWS, pending major-version removal"
+  frozen_since             = "2026-12-03"
 }
 
 resource_schema "aws_iotevents_input" {
   cloudformation_type_name = "AWS::IoTEvents::Input"
+  frozen_reason            = "manual: withdrawn from AWS, pending major-version removal"
+  frozen_since             = "2026-12-03"
 }
 
 resource_schema "aws_iotfleethub_application" {
