@@ -22,10 +22,6 @@ and gets fixed, not papered over.
   what's left to do:** see
   [bigdiffer-design.md](../../../contributing/docs/bigdiffer-design.md).
 
-> Note: there is also a `make bigdiffer` target that only prints the raw `diff`
-> between two dated `available_schemas` files. It is unrelated and slated for
-> removal; this tool replaces it.
-
 ## Usage
 
 ```sh
