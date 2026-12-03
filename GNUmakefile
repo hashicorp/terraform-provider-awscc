@@ -312,10 +312,6 @@ prereq-go: # If $(GO_VER) is not installed, install it
 		echo "make: $(GO_VER) ready" ; \
 	fi
 
-update: prereq-go ## Update Schema
-	echo "==> Updating Schema..."
-	$(GO_VER) run $$(find internal/update -name "*.go" -not -name "*_test.go")
-
 check-startup-errors: prereq-go ## Build with writeerrors tag and run terraform plan against a minimal data source config
 	@echo "==> Installing provider with writeerrors tag..."
 	$(GO_VER) install -tags writeerrors .
@@ -430,4 +426,3 @@ biglister: prereq-go ## List all resources and data sources
 .PHONY: test
 .PHONY: testacc
 .PHONY: tools
-.PHONY: update
