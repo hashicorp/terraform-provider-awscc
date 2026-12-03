@@ -14,7 +14,6 @@ Pick the runbook for the job you're doing — they are independent, not sequenti
 * [Testing after a Go dependency or version bump](#testing-after-a-go-dependency-or-version-bump)
 * [Checking the overlay's bookkeeping](#checking-the-overlays-bookkeeping)
 * [Revisiting an old suppression or freeze](#revisiting-an-old-suppression-or-freeze)
-* [Fallback: the legacy process](#fallback-the-legacy-process)
 * [Reading the report](#reading-the-report)
 <!--mdtoc: end-->
 
@@ -185,32 +184,6 @@ GOTOOLCHAIN=go$(cat .go-version) go run ./internal/tools/bigdiffer -recheck -rec
 Useful after an engine change, a suppression whose upstream AWS issue you believe was fixed, a periodic audit of old freezes, or when a `-sync`/`-reconcile` reports a new `generation_failed` suppression on a multi-artifact type.
 
 Review the proposals and apply the ones you accept by hand-editing `all_schemas.hcl` (clearing `suppress_*_generation`/`frozen_since`, or updating the `*_reason`/`frozen_reason` text) — `-recheck` never edits the file itself. See [suppressed-and-frozen.md](suppressed-and-frozen.md#-recheck-re-probe-and-fill-gaps) for the full reason taxonomy.
-
-**End of runbook.**
-
----
-
-## Fallback: the legacy process
-
-The job: bigdiffer is unavailable or misbehaving, and the weekly release still needs to ship.
-
-The legacy machinery is intact and unaffected by bigdiffer, and produces the same result. Follow [generating-the-provider.md](generating-the-provider.md) instead (`make cleanschemas suppressions schemas`, `make biglister`, `make resources`, `make singular-data-sources plural-data-sources`, `make docs-all`, …), and commit with the legacy `make commit*` targets.
-
-The two paths interoperate:
-
-* The schema cache (`internal/service/cloudformation/schemas/*.json`) and the overlay (`all_schemas.hcl`) use the identical on-disk format, so artifacts produced by one are consumed unchanged by the other. No conversion is needed.
-* Before committing a legacy-only run, delete bigdiffer's registration file so registration comes solely from the regenerated legacy directive files (both may coexist during the transition):
-
-  ```sh
-  rm -f internal/provider/registrations_gen.go
-  ```
-
-  `make resources` regenerates `internal/provider/resources.go` (and the data-source equivalents) with every current type, so the legacy path is self-contained.
-
-When bigdiffer fully replaces the legacy process, retire the legacy generator targets and the `make commit*` targets along with it.
-
-> [!NOTE]
-> The legacy `make bigdiffer` target is an unrelated helper that `diff`s dated `available_schemas.<date>.hcl` snapshots — not the `internal/tools/bigdiffer` tool described here.
 
 **End of runbook.**
 

@@ -16,7 +16,7 @@ them currently record *why* they were pulled. This doc has two parts:
 
 <!--mdtoc: begin-->
 - [Part 1 — Where we are](#part-1--where-we-are)
-    - [The six levers](#the-six-levers)
+    - [The five levers](#the-five-levers)
     - [How each lever gets set today](#how-each-lever-gets-set-today)
     - [What the real overlay looks like](#what-the-real-overlay-looks-like)
     - [What we don't know](#what-we-dont-know)
@@ -33,7 +33,7 @@ them currently record *why* they were pulled. This doc has two parts:
 
 ## Part 1 — Where we are
 
-### The six levers
+### The five levers
 
 | Lever | Type | Scope | Meaning today |
 |---|---|---|---|
@@ -60,6 +60,13 @@ travel together. The singular data source has no such coupling — it is
 independent of both.
 
 ### How each lever gets set today
+
+> [!NOTE]
+> The three legacy mechanisms described first below (`make biglister` with
+> `generators/allschemas`, the manual `generating-the-provider.md` process, and
+> `internal/update`) have since been removed; bigdiffer is the only way levers
+> get set now. Their descriptions are kept because they explain how the
+> existing reason-less rows came about.
 
 **The legacy AWS → available-schemas transform (`make biglister`,
 `generators/allschemas/allschemas.go`).** Before generation is ever attempted,
