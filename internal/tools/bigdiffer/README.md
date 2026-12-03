@@ -124,7 +124,6 @@ Flags:
   suppression/freeze, not just the reason-less/unknown backlog — revisit an
   old, already-explained decision on demand
 - `-all-schemas` — overlay path (default `internal/provider/all_schemas.hcl`)
-- `-checkout` — `suppressions_checkout.txt` path (cross-referenced, never modified)
 
 ## What it touches
 

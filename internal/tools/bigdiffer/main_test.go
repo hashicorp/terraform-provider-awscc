@@ -79,9 +79,8 @@ func TestNormalize(t *testing.T) {
 	t.Parallel()
 
 	overlay := testOverlay()
-	checkout := map[string]bool{} // Old::Gone intentionally NOT pinned.
 
-	out, report, err := normalize(overlay, testBase(), testPrevious(), checkout)
+	out, report, err := normalize(overlay, testBase(), testPrevious())
 	if err != nil {
 		t.Fatalf("normalize: %v", err)
 	}
@@ -169,13 +168,12 @@ func TestNormalizeIdempotent(t *testing.T) {
 	t.Parallel()
 
 	overlay := testOverlay()
-	checkout := map[string]bool{}
 
-	first, _, err := normalize(overlay, testBase(), testPrevious(), checkout)
+	first, _, err := normalize(overlay, testBase(), testPrevious())
 	if err != nil {
 		t.Fatalf("first normalize: %v", err)
 	}
-	second, _, err := normalize(first, testBase(), testPrevious(), checkout)
+	second, _, err := normalize(first, testBase(), testPrevious())
 	if err != nil {
 		t.Fatalf("second normalize: %v", err)
 	}
@@ -196,24 +194,6 @@ func TestExpectedLabel(t *testing.T) {
 	}
 }
 
-func TestCheckoutPinSuppressesAnomaly(t *testing.T) {
-	t.Parallel()
-
-	overlay := testOverlay()
-	checkout := map[string]bool{"AWS::Old::Gone": true}
-
-	_, report, err := normalize(overlay, testBase(), testPrevious(), checkout)
-	if err != nil {
-		t.Fatalf("normalize: %v", err)
-	}
-	if len(report.Retained) != 1 {
-		t.Errorf("Retained = %+v, want 1", report.Retained)
-	}
-	if len(report.UnexplainedRetained) != 0 {
-		t.Errorf("UnexplainedRetained = %+v, want 0 (Old::Gone is pinned)", report.UnexplainedRetained)
-	}
-}
-
 func TestPreservesCommentsAndCommentedBlocks(t *testing.T) {
 	t.Parallel()
 
@@ -221,6 +201,7 @@ func TestPreservesCommentsAndCommentedBlocks(t *testing.T) {
 # note two
 resource_schema "aws_svc_kept" {
   cloudformation_type_name = "AWS::Svc::Kept"
+  non_provisionable        = true
 }`
 	commentedOutBlock := `# This resource was not present in the 01/01/2026 refresh
 #resource_schema "aws_svc_gone" {
@@ -239,9 +220,8 @@ resource_schema "aws_svc_kept" {
 	base := []resourceRow{
 		{ResourceTypeName: "aws_svc_alpha", CloudFormationTypeName: "AWS::Svc::Alpha"},
 	}
-	checkout := map[string]bool{"AWS::Svc::Kept": true}
 
-	out, report, err := normalize(overlay, base, nil, checkout)
+	out, report, err := normalize(overlay, base, nil)
 	if err != nil {
 		t.Fatalf("normalize: %v", err)
 	}
@@ -269,7 +249,7 @@ resource_schema "aws_svc_kept" {
 		prev = idx
 	}
 
-	// Kept is retained (not in base) but pinned, so no anomaly.
+	// Kept is retained (not in base) but non_provisionable, so no anomaly.
 	if len(report.Retained) != 1 || report.Retained[0].cfn != "AWS::Svc::Kept" {
 		t.Errorf("Retained = %+v, want [AWS::Svc::Kept]", report.Retained)
 	}
@@ -278,7 +258,7 @@ resource_schema "aws_svc_kept" {
 	}
 
 	// Idempotent.
-	again, _, err := normalize(out, base, nil, checkout)
+	again, _, err := normalize(out, base, nil)
 	if err != nil {
 		t.Fatalf("second normalize: %v", err)
 	}
@@ -301,7 +281,7 @@ func TestDetectsDuplicateLiveBlocks(t *testing.T) {
 		{ResourceTypeName: "aws_svc_thing", CloudFormationTypeName: "AWS::Svc::Thing"},
 	}
 
-	_, report, err := normalize(overlay, base, nil, map[string]bool{})
+	_, report, err := normalize(overlay, base, nil)
 	if err != nil {
 		t.Fatalf("normalize: %v", err)
 	}
@@ -358,7 +338,7 @@ func TestFrozenAndNonProvisionableSuppressAnomaly(t *testing.T) {
 		strings.Join([]string{frozen, nonprov, orphan}, "\n\n") + "\n"
 
 	// Empty base: every row is retained.
-	out, report, err := normalize(overlay, nil, nil, map[string]bool{})
+	out, report, err := normalize(overlay, nil, nil)
 	if err != nil {
 		t.Fatalf("normalize: %v", err)
 	}
@@ -371,7 +351,7 @@ func TestFrozenAndNonProvisionableSuppressAnomaly(t *testing.T) {
 	}
 
 	// Idempotent.
-	again, _, err := normalize(out, nil, nil, map[string]bool{})
+	again, _, err := normalize(out, nil, nil)
 	if err != nil {
 		t.Fatalf("second normalize: %v", err)
 	}
@@ -420,7 +400,7 @@ func TestReasonlessSuppressionAnomaly(t *testing.T) {
 		{ResourceTypeName: "aws_svc_clean", CloudFormationTypeName: "AWS::Svc::Clean"},
 	}
 
-	_, report, err := normalize(overlay, base, nil, map[string]bool{})
+	_, report, err := normalize(overlay, base, nil)
 	if err != nil {
 		t.Fatalf("normalize: %v", err)
 	}

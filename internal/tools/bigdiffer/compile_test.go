@@ -288,7 +288,7 @@ func TestProjectRows(t *testing.T) {
 		},
 	}
 
-	rows, err := projectRows(overlay, base, map[string]bool{}, decisions)
+	rows, err := projectRows(overlay, base, decisions)
 	if err != nil {
 		t.Fatalf("projectRows: %v", err)
 	}
@@ -316,7 +316,7 @@ func TestProjectRowsAddsNewRow(t *testing.T) {
 		"AWS::EC2::NewThing": {addBlock: true},
 	}
 
-	rows, err := projectRows(overlay, base, map[string]bool{}, decisions)
+	rows, err := projectRows(overlay, base, decisions)
 	if err != nil {
 		t.Fatalf("projectRows: %v", err)
 	}

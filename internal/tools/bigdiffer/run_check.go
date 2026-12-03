@@ -38,14 +38,10 @@ import (
 // diffing), so it stays opt-in until proven fast/stable enough to run on
 // every PR — the cheap tier (import_examples_gen.json freshness) already
 // runs unconditionally and is what -check's CI wiring (item 5) uses today.
-func runCheck(ctx context.Context, allSchemasPath, checkoutPath string, fullDocs bool) error {
+func runCheck(ctx context.Context, allSchemasPath string, fullDocs bool) error {
 	cfg, overlayRows, err := loadOverlay(allSchemasPath)
 	if err != nil {
 		return err
-	}
-	checkout, err := parseCheckout(checkoutPath)
-	if err != nil {
-		return fmt.Errorf("reading checkout %s: %w", checkoutPath, err)
 	}
 
 	cands, frozenSkipped, cacheMissSkipped := reconcileCandidates(overlayRows, cfg.cacheDir)
@@ -60,7 +56,7 @@ func runCheck(ctx context.Context, allSchemasPath, checkoutPath string, fullDocs
 	// Identical to runReconcile: overlayRows doubles as the offline row
 	// source's own "base" for projectRows (compile.go) — offline, there is
 	// nothing fresher than what is already committed.
-	settled, err := settleBatch(ctx, cfg, cands, nil, string(overlayContent), overlayRows, checkout, today)
+	settled, err := settleBatch(ctx, cfg, cands, nil, string(overlayContent), overlayRows, today)
 	if err != nil {
 		return err
 	}
@@ -128,7 +124,7 @@ func runCheck(ctx context.Context, allSchemasPath, checkoutPath string, fullDocs
 	// already gated on committed-vs-staged cache drift — see
 	// diffImportExamples' own doc comment for why that makes the two
 	// equivalent whenever this line is even reached.
-	if diff, err := diffImportExamples(cfg, string(overlayContent), overlayRows, checkout, settled.decisions); err != nil {
+	if diff, err := diffImportExamples(cfg, string(overlayContent), overlayRows, settled.decisions); err != nil {
 		return fmt.Errorf("checking import examples freshness: %w", err)
 	} else if diff != "" {
 		problems = append(problems, diff)
@@ -143,7 +139,7 @@ func runCheck(ctx context.Context, allSchemasPath, checkoutPath string, fullDocs
 	// terraform providers schema -json call), so every cheaper, offline
 	// check above gets a chance to fail first and skip paying for it.
 	if fullDocs {
-		rows, err := projectRows(string(overlayContent), overlayRows, checkout, settled.decisions)
+		rows, err := projectRows(string(overlayContent), overlayRows, settled.decisions)
 		if err != nil {
 			return fmt.Errorf("projecting rows for the full-tier docs check: %w", err)
 		}
@@ -184,8 +180,8 @@ func runCheck(ctx context.Context, allSchemasPath, checkoutPath string, fullDocs
 // also drifted, this diff will not additionally enumerate the import-examples
 // mismatch that round (diffStagedTrees' cache diff already reported it) —
 // both converge to clean after one real -reconcile + commit either way.
-func diffImportExamples(cfg config, overlayContent string, base []resourceRow, checkout map[string]bool, decisions map[string]policyDecision) (string, error) {
-	rows, err := projectRows(overlayContent, base, checkout, decisions)
+func diffImportExamples(cfg config, overlayContent string, base []resourceRow, decisions map[string]policyDecision) (string, error) {
+	rows, err := projectRows(overlayContent, base, decisions)
 	if err != nil {
 		return "", fmt.Errorf("projecting rows: %w", err)
 	}

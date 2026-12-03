@@ -15,7 +15,7 @@ import (
 // runLint verifies all_schemas.hcl is normalized (sorted, canonical formatting,
 // correct count header) and anomaly-free, using the overlay as its own base so no
 // AWS query or snapshot file is needed. It writes nothing and is suitable for CI.
-func runLint(allSchemasPath, checkoutPath string) error {
+func runLint(allSchemasPath string) error {
 	cfg, rows, err := loadOverlay(allSchemasPath)
 	if err != nil {
 		return err
@@ -24,14 +24,10 @@ func runLint(allSchemasPath, checkoutPath string) error {
 	if err != nil {
 		return fmt.Errorf("reading overlay %s: %w", allSchemasPath, err)
 	}
-	checkout, err := parseCheckout(checkoutPath)
-	if err != nil {
-		return fmt.Errorf("reading checkout %s: %w", checkoutPath, err)
-	}
 
 	// Reconcile the overlay against itself: no rows are added, so this only
 	// re-sorts and re-formats, surfacing any hand-edit that left it un-normalized.
-	out, report, err := normalize(string(overlayContent), rows, nil, checkout)
+	out, report, err := normalize(string(overlayContent), rows, nil)
 	if err != nil {
 		return err
 	}

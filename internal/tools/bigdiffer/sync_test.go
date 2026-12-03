@@ -26,7 +26,7 @@ func TestNormalizeWithDecisions(t *testing.T) {
 		},
 	}
 
-	out, _, err := normalizeWithDecisions(testOverlay(), testBase(), testPrevious(), map[string]bool{}, decisions)
+	out, _, err := normalizeWithDecisions(testOverlay(), testBase(), testPrevious(), decisions)
 	if err != nil {
 		t.Fatalf("normalizeWithDecisions: %v", err)
 	}
@@ -92,7 +92,7 @@ func TestNormalizeWithDecisionsSkipsCommentedOutCollision(t *testing.T) {
 		"AWS::EC2::Live": {setAttrs: map[string]string{attrFrozenSince: "2026-08-28"}},
 	}
 
-	out, _, err := normalizeWithDecisions(overlay, base, nil, map[string]bool{}, decisions)
+	out, _, err := normalizeWithDecisions(overlay, base, nil, decisions)
 	if err != nil {
 		t.Fatalf("normalizeWithDecisions: %v", err)
 	}
@@ -159,8 +159,7 @@ func TestBuildCandidates(t *testing.T) {
 
 // TestBuildCandidatesStatusChangedAbsentFromOverlayIsClassNew covers the rare
 // edge case buildCandidates' own doc comment calls out: a statusChanged type
-// with no corresponding overlay row (e.g. a previously checkout-pinned type
-// that got un-pinned) must still land on classNew, not classPresent — byte
+// with no corresponding overlay row must still land on classNew, not classPresent — byte
 // status only refines the Present branch, it never overrides New.
 func TestBuildCandidatesStatusChangedAbsentFromOverlayIsClassNew(t *testing.T) {
 	t.Parallel()
@@ -182,24 +181,22 @@ func TestBuildCandidatesStatusChangedAbsentFromOverlayIsClassNew(t *testing.T) {
 
 // TestAbsentTypes covers the filtering half of the absent-row probe
 // (contributing/docs/absent-row-probe-design.md): which overlay rows need
-// probing at all. A row in A is never absent; a row already frozen or
-// checkout-pinned is already explained and needs no probe.
+// probing at all. A row in A is never absent; a row already frozen is
+// already explained and needs no probe.
 func TestAbsentTypes(t *testing.T) {
 	t.Parallel()
 
 	overlayByCFN := map[string]resourceRow{
 		"AWS::EC2::Present":  {CloudFormationTypeName: "AWS::EC2::Present"},
 		"AWS::EC2::Frozen":   {CloudFormationTypeName: "AWS::EC2::Frozen"},
-		"AWS::EC2::Pinned":   {CloudFormationTypeName: "AWS::EC2::Pinned"},
 		"AWS::EC2::NeedsPro": {CloudFormationTypeName: "AWS::EC2::NeedsPro"},
 	}
 	discByCFN := map[string]discovered{
 		"AWS::EC2::Present": {row: resourceRow{CloudFormationTypeName: "AWS::EC2::Present"}},
 	}
 	frozenCFN := map[string]bool{"AWS::EC2::Frozen": true}
-	checkout := map[string]bool{"AWS::EC2::Pinned": true}
 
-	got := absentTypes(overlayByCFN, discByCFN, frozenCFN, checkout)
+	got := absentTypes(overlayByCFN, discByCFN, frozenCFN)
 	want := []string{"AWS::EC2::NeedsPro"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("absentTypes() = %v, want %v", got, want)
@@ -238,7 +235,7 @@ func TestAbsentRowDecisionClearsUnexplainedRetained(t *testing.T) {
 			decisions := map[string]policyDecision{
 				"AWS::Old::Gone": decide(tt.class, gateResult{}, today),
 			}
-			out, report, err := normalizeWithDecisions(testOverlay(), testBase(), nil, map[string]bool{}, decisions)
+			out, report, err := normalizeWithDecisions(testOverlay(), testBase(), nil, decisions)
 			if err != nil {
 				t.Fatalf("normalizeWithDecisions: %v", err)
 			}
@@ -269,7 +266,7 @@ func TestAbsentRowDecisionClearsUnexplainedRetained(t *testing.T) {
 			// run reading its own prior output) confirms the row is durably
 			// explained, not just coincidentally absent from this run's
 			// report ordering.
-			_, report2, err := normalize(out, testBase(), nil, map[string]bool{})
+			_, report2, err := normalize(out, testBase(), nil)
 			if err != nil {
 				t.Fatalf("second normalize pass: %v", err)
 			}

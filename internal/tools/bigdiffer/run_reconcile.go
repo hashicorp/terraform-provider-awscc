@@ -23,14 +23,10 @@ import (
 // of the same tail by default — noDocs (-no-docs) skips it for a fast
 // codegen inner loop (bigdiffer-design.md §6, "Documentation is part of
 // the same gated pipeline").
-func runReconcile(ctx context.Context, allSchemasPath, checkoutPath string, noDocs bool) error {
+func runReconcile(ctx context.Context, allSchemasPath string, noDocs bool) error {
 	cfg, overlayRows, err := loadOverlay(allSchemasPath)
 	if err != nil {
 		return err
-	}
-	checkout, err := parseCheckout(checkoutPath)
-	if err != nil {
-		return fmt.Errorf("reading checkout %s: %w", checkoutPath, err)
 	}
 
 	overlayByCFN := make(map[string]resourceRow, len(overlayRows))
@@ -51,7 +47,7 @@ func runReconcile(ctx context.Context, allSchemasPath, checkoutPath string, noDo
 	// /compileFixpoint need it to project what the overlay would look like if
 	// promoted right now (projectRows, compile.go), and offline there is
 	// nothing fresher than what is already committed.
-	settled, err := settleBatch(ctx, cfg, cands, nil, string(overlayContent), overlayRows, checkout, today)
+	settled, err := settleBatch(ctx, cfg, cands, nil, string(overlayContent), overlayRows, today)
 	if err != nil {
 		return err
 	}
@@ -98,7 +94,7 @@ func runReconcile(ctx context.Context, allSchemasPath, checkoutPath string, noDo
 	}
 
 	stepf("Reconciling all_schemas.hcl and applying policy…")
-	out, report, err := normalizeWithDecisions(string(overlayContent), overlayRows, nil, checkout, decisions)
+	out, report, err := normalizeWithDecisions(string(overlayContent), overlayRows, nil, decisions)
 	if err != nil {
 		return err
 	}

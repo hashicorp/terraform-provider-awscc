@@ -92,7 +92,6 @@ import (
 	"fmt"
 	"maps"
 	"os"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -104,7 +103,6 @@ import (
 
 const (
 	defaultAllSchemas = "internal/provider/all_schemas.hcl"
-	defaultCheckout   = "internal/update/suppressions_checkout.txt"
 
 	dateLayout = "2006-01-02"
 
@@ -117,7 +115,6 @@ var countLineRE = regexp.MustCompile(`(?m)^# \d+ CloudFormation resource types s
 func main() {
 	var (
 		allSchemasPath = flag.String("all-schemas", defaultAllSchemas, "path to the curated all_schemas.hcl overlay")
-		checkoutPath   = flag.String("checkout", defaultCheckout, "path to suppressions_checkout.txt (cross-referenced, never modified)")
 		lint           = flag.Bool("lint", false, "verify all_schemas.hcl is normalized and anomaly-free (offline; writes nothing)")
 		sync           = flag.Bool("sync", false, "live weekly incremental: discover, refresh only changed types from fresh bytes, apply policy to the overlay, write cache + aggregates (needs AWS, us-east-1)")
 		reconcile      = flag.Bool("reconcile", false, "regenerate the whole provider offline from the committed overlay + schema cache through the same gate -sync uses, and promote the clean result (no AWS; fails the run on any machinery regression)")
@@ -165,7 +162,7 @@ func main() {
 		return
 	}
 
-	if err := run(*allSchemasPath, *checkoutPath, *lint, *sync, *reconcile, *check, *checkDocsFull, *docs, *noDocs, *recheck, *recheckAll); err != nil {
+	if err := run(*allSchemasPath, *lint, *sync, *reconcile, *check, *checkDocsFull, *docs, *noDocs, *recheck, *recheckAll); err != nil {
 		os.Exit(1)
 	}
 }
@@ -174,7 +171,7 @@ func main() {
 // snapshot-diff helper: the weekly workflow is -sync, offline machinery-fix
 // landings are -reconcile, the read-only preview of that same landing is
 // -check, docs are -docs, and -lint is an offline hygiene guard for CI.
-func run(allSchemasPath, checkoutPath string, lint, sync, reconcile, check, checkDocsFull, docs, noDocs, recheck, recheckAll bool) (err error) {
+func run(allSchemasPath string, lint, sync, reconcile, check, checkDocsFull, docs, noDocs, recheck, recheckAll bool) (err error) {
 	// Keep the run log open through top-level error reporting: emit the final
 	// "bigdiffer: ..." diagnostic through the tee (so a failed command's
 	// .bigdiffer-<command>.log ends with it, not only the console) and close
@@ -205,11 +202,11 @@ func run(allSchemasPath, checkoutPath string, lint, sync, reconcile, check, chec
 	}
 	switch {
 	case sync:
-		return runSync(context.Background(), allSchemasPath, checkoutPath, noDocs)
+		return runSync(context.Background(), allSchemasPath, noDocs)
 	case reconcile:
-		return runReconcile(context.Background(), allSchemasPath, checkoutPath, noDocs)
+		return runReconcile(context.Background(), allSchemasPath, noDocs)
 	case check:
-		return runCheck(context.Background(), allSchemasPath, checkoutPath, checkDocsFull)
+		return runCheck(context.Background(), allSchemasPath, checkDocsFull)
 	case docs:
 		cfg, _, err := loadOverlay(allSchemasPath)
 		if err != nil {
@@ -217,7 +214,7 @@ func run(allSchemasPath, checkoutPath string, lint, sync, reconcile, check, chec
 		}
 		return runDocs(cfg)
 	case lint:
-		return runLint(allSchemasPath, checkoutPath)
+		return runLint(allSchemasPath)
 	case recheck:
 		return runRecheck(allSchemasPath, recheckAll)
 	default:
@@ -249,7 +246,7 @@ type Report struct {
 	AddedNew             []rowRef // in base, absent from overlay, absent from previous base
 	AddedBacklog         []rowRef // in base, absent from overlay, present in previous base
 	Retained             []rowRef // live in overlay, absent from base
-	UnexplainedRetained  []rowRef // Retained rows not explained by frozen_since, non_provisionable, or a checkout pin
+	UnexplainedRetained  []rowRef // Retained rows not explained by frozen_since or non_provisionable
 	Duplicates           []string // CloudFormation type names with more than one live block
 	NamingViolate        []string
 	ReasonlessSuppressed []reasonlessFact // a suppressed artifact or a freeze with its own reason field empty (suppressed-and-frozen.md); one entry per missing fact, not per row
@@ -268,8 +265,8 @@ type reasonlessFact struct {
 	field string // the empty attribute, e.g. "suppression_reason_plural_data_source"
 }
 
-func normalize(overlay string, base, previous []resourceRow, checkout map[string]bool) (string, Report, error) {
-	return normalizeWithDecisions(overlay, base, previous, checkout, nil)
+func normalize(overlay string, base, previous []resourceRow) (string, Report, error) {
+	return normalizeWithDecisions(overlay, base, previous, nil)
 }
 
 // normalizeWithDecisions is normalize plus a policy pass: as each block is
@@ -277,7 +274,7 @@ func normalize(overlay string, base, previous []resourceRow, checkout map[string
 // with setBlockAttributes (comment-preserving), so suppression flags,
 // frozen_since, and suppression_reason land on exactly the right blocks. A nil
 // decisions map reduces to a plain reconcile.
-func normalizeWithDecisions(overlay string, base, previous []resourceRow, checkout map[string]bool, decisions map[string]policyDecision) (string, Report, error) {
+func normalizeWithDecisions(overlay string, base, previous []resourceRow, decisions map[string]policyDecision) (string, Report, error) {
 	loc := countLineRE.FindStringIndex(overlay)
 	if loc == nil {
 		return "", Report{}, fmt.Errorf("could not find the count header comment in all_schemas.hcl")
@@ -351,7 +348,7 @@ func normalizeWithDecisions(overlay string, base, previous []resourceRow, checko
 		ref := rowRef{cfn: it.key, label: it.label}
 		report.Retained = append(report.Retained, ref)
 		r := overlayByCFN[it.key]
-		explained := checkout[it.key] || r.FrozenSince != "" || r.NonProvisionable
+		explained := r.FrozenSince != "" || r.NonProvisionable
 		if !explained {
 			report.UnexplainedRetained = append(report.UnexplainedRetained, ref)
 		}
@@ -644,30 +641,6 @@ func crossValidate(overlay string, items []item) ([]resourceRow, error) {
 	return decoded.Resources, nil
 }
 
-// parseCheckout reads suppressions_checkout.txt and returns the set of pinned
-// CloudFormation type names (e.g. AWS_IoTFleetWise_DecoderManifest.json ->
-// AWS::IoTFleetWise::DecoderManifest).
-func parseCheckout(path string) (map[string]bool, error) {
-	data, err := os.ReadFile(path)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return map[string]bool{}, nil
-		}
-		return nil, err
-	}
-	out := make(map[string]bool)
-	for line := range strings.SplitSeq(string(data), "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		base := filepath.Base(line)
-		base = strings.TrimSuffix(base, ".json")
-		out[strings.ReplaceAll(base, "_", "::")] = true
-	}
-	return out, nil
-}
-
 // anomalyProblems returns human-readable descriptions of anomalies that should
 // fail a -lint run: duplicate blocks, naming-invariant violations, and any
 // suppressed/frozen fact with no recorded reason (every suppression and freeze
@@ -701,7 +674,7 @@ func (r Report) write() {
 	}
 	w("retained (gone from AWS):    %d\n", len(r.Retained))
 	if len(r.UnexplainedRetained) > 0 {
-		w("ANOMALY - retained but unexplained (no frozen_since / non_provisionable / checkout pin): %d\n", len(r.UnexplainedRetained))
+		w("ANOMALY - retained but unexplained (no frozen_since / non_provisionable): %d\n", len(r.UnexplainedRetained))
 		for _, b := range r.UnexplainedRetained {
 			w("  ! %s  (%s)\n", b.cfn, b.label)
 		}
