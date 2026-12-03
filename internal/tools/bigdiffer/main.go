@@ -41,9 +41,8 @@
 //     fast/stable enough for every PR) and diff against committed docs/. A
 //     non-engine PR touches no template/codegen/naming path, so regeneration
 //     is a no-op and -check passes with zero diff; an engine PR must
-//     -reconcile and commit until -check is clean. Replaces
-//     TestFullCorpusParity's guard role once the legacy engine retires
-//     (bigdiffer-design.md §10).
+//     -reconcile and commit until -check is clean. This is the engine-drift
+//     gate (bigdiffer-design.md §10).
 //   - -docs: owns import-example docs generation from import_examples_gen.json,
 //     then orchestrates terraform fmt + tfplugindocs generate. -sync and
 //     -reconcile already run this as their last step by default; use -docs

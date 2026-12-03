@@ -35,8 +35,8 @@ type candidate struct {
 // buildCandidates selects every discovered type as a gate candidate — not just
 // New/Changed (contributing/docs/bigdiffer-design.md §6, "The whole corpus is
 // gated every run": gating only New/Changed left the ~1580 schema-unchanged
-// types' committed output aging silently, with no guard once the legacy
-// TestFullCorpusParity retires). For
+// types' committed output aging silently, with no guard now that the legacy
+// engine comparison is gone). For
 // each, it attaches the policy class (new to the overlay vs already present,
 // further split by whether its schema bytes actually moved) and the row to
 // generate from (the overlay row when present so its suppress_* flags are
