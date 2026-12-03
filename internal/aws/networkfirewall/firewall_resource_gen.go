@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
@@ -93,6 +94,24 @@ func firewallResource(ctx context.Context) (resource.Resource, error) {
 			PlanModifiers: []planmodifier.Set{ /*START PLAN MODIFIERS*/
 				setplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: DeleteAssociatedNatGateways
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "default": true,
+		//	  "description": "Whether deleting a proxy-mode firewall also deletes the NAT gateways that Network Firewall created for it from NatGatewayCreateMappings. Defaults to true. Set to false to keep the NAT gateways; they are released from the firewall and keep working as regular NAT gateways. Elastic IP addresses are never released. NAT gateways that Network Firewall did not create are never deleted. Ignored for a firewall that preserves source IP addresses. This property is write-only.",
+		//	  "type": "boolean"
+		//	}
+		"delete_associated_nat_gateways": schema.BoolAttribute{ /*START ATTRIBUTE*/
+			Description: "Whether deleting a proxy-mode firewall also deletes the NAT gateways that Network Firewall created for it from NatGatewayCreateMappings. Defaults to true. Set to false to keep the NAT gateways; they are released from the firewall and keep working as regular NAT gateways. Elastic IP addresses are never released. NAT gateways that Network Firewall did not create are never deleted. Ignored for a firewall that preserves source IP addresses. This property is write-only.",
+			Optional:    true,
+			Computed:    true,
+			Default:     booldefault.StaticBool(true),
+			PlanModifiers: []planmodifier.Bool{ /*START PLAN MODIFIERS*/
+				boolplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+			// DeleteAssociatedNatGateways is a write-only property.
 		}, /*END ATTRIBUTE*/
 		// Property: DeleteProtection
 		// CloudFormation resource type schema:
@@ -261,11 +280,101 @@ func firewallResource(ctx context.Context) (resource.Resource, error) {
 				boolplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
+		// Property: NatGatewayCreateMappings
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "NAT gateways for Network Firewall to create and manage for a proxy-mode firewall, one per Availability Zone the firewall serves. Network Firewall creates each NAT gateway in the given subnet with the given Elastic IPs. To expand the firewall into a new Availability Zone, add an endpoint subnet in that zone to VpcEndpoint.SubnetMappings and a matching entry here. This property is write-only: Network Firewall does not return it.",
+		//	  "insertionOrder": false,
+		//	  "items": {
+		//	    "additionalProperties": false,
+		//	    "description": "A request for Network Firewall to create a NAT gateway for a proxy-mode firewall, one per Availability Zone the firewall serves. Network Firewall creates the NAT gateway in the specified subnet and the firewall proxies egress traffic through it. The NAT subnet must be a different subnet than the firewall endpoint subnet in the same Availability Zone.",
+		//	    "properties": {
+		//	      "AllocationIds": {
+		//	        "description": "The allocation IDs of the Elastic IP addresses to assign to the NAT gateway. At least one is required.",
+		//	        "insertionOrder": false,
+		//	        "items": {
+		//	          "type": "string"
+		//	        },
+		//	        "type": "array",
+		//	        "uniqueItems": true
+		//	      },
+		//	      "PrivateIps": {
+		//	        "description": "The private IPv4 addresses for the NAT gateway, from the NAT subnet's range. Specify one for each Elastic IP in AllocationIds.",
+		//	        "insertionOrder": false,
+		//	        "items": {
+		//	          "type": "string"
+		//	        },
+		//	        "type": "array",
+		//	        "uniqueItems": true
+		//	      },
+		//	      "SubnetId": {
+		//	        "description": "The unique identifier of the subnet that Network Firewall creates the NAT gateway in. This must be a public subnet with a route to an internet gateway.",
+		//	        "type": "string"
+		//	      }
+		//	    },
+		//	    "required": [
+		//	      "SubnetId",
+		//	      "AllocationIds"
+		//	    ],
+		//	    "type": "object"
+		//	  },
+		//	  "type": "array",
+		//	  "uniqueItems": true
+		//	}
+		"nat_gateway_create_mappings": schema.SetNestedAttribute{ /*START ATTRIBUTE*/
+			NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+				Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+					// Property: AllocationIds
+					"allocation_ids": schema.SetAttribute{ /*START ATTRIBUTE*/
+						ElementType: types.StringType,
+						Description: "The allocation IDs of the Elastic IP addresses to assign to the NAT gateway. At least one is required.",
+						Optional:    true,
+						Computed:    true,
+						Validators: []validator.Set{ /*START VALIDATORS*/
+							fwvalidators.NotNullSet(),
+						}, /*END VALIDATORS*/
+						PlanModifiers: []planmodifier.Set{ /*START PLAN MODIFIERS*/
+							setplanmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
+					// Property: PrivateIps
+					"private_ips": schema.SetAttribute{ /*START ATTRIBUTE*/
+						ElementType: types.StringType,
+						Description: "The private IPv4 addresses for the NAT gateway, from the NAT subnet's range. Specify one for each Elastic IP in AllocationIds.",
+						Optional:    true,
+						Computed:    true,
+						PlanModifiers: []planmodifier.Set{ /*START PLAN MODIFIERS*/
+							setplanmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
+					// Property: SubnetId
+					"subnet_id": schema.StringAttribute{ /*START ATTRIBUTE*/
+						Description: "The unique identifier of the subnet that Network Firewall creates the NAT gateway in. This must be a public subnet with a route to an internet gateway.",
+						Optional:    true,
+						Computed:    true,
+						Validators: []validator.String{ /*START VALIDATORS*/
+							fwvalidators.NotNullString(),
+						}, /*END VALIDATORS*/
+						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+							stringplanmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
+				}, /*END SCHEMA*/
+			}, /*END NESTED OBJECT*/
+			Description: "NAT gateways for Network Firewall to create and manage for a proxy-mode firewall, one per Availability Zone the firewall serves. Network Firewall creates each NAT gateway in the given subnet with the given Elastic IPs. To expand the firewall into a new Availability Zone, add an endpoint subnet in that zone to VpcEndpoint.SubnetMappings and a matching entry here. This property is write-only: Network Firewall does not return it.",
+			Optional:    true,
+			Computed:    true,
+			PlanModifiers: []planmodifier.Set{ /*START PLAN MODIFIERS*/
+				setplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+			// NatGatewayCreateMappings is a write-only property.
+		}, /*END ATTRIBUTE*/
 		// Property: NatGatewayMappings
 		// CloudFormation resource type schema:
 		//
 		//	{
-		//	  "description": "The NAT gateways that the firewall proxies egress traffic through when NoSourcePreservation is true.",
+		//	  "description": "Deprecated. Attaching an existing NAT gateway to a proxy-mode firewall is no longer supported; use NatGatewayCreateMappings so that Network Firewall creates the NAT gateway. A template that sets this property fails.",
 		//	  "insertionOrder": false,
 		//	  "items": {
 		//	    "additionalProperties": false,
@@ -301,23 +410,22 @@ func firewallResource(ctx context.Context) (resource.Resource, error) {
 					}, /*END ATTRIBUTE*/
 				}, /*END SCHEMA*/
 			}, /*END NESTED OBJECT*/
-			Description: "The NAT gateways that the firewall proxies egress traffic through when NoSourcePreservation is true.",
+			Description: "Deprecated. Attaching an existing NAT gateway to a proxy-mode firewall is no longer supported; use NatGatewayCreateMappings so that Network Firewall creates the NAT gateway. A template that sets this property fails.",
 			Optional:    true,
 			Computed:    true,
 			PlanModifiers: []planmodifier.Set{ /*START PLAN MODIFIERS*/
 				setplanmodifier.UseStateForUnknown(),
-				setplanmodifier.RequiresReplaceIfConfigured(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
 		// Property: NoSourcePreservation
 		// CloudFormation resource type schema:
 		//
 		//	{
-		//	  "description": "Indicates whether the firewall operates in proxy mode, where the source IP address of traffic is not preserved. When true, specify NatGatewayMappings and VpcEndpoint instead of the top-level VpcId and SubnetMappings. You can't change this setting after you create the firewall.",
+		//	  "description": "Deprecated. You don't need to specify this property: a firewall that you create with VpcEndpoint and NatGatewayCreateMappings is a proxy-mode firewall. Network Firewall still accepts true, and returns true for a proxy-mode firewall. You can't change this setting after you create the firewall.",
 		//	  "type": "boolean"
 		//	}
 		"no_source_preservation": schema.BoolAttribute{ /*START ATTRIBUTE*/
-			Description: "Indicates whether the firewall operates in proxy mode, where the source IP address of traffic is not preserved. When true, specify NatGatewayMappings and VpcEndpoint instead of the top-level VpcId and SubnetMappings. You can't change this setting after you create the firewall.",
+			Description: "Deprecated. You don't need to specify this property: a firewall that you create with VpcEndpoint and NatGatewayCreateMappings is a proxy-mode firewall. Network Firewall still accepts true, and returns true for a proxy-mode firewall. You can't change this setting after you create the firewall.",
 			Optional:    true,
 			Computed:    true,
 			PlanModifiers: []planmodifier.Bool{ /*START PLAN MODIFIERS*/
@@ -586,12 +694,38 @@ func firewallResource(ctx context.Context) (resource.Resource, error) {
 				stringplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
+		// Property: TransparentFilteringNatScope
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "For a proxy-mode firewall, how Network Firewall handles traffic that isn't sent to the proxy (transparent traffic) after inspecting it. NAT_ALL sends it out through the firewall's NAT gateway, translating its source address. NAT_NONE returns it to the network without translation. If you don't specify it for a proxy-mode firewall, Network Firewall uses NAT_ALL. You can't change this setting after you create the firewall.",
+		//	  "enum": [
+		//	    "NAT_ALL",
+		//	    "NAT_NONE"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"transparent_filtering_nat_scope": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "For a proxy-mode firewall, how Network Firewall handles traffic that isn't sent to the proxy (transparent traffic) after inspecting it. NAT_ALL sends it out through the firewall's NAT gateway, translating its source address. NAT_NONE returns it to the network without translation. If you don't specify it for a proxy-mode firewall, Network Firewall uses NAT_ALL. You can't change this setting after you create the firewall.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.String{ /*START VALIDATORS*/
+				stringvalidator.OneOf(
+					"NAT_ALL",
+					"NAT_NONE",
+				),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+				stringplanmodifier.RequiresReplaceIfConfigured(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
 		// Property: VpcEndpoint
 		// CloudFormation resource type schema:
 		//
 		//	{
 		//	  "additionalProperties": false,
-		//	  "description": "The VPC and subnets for a proxy-mode firewall's endpoint. Provide this instead of the top-level VpcId and SubnetMappings when NoSourcePreservation is true.",
+		//	  "description": "The VPC and endpoint subnets for a proxy-mode firewall. To create a proxy-mode firewall, provide this and NatGatewayCreateMappings instead of the top-level VpcId and SubnetMappings. VpcId can't be changed after creation. To add an Availability Zone, add an endpoint subnet in that zone here together with a matching NatGatewayCreateMappings entry; to remove an Availability Zone, remove its endpoint subnet.",
 		//	  "properties": {
 		//	    "SubnetMappings": {
 		//	      "insertionOrder": false,
@@ -674,12 +808,11 @@ func firewallResource(ctx context.Context) (resource.Resource, error) {
 					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
 			}, /*END SCHEMA*/
-			Description: "The VPC and subnets for a proxy-mode firewall's endpoint. Provide this instead of the top-level VpcId and SubnetMappings when NoSourcePreservation is true.",
+			Description: "The VPC and endpoint subnets for a proxy-mode firewall. To create a proxy-mode firewall, provide this and NatGatewayCreateMappings instead of the top-level VpcId and SubnetMappings. VpcId can't be changed after creation. To add an Availability Zone, add an endpoint subnet in that zone here together with a matching NatGatewayCreateMappings entry; to remove an Availability Zone, remove its endpoint subnet.",
 			Optional:    true,
 			Computed:    true,
 			PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
 				objectplanmodifier.UseStateForUnknown(),
-				objectplanmodifier.RequiresReplaceIfConfigured(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
 		// Property: VpcId
@@ -732,9 +865,11 @@ func firewallResource(ctx context.Context) (resource.Resource, error) {
 		})
 
 	opts = opts.WithAttributeNameMap(map[string]string{
+		"allocation_ids":                      "AllocationIds",
 		"availability_zone":                   "AvailabilityZone",
 		"availability_zone_change_protection": "AvailabilityZoneChangeProtection",
 		"availability_zone_mappings":          "AvailabilityZoneMappings",
+		"delete_associated_nat_gateways":      "DeleteAssociatedNatGateways",
 		"delete_protection":                   "DeleteProtection",
 		"description":                         "Description",
 		"enabled_analysis_types":              "EnabledAnalysisTypes",
@@ -747,11 +882,13 @@ func firewallResource(ctx context.Context) (resource.Resource, error) {
 		"ip_address_type":                     "IPAddressType",
 		"key":                                 "Key",
 		"listener_properties":                 "ListenerProperties",
+		"nat_gateway_create_mappings":         "NatGatewayCreateMappings",
 		"nat_gateway_id":                      "NatGatewayId",
 		"nat_gateway_mappings":                "NatGatewayMappings",
 		"no_source_preservation":              "NoSourcePreservation",
 		"number_of_associations":              "NumberOfAssociations",
 		"port":                                "Port",
+		"private_ips":                         "PrivateIps",
 		"proxy_settings":                      "ProxySettings",
 		"subnet_change_protection":            "SubnetChangeProtection",
 		"subnet_id":                           "SubnetId",
@@ -759,12 +896,17 @@ func firewallResource(ctx context.Context) (resource.Resource, error) {
 		"tags":                                "Tags",
 		"transit_gateway_attachment_id":       "TransitGatewayAttachmentId",
 		"transit_gateway_id":                  "TransitGatewayId",
+		"transparent_filtering_nat_scope":     "TransparentFilteringNatScope",
 		"type":                                "Type",
 		"value":                               "Value",
 		"vpc_endpoint":                        "VpcEndpoint",
 		"vpc_id":                              "VpcId",
 	})
 
+	opts = opts.WithWriteOnlyPropertyPaths([]string{
+		"/properties/NatGatewayCreateMappings",
+		"/properties/DeleteAssociatedNatGateways",
+	})
 	opts = opts.WithCreateTimeoutInMinutes(0).WithDeleteTimeoutInMinutes(0)
 
 	opts = opts.WithUpdateTimeoutInMinutes(0)

@@ -1,0 +1,740 @@
+{
+  "typeName": "AWS::AmplifyGen3::Environment",
+  "description": "Resource Type definition for AWS::AmplifyGen3::Environment, a custom environment of an AWS Amplify Gen 3 app. The production and preview environments that every app has are configured on AWS::AmplifyGen3::App.",
+  "definitions": {
+    "NetworkConfig": {
+      "type": "object",
+      "description": "The network connectors that the environment's build and runtime compute use.",
+      "properties": {
+        "BuildNetworkConnectorArn": {
+          "type": "string",
+          "description": "The ARN of the network connector that builds use.",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^arn:(aws|aws-cn|aws-us-gov):amplifygen3:[a-z0-9-]+:[0-9]{12}:network-connector/[a-zA-Z0-9]([a-zA-Z0-9_-]*[a-zA-Z0-9])?$"
+        },
+        "ComputeNetworkConnectorArn": {
+          "type": "string",
+          "description": "The ARN of the network connector that runtime compute uses.",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^arn:(aws|aws-cn|aws-us-gov):amplifygen3:[a-z0-9-]+:[0-9]{12}:network-connector/[a-zA-Z0-9]([a-zA-Z0-9_-]*[a-zA-Z0-9])?$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DatabaseConfig": {
+      "type": "object",
+      "description": "Database settings for the environment's backend.",
+      "properties": {
+        "MaxBackendCapacityUnits": {
+          "type": "integer",
+          "description": "The maximum backend capacity units.",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "BackupRetentionDays": {
+          "type": "integer",
+          "description": "The number of days to keep database backups.",
+          "minimum": 1,
+          "maximum": 35
+        }
+      },
+      "additionalProperties": false
+    },
+    "DatabaseCloudWatchLogsConfig": {
+      "type": "object",
+      "description": "Delivery of database logs to CloudWatch Logs.",
+      "properties": {
+        "Status": {
+          "type": "string",
+          "description": "Whether delivery is enabled.",
+          "enum": [
+            "ENABLED",
+            "DISABLED"
+          ]
+        },
+        "SamplingRate": {
+          "type": "integer",
+          "description": "The percentage of requests to log, from 0 to 100.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "LogGroupArn": {
+          "type": "string",
+          "description": "The ARN of the log group that receives the logs.",
+          "minLength": 1,
+          "maxLength": 1011,
+          "pattern": "^arn:aws:logs:[a-z0-9-]+:[0-9]{12}:log-group:.+$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "Status"
+      ]
+    },
+    "DatabaseS3Config": {
+      "type": "object",
+      "description": "Delivery of database logs to Amazon S3.",
+      "properties": {
+        "Status": {
+          "type": "string",
+          "description": "Whether delivery is enabled.",
+          "enum": [
+            "ENABLED",
+            "DISABLED"
+          ]
+        },
+        "SamplingRate": {
+          "type": "integer",
+          "description": "The percentage of requests to log, from 0 to 100.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "BucketArn": {
+          "type": "string",
+          "description": "The ARN of the bucket that receives the logs.",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^arn:(aws|aws-cn|aws-us-gov):s3:::[a-z0-9][a-z0-9.-]*$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "Status"
+      ]
+    },
+    "DatabaseLogConfig": {
+      "type": "object",
+      "description": "Database log delivery settings.",
+      "properties": {
+        "CloudWatchLogsConfig": {
+          "$ref": "#/definitions/DatabaseCloudWatchLogsConfig",
+          "description": "Delivery of database logs to CloudWatch Logs."
+        },
+        "S3Config": {
+          "$ref": "#/definitions/DatabaseS3Config",
+          "description": "Delivery of database logs to Amazon S3."
+        }
+      },
+      "additionalProperties": false
+    },
+    "EnvironmentBackend": {
+      "type": "object",
+      "description": "Backend settings for the environment.",
+      "properties": {
+        "Auth": {
+          "type": "object",
+          "description": "The authentication configuration document."
+        },
+        "Database": {
+          "$ref": "#/definitions/DatabaseConfig",
+          "description": "Database settings for the environment's backend."
+        },
+        "DatabaseLogConfig": {
+          "$ref": "#/definitions/DatabaseLogConfig",
+          "description": "Database log delivery settings."
+        }
+      },
+      "additionalProperties": false
+    },
+    "GitSource": {
+      "type": "object",
+      "description": "The Git branches the environment deploys from.",
+      "properties": {
+        "BranchMatchPatterns": {
+          "type": "array",
+          "description": "Patterns of the branches that the environment deploys.",
+          "minItems": 1,
+          "maxItems": 50,
+          "insertionOrder": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "DeploymentTriggerEvents": {
+          "type": "array",
+          "description": "The Git events that start a deployment.",
+          "uniqueItems": true,
+          "insertionOrder": false,
+          "items": {
+            "type": "string",
+            "enum": [
+              "PUSH",
+              "PULL_REQUEST",
+              "FORK_PULL_REQUEST"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "BranchMatchPatterns"
+      ]
+    },
+    "EnvironmentSourceConfig": {
+      "type": "object",
+      "description": "The source configuration of the environment.",
+      "properties": {
+        "GitSource": {
+          "$ref": "#/definitions/GitSource",
+          "description": "The Git branches the environment deploys from."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "GitSource"
+      ]
+    },
+    "WafCloudWatchLogsConfig": {
+      "type": "object",
+      "description": "Delivery of WAF logs to CloudWatch Logs.",
+      "properties": {
+        "Status": {
+          "type": "string",
+          "description": "Whether delivery is enabled.",
+          "enum": [
+            "ENABLED",
+            "DISABLED"
+          ]
+        },
+        "SamplingRate": {
+          "type": "integer",
+          "description": "The percentage of requests to log, from 0 to 100.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "Scope": {
+          "type": "string",
+          "description": "Which requests to log.",
+          "enum": [
+            "ALL_REQUESTS",
+            "BLOCKED_ONLY"
+          ]
+        },
+        "LogGroupArn": {
+          "type": "string",
+          "description": "The ARN of the log group that receives the logs.",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^arn:(aws|aws-cn|aws-us-gov):logs:[a-z0-9-]+:[0-9]{12}:log-group:.+$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "Status"
+      ]
+    },
+    "WafS3Config": {
+      "type": "object",
+      "description": "Delivery of WAF logs to Amazon S3.",
+      "properties": {
+        "Status": {
+          "type": "string",
+          "description": "Whether delivery is enabled.",
+          "enum": [
+            "ENABLED",
+            "DISABLED"
+          ]
+        },
+        "SamplingRate": {
+          "type": "integer",
+          "description": "The percentage of requests to log, from 0 to 100.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "Scope": {
+          "type": "string",
+          "description": "Which requests to log.",
+          "enum": [
+            "ALL_REQUESTS",
+            "BLOCKED_ONLY"
+          ]
+        },
+        "BucketArn": {
+          "type": "string",
+          "description": "The ARN of the bucket that receives the logs.",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^arn:(aws|aws-cn|aws-us-gov):s3:::[a-z0-9][a-z0-9.-]*$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "Status"
+      ]
+    },
+    "WafLogConfig": {
+      "type": "object",
+      "description": "WAF log delivery settings.",
+      "minProperties": 1,
+      "properties": {
+        "CloudWatchLogsConfig": {
+          "$ref": "#/definitions/WafCloudWatchLogsConfig",
+          "description": "Delivery of WAF logs to CloudWatch Logs."
+        },
+        "S3Config": {
+          "$ref": "#/definitions/WafS3Config",
+          "description": "Delivery of WAF logs to Amazon S3."
+        }
+      },
+      "additionalProperties": false
+    },
+    "PresetConfig": {
+      "type": "object",
+      "description": "A preset gradual rollout strategy.",
+      "properties": {
+        "Preset": {
+          "type": "string",
+          "description": "The rollout preset.",
+          "enum": [
+            "ALL_AT_ONCE",
+            "CANARY_10_PERCENT_5_MINUTES",
+            "CANARY_10_PERCENT_15_MINUTES",
+            "CANARY_10_PERCENT_30_MINUTES",
+            "LINEAR_10_PERCENT_EVERY_1_MINUTE",
+            "LINEAR_10_PERCENT_EVERY_3_MINUTES",
+            "LINEAR_10_PERCENT_EVERY_10_MINUTES"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "Preset"
+      ]
+    },
+    "GradualRolloutConfig": {
+      "type": "object",
+      "description": "How deployments roll out to the environment.",
+      "properties": {
+        "PresetConfig": {
+          "$ref": "#/definitions/PresetConfig",
+          "description": "A preset gradual rollout strategy."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "PresetConfig"
+      ]
+    },
+    "AccessLogCloudWatchLogsConfig": {
+      "type": "object",
+      "description": "Delivery of access logs to CloudWatch Logs.",
+      "properties": {
+        "Status": {
+          "type": "string",
+          "description": "Whether delivery is enabled.",
+          "enum": [
+            "ENABLED",
+            "DISABLED"
+          ]
+        },
+        "SamplingRate": {
+          "type": "integer",
+          "description": "The percentage of requests to log, from 0 to 100.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "LogGroupArn": {
+          "type": "string",
+          "description": "The ARN of the log group that receives the logs.",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^arn:(aws|aws-cn|aws-us-gov):logs:[a-z0-9-]+:[0-9]{12}:log-group:.+$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "Status"
+      ]
+    },
+    "AccessLogS3Config": {
+      "type": "object",
+      "description": "Delivery of access logs to Amazon S3.",
+      "properties": {
+        "Status": {
+          "type": "string",
+          "description": "Whether delivery is enabled.",
+          "enum": [
+            "ENABLED",
+            "DISABLED"
+          ]
+        },
+        "SamplingRate": {
+          "type": "integer",
+          "description": "The percentage of requests to log, from 0 to 100.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "BucketArn": {
+          "type": "string",
+          "description": "The ARN of the bucket that receives the logs.",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^arn:(aws|aws-cn|aws-us-gov):s3:::[a-z0-9][a-z0-9.-]*$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "Status"
+      ]
+    },
+    "AccessLogConfig": {
+      "type": "object",
+      "description": "Access log delivery settings.",
+      "properties": {
+        "CloudWatchLogsConfig": {
+          "$ref": "#/definitions/AccessLogCloudWatchLogsConfig",
+          "description": "Delivery of access logs to CloudWatch Logs."
+        },
+        "S3Config": {
+          "$ref": "#/definitions/AccessLogS3Config",
+          "description": "Delivery of access logs to Amazon S3."
+        }
+      },
+      "additionalProperties": false
+    },
+    "EnvironmentAliasConfig": {
+      "type": "object",
+      "description": "How the environment alias routes traffic.",
+      "properties": {
+        "RoutingMode": {
+          "type": "string",
+          "description": "The routing mode.",
+          "enum": [
+            "AUTO_ROUTE_TO_LATEST",
+            "MANUAL"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "SkewProtectionConfig": {
+      "type": "object",
+      "description": "Skew protection settings.",
+      "properties": {
+        "Status": {
+          "type": "string",
+          "description": "Whether skew protection is enabled.",
+          "enum": [
+            "ENABLED",
+            "DISABLED"
+          ]
+        },
+        "CookieMaxAgeSeconds": {
+          "type": "integer",
+          "description": "The maximum age of the skew protection cookie, in seconds.",
+          "minimum": 0,
+          "maximum": 604800
+        }
+      },
+      "additionalProperties": false
+    },
+    "EnvironmentWeb": {
+      "type": "object",
+      "description": "Web hosting settings for the environment.",
+      "properties": {
+        "AccessLogConfig": {
+          "$ref": "#/definitions/AccessLogConfig",
+          "description": "Access log delivery settings."
+        },
+        "EnvironmentAliasConfig": {
+          "$ref": "#/definitions/EnvironmentAliasConfig",
+          "description": "How the environment alias routes traffic."
+        },
+        "SkewProtectionConfig": {
+          "$ref": "#/definitions/SkewProtectionConfig",
+          "description": "Skew protection settings."
+        }
+      },
+      "additionalProperties": false
+    },
+    "EnvironmentVariable": {
+      "type": "object",
+      "description": "An environment variable for the environment.",
+      "properties": {
+        "Key": {
+          "type": "string",
+          "description": "The name of the environment variable.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z]([a-zA-Z0-9_])*$"
+        },
+        "Value": {
+          "type": "string",
+          "description": "The write-only value of the environment variable.",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "Type": {
+          "type": "string",
+          "description": "Whether the value is plaintext or sensitive.",
+          "enum": [
+            "PLAINTEXT",
+            "SENSITIVE"
+          ]
+        },
+        "Scope": {
+          "type": "string",
+          "description": "Where the environment variable is available.",
+          "enum": [
+            "ALL",
+            "BACKEND"
+          ]
+        },
+        "Comment": {
+          "type": "string",
+          "description": "A comment about the environment variable.",
+          "minLength": 0,
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "Key",
+        "Type"
+      ],
+      "additionalProperties": false
+    },
+    "Tag": {
+      "description": "A key-value pair to associate with a resource.",
+      "type": "object",
+      "properties": {
+        "Key": {
+          "type": "string",
+          "description": "The tag key.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9 _\\.:\\/=+\\-@]+$"
+        },
+        "Value": {
+          "type": "string",
+          "description": "The tag value.",
+          "minLength": 0,
+          "maxLength": 256,
+          "pattern": "^[a-zA-Z0-9 _\\.:\\/=+\\-@]*$"
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "AppName": {
+      "type": "string",
+      "description": "The name of the app the environment belongs to.",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "EnvironmentName": {
+      "type": "string",
+      "description": "The name of the environment.",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "EnvironmentArn": {
+      "type": "string",
+      "description": "The ARN of the environment.",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "Type": {
+      "type": "string",
+      "description": "The type of the environment. Always CUSTOM for this resource.",
+      "enum": [
+        "PRODUCTION",
+        "PREVIEW",
+        "CUSTOM"
+      ]
+    },
+    "EnvironmentRoleArn": {
+      "type": "string",
+      "description": "The ARN of the IAM role that the environment's compute assumes.",
+      "minLength": 20,
+      "maxLength": 2048
+    },
+    "EnvironmentRolePermissionMode": {
+      "type": "string",
+      "description": "SCOPED limits the role with session policies; FULL assumes it with its full permissions.",
+      "enum": [
+        "SCOPED",
+        "FULL"
+      ]
+    },
+    "NetworkConfig": {
+      "$ref": "#/definitions/NetworkConfig",
+      "description": "The network connectors that the environment's build and runtime compute use."
+    },
+    "SourceConfig": {
+      "$ref": "#/definitions/EnvironmentSourceConfig",
+      "description": "The source configuration of the environment."
+    },
+    "WafLogConfigs": {
+      "type": "array",
+      "description": "WAF log delivery settings.",
+      "minItems": 1,
+      "maxItems": 1,
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/WafLogConfig"
+      }
+    },
+    "GradualRolloutConfig": {
+      "$ref": "#/definitions/GradualRolloutConfig",
+      "description": "How deployments roll out to the environment."
+    },
+    "Web": {
+      "$ref": "#/definitions/EnvironmentWeb",
+      "description": "Web hosting settings for the environment."
+    },
+    "Backend": {
+      "$ref": "#/definitions/EnvironmentBackend",
+      "description": "Backend settings for the environment."
+    },
+    "EnvironmentVariables": {
+      "type": "array",
+      "description": "Environment variables for the environment. Changes take effect on the next deployment.",
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/EnvironmentVariable"
+      }
+    },
+    "CreatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the environment was created."
+    },
+    "Tags": {
+      "description": "Tags to apply to the resource.",
+      "type": "array",
+      "uniqueItems": true,
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/Tag"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "AppName",
+    "EnvironmentName",
+    "EnvironmentRoleArn"
+  ],
+  "readOnlyProperties": [
+    "/properties/EnvironmentArn",
+    "/properties/Type",
+    "/properties/CreatedAt",
+    "/properties/WafLogConfigs/*/CloudWatchLogsConfig/LogGroupArn",
+    "/properties/Web/AccessLogConfig/CloudWatchLogsConfig/LogGroupArn",
+    "/properties/Backend/DatabaseLogConfig/CloudWatchLogsConfig/LogGroupArn"
+  ],
+  "createOnlyProperties": [
+    "/properties/AppName",
+    "/properties/EnvironmentName"
+  ],
+  "writeOnlyProperties": [
+    "/properties/EnvironmentVariables/*/Value"
+  ],
+  "primaryIdentifier": [
+    "/properties/EnvironmentArn"
+  ],
+  "additionalIdentifiers": [
+    [
+      "/properties/AppName",
+      "/properties/EnvironmentName"
+    ]
+  ],
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "amplifygen3:TagResource",
+      "amplifygen3:UntagResource",
+      "amplifygen3:ListTagsForResource"
+    ]
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "amplifygen3:CreateEnvironment",
+        "amplifygen3:GetEnvironment",
+        "amplifygen3:ListEnvironmentVariables",
+        "amplifygen3:ListTagsForResource",
+        "amplifygen3:PutEnvironmentVariables",
+        "amplifygen3:TagResource",
+        "amplifygen3:UpdateEnvironment",
+        "iam:PassRole",
+        "logs:CreateDelivery",
+        "logs:CreateLogGroup",
+        "logs:DescribeDeliveries",
+        "logs:PutDeliveryDestination",
+        "logs:PutDeliverySource",
+        "logs:PutRetentionPolicy",
+        "logs:UpdateDeliveryConfiguration"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "amplifygen3:GetEnvironment",
+        "amplifygen3:ListEnvironmentVariables",
+        "amplifygen3:ListTagsForResource"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "amplifygen3:DeleteEnvironmentVariables",
+        "amplifygen3:GetEnvironment",
+        "amplifygen3:ListEnvironmentVariables",
+        "amplifygen3:ListTagsForResource",
+        "amplifygen3:PutEnvironmentVariables",
+        "amplifygen3:TagResource",
+        "amplifygen3:UntagResource",
+        "amplifygen3:UpdateEnvironment",
+        "iam:PassRole",
+        "logs:CreateDelivery",
+        "logs:CreateLogGroup",
+        "logs:DeleteDelivery",
+        "logs:DeleteDeliveryDestination",
+        "logs:DeleteDeliverySource",
+        "logs:DescribeDeliveries",
+        "logs:PutDeliveryDestination",
+        "logs:PutDeliverySource",
+        "logs:PutRetentionPolicy",
+        "logs:UpdateDeliveryConfiguration"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "amplifygen3:DeleteEnvironment",
+        "amplifygen3:GetEnvironment",
+        "amplifygen3:ListEnvironmentVariables",
+        "amplifygen3:ListTagsForResource"
+      ]
+    },
+    "list": {
+      "handlerSchema": {
+        "properties": {
+          "AppName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "AppName"
+        ]
+      },
+      "permissions": [
+        "amplifygen3:ListApps",
+        "amplifygen3:ListEnvironments"
+      ]
+    }
+  }
+}

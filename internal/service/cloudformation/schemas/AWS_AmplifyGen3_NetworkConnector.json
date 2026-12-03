@@ -1,0 +1,166 @@
+{
+  "typeName": "AWS::AmplifyGen3::NetworkConnector",
+  "description": "Resource Type definition for AWS::AmplifyGen3::NetworkConnector. A network connector connects AWS Amplify Gen 3 environments to a VPC in your account.",
+  "definitions": {
+    "Tag": {
+      "description": "A key-value pair to associate with a resource.",
+      "type": "object",
+      "properties": {
+        "Key": {
+          "description": "The key name of the tag.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9 _\\.:\\/=+\\-@]+$"
+        },
+        "Value": {
+          "description": "The value for the tag.",
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 256,
+          "pattern": "^[a-zA-Z0-9 _\\.:\\/=+\\-@]*$"
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "NetworkConnectorArn": {
+      "description": "The Amazon Resource Name (ARN) of the network connector.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^arn:(aws|aws-cn|aws-us-gov):amplifygen3:[a-z0-9-]+:[0-9]{12}:network-connector/[a-zA-Z0-9]([a-zA-Z0-9_-]*[a-zA-Z0-9])?$"
+    },
+    "NetworkConnectorName": {
+      "description": "The name of the network connector. The name must be unique within the account and Region.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9_-]*[a-zA-Z0-9])?$"
+    },
+    "SubnetIds": {
+      "description": "The IDs of the subnets to place the connector in. The connector uses the VPC that the subnets belong to. Subnets given in an update must belong to that same VPC; to move the connector to another VPC, replace it.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "insertionOrder": false,
+      "items": {
+        "type": "string",
+        "minLength": 15,
+        "maxLength": 24,
+        "pattern": "^subnet-[a-z0-9]+$"
+      }
+    },
+    "SecurityGroupIds": {
+      "description": "The IDs of the security groups attached to the connector's network interfaces. They must belong to the connector's VPC.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "insertionOrder": false,
+      "items": {
+        "type": "string",
+        "minLength": 11,
+        "maxLength": 20,
+        "pattern": "^sg-[a-z0-9]+$"
+      }
+    },
+    "NetworkConnectorRoleArn": {
+      "description": "The ARN of the IAM role in your account that grants the service access to your VPC.",
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 2048,
+      "pattern": "^arn:(aws[a-zA-Z-]*)?:iam::\\d{12}:role/?[a-zA-Z_0-9+=,.@\\-_/]+$"
+    },
+    "CreatedAt": {
+      "description": "The time the network connector was created.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "Tags": {
+      "description": "The tags to apply to the network connector.",
+      "type": "array",
+      "uniqueItems": true,
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/Tag"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "NetworkConnectorName",
+    "SubnetIds",
+    "SecurityGroupIds",
+    "NetworkConnectorRoleArn"
+  ],
+  "readOnlyProperties": [
+    "/properties/NetworkConnectorArn",
+    "/properties/CreatedAt"
+  ],
+  "createOnlyProperties": [
+    "/properties/NetworkConnectorName"
+  ],
+  "primaryIdentifier": [
+    "/properties/NetworkConnectorArn"
+  ],
+  "additionalIdentifiers": [
+    [
+      "/properties/NetworkConnectorName"
+    ]
+  ],
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "amplifygen3:TagResource",
+      "amplifygen3:UntagResource",
+      "amplifygen3:ListTagsForResource"
+    ]
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "amplifygen3:CreateNetworkConnector",
+        "amplifygen3:GetNetworkConnector",
+        "amplifygen3:TagResource",
+        "amplifygen3:ListTagsForResource",
+        "iam:PassRole"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "amplifygen3:GetNetworkConnector",
+        "amplifygen3:ListTagsForResource"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "amplifygen3:UpdateNetworkConnector",
+        "amplifygen3:GetNetworkConnector",
+        "amplifygen3:TagResource",
+        "amplifygen3:UntagResource",
+        "amplifygen3:ListTagsForResource",
+        "iam:PassRole"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "amplifygen3:DeleteNetworkConnector",
+        "amplifygen3:GetNetworkConnector"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "amplifygen3:ListNetworkConnectors"
+      ]
+    }
+  }
+}

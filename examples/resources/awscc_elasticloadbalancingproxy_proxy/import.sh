@@ -1,0 +1,1 @@
+$ terraform import awscc_elasticloadbalancingproxy_proxy.example "arn"

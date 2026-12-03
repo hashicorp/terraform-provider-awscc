@@ -23,6 +23,7 @@ Data Source schema for AWS::NetworkFirewall::Firewall
 
 - `availability_zone_change_protection` (Boolean)
 - `availability_zone_mappings` (Attributes Set) (see [below for nested schema](#nestedatt--availability_zone_mappings))
+- `delete_associated_nat_gateways` (Boolean) Whether deleting a proxy-mode firewall also deletes the NAT gateways that Network Firewall created for it from NatGatewayCreateMappings. Defaults to true. Set to false to keep the NAT gateways; they are released from the firewall and keep working as regular NAT gateways. Elastic IP addresses are never released. NAT gateways that Network Firewall did not create are never deleted. Ignored for a firewall that preserves source IP addresses. This property is write-only.
 - `delete_protection` (Boolean)
 - `description` (String)
 - `enabled_analysis_types` (List of String) The types of analysis to enable for the firewall. Can be TLS_SNI, HTTP_HOST, or both.
@@ -32,8 +33,9 @@ Data Source schema for AWS::NetworkFirewall::Firewall
 - `firewall_name` (String)
 - `firewall_policy_arn` (String) A resource ARN.
 - `firewall_policy_change_protection` (Boolean)
-- `nat_gateway_mappings` (Attributes Set) The NAT gateways that the firewall proxies egress traffic through when NoSourcePreservation is true. (see [below for nested schema](#nestedatt--nat_gateway_mappings))
-- `no_source_preservation` (Boolean) Indicates whether the firewall operates in proxy mode, where the source IP address of traffic is not preserved. When true, specify NatGatewayMappings and VpcEndpoint instead of the top-level VpcId and SubnetMappings. You can't change this setting after you create the firewall.
+- `nat_gateway_create_mappings` (Attributes Set) NAT gateways for Network Firewall to create and manage for a proxy-mode firewall, one per Availability Zone the firewall serves. Network Firewall creates each NAT gateway in the given subnet with the given Elastic IPs. To expand the firewall into a new Availability Zone, add an endpoint subnet in that zone to VpcEndpoint.SubnetMappings and a matching entry here. This property is write-only: Network Firewall does not return it. (see [below for nested schema](#nestedatt--nat_gateway_create_mappings))
+- `nat_gateway_mappings` (Attributes Set) Deprecated. Attaching an existing NAT gateway to a proxy-mode firewall is no longer supported; use NatGatewayCreateMappings so that Network Firewall creates the NAT gateway. A template that sets this property fails. (see [below for nested schema](#nestedatt--nat_gateway_mappings))
+- `no_source_preservation` (Boolean) Deprecated. You don't need to specify this property: a firewall that you create with VpcEndpoint and NatGatewayCreateMappings is a proxy-mode firewall. Network Firewall still accepts true, and returns true for a proxy-mode firewall. You can't change this setting after you create the firewall.
 - `number_of_associations` (Number) The number of VPC endpoint associations attached to the firewall.
 - `proxy_settings` (Attributes) The proxy listener configuration for a proxy-mode (no source preservation) firewall. (see [below for nested schema](#nestedatt--proxy_settings))
 - `subnet_change_protection` (Boolean)
@@ -41,7 +43,8 @@ Data Source schema for AWS::NetworkFirewall::Firewall
 - `tags` (Attributes Set) (see [below for nested schema](#nestedatt--tags))
 - `transit_gateway_attachment_id` (String)
 - `transit_gateway_id` (String)
-- `vpc_endpoint` (Attributes) The VPC and subnets for a proxy-mode firewall's endpoint. Provide this instead of the top-level VpcId and SubnetMappings when NoSourcePreservation is true. (see [below for nested schema](#nestedatt--vpc_endpoint))
+- `transparent_filtering_nat_scope` (String) For a proxy-mode firewall, how Network Firewall handles traffic that isn't sent to the proxy (transparent traffic) after inspecting it. NAT_ALL sends it out through the firewall's NAT gateway, translating its source address. NAT_NONE returns it to the network without translation. If you don't specify it for a proxy-mode firewall, Network Firewall uses NAT_ALL. You can't change this setting after you create the firewall.
+- `vpc_endpoint` (Attributes) The VPC and endpoint subnets for a proxy-mode firewall. To create a proxy-mode firewall, provide this and NatGatewayCreateMappings instead of the top-level VpcId and SubnetMappings. VpcId can't be changed after creation. To add an Availability Zone, add an endpoint subnet in that zone here together with a matching NatGatewayCreateMappings entry; to remove an Availability Zone, remove its endpoint subnet. (see [below for nested schema](#nestedatt--vpc_endpoint))
 - `vpc_id` (String)
 
 <a id="nestedatt--availability_zone_mappings"></a>
@@ -50,6 +53,16 @@ Data Source schema for AWS::NetworkFirewall::Firewall
 Read-Only:
 
 - `availability_zone` (String) A AvailabilityZone
+
+
+<a id="nestedatt--nat_gateway_create_mappings"></a>
+### Nested Schema for `nat_gateway_create_mappings`
+
+Read-Only:
+
+- `allocation_ids` (Set of String) The allocation IDs of the Elastic IP addresses to assign to the NAT gateway. At least one is required.
+- `private_ips` (Set of String) The private IPv4 addresses for the NAT gateway, from the NAT subnet's range. Specify one for each Elastic IP in AllocationIds.
+- `subnet_id` (String) The unique identifier of the subnet that Network Firewall creates the NAT gateway in. This must be a public subnet with a route to an internet gateway.
 
 
 <a id="nestedatt--nat_gateway_mappings"></a>

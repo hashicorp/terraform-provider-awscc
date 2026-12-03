@@ -111,8 +111,7 @@
     "create": {
       "permissions": [
         "serverlessrepo:CreateApplication",
-        "serverlessrepo:GetApplication",
-        "serverlessrepo:ListApplications"
+        "serverlessrepo:GetApplication"
       ]
     },
     "read": {
@@ -127,8 +126,7 @@
     },
     "delete": {
       "permissions": [
-        "serverlessrepo:DeleteApplication",
-        "serverlessrepo:ListApplications"
+        "serverlessrepo:DeleteApplication"
       ]
     },
     "list": {

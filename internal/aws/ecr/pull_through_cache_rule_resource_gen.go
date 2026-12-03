@@ -153,6 +153,27 @@ func pullThroughCacheRuleResource(ctx context.Context) (resource.Resource, error
 				stringplanmodifier.RequiresReplaceIfConfigured(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
+		// Property: UpstreamRoleArn
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The ARN of the IAM role that Amazon ECR assumes through the CustomRoleArn to authenticate to the ECR Public Premium upstream registry. This role can be in a different account from the registry that you are configuring.",
+		//	  "maxLength": 2048,
+		//	  "type": "string"
+		//	}
+		"upstream_role_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The ARN of the IAM role that Amazon ECR assumes through the CustomRoleArn to authenticate to the ECR Public Premium upstream registry. This role can be in a different account from the registry that you are configuring.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.String{ /*START VALIDATORS*/
+				stringvalidator.UTF8LengthAtMost(2048),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+				stringplanmodifier.RequiresReplaceIfConfigured(),
+			}, /*END PLAN MODIFIERS*/
+			// UpstreamRoleArn is a write-only property.
+		}, /*END ATTRIBUTE*/
 	} /*END SCHEMA*/
 
 	// Corresponds to CloudFormation primaryIdentifier.
@@ -188,6 +209,7 @@ func pullThroughCacheRuleResource(ctx context.Context) (resource.Resource, error
 		"upstream_registry":          "UpstreamRegistry",
 		"upstream_registry_url":      "UpstreamRegistryUrl",
 		"upstream_repository_prefix": "UpstreamRepositoryPrefix",
+		"upstream_role_arn":          "UpstreamRoleArn",
 	})
 
 	opts = opts.IsImmutableType(true)
@@ -196,6 +218,7 @@ func pullThroughCacheRuleResource(ctx context.Context) (resource.Resource, error
 		"/properties/CredentialArn",
 		"/properties/UpstreamRegistry",
 		"/properties/CustomRoleArn",
+		"/properties/UpstreamRoleArn",
 	})
 	opts = opts.WithCreateTimeoutInMinutes(0).WithDeleteTimeoutInMinutes(0)
 

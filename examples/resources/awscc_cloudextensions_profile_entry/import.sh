@@ -1,0 +1,1 @@
+$ terraform import awscc_cloudextensions_profile_entry.example "arn"

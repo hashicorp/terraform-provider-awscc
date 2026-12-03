@@ -1,0 +1,1 @@
+$ terraform import awscc_redshiftserverless_express_configuration.example "workgroup_name"

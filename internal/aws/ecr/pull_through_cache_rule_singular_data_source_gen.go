@@ -98,6 +98,18 @@ func pullThroughCacheRuleDataSource(ctx context.Context) (datasource.DataSource,
 			Description: "The upstream repository prefix associated with the pull through cache rule.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
+		// Property: UpstreamRoleArn
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The ARN of the IAM role that Amazon ECR assumes through the CustomRoleArn to authenticate to the ECR Public Premium upstream registry. This role can be in a different account from the registry that you are configuring.",
+		//	  "maxLength": 2048,
+		//	  "type": "string"
+		//	}
+		"upstream_role_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The ARN of the IAM role that Amazon ECR assumes through the CustomRoleArn to authenticate to the ECR Public Premium upstream registry. This role can be in a different account from the registry that you are configuring.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 	} /*END SCHEMA*/
 
 	attributes["id"] = schema.StringAttribute{
@@ -121,6 +133,7 @@ func pullThroughCacheRuleDataSource(ctx context.Context) (datasource.DataSource,
 		"upstream_registry":          "UpstreamRegistry",
 		"upstream_registry_url":      "UpstreamRegistryUrl",
 		"upstream_repository_prefix": "UpstreamRepositoryPrefix",
+		"upstream_role_arn":          "UpstreamRoleArn",
 	})
 
 	v, err := generic.NewSingularDataSource(ctx, opts...)

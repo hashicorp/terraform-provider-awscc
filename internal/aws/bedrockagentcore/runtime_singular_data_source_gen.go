@@ -976,6 +976,49 @@ func runtimeDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	        ],
 		//	        "type": "object"
 		//	      },
+		//	      "S3BucketMount": {
+		//	        "additionalProperties": false,
+		//	        "description": "Configuration for mounting an S3 bucket into the session with Mountpoint for Amazon S3",
+		//	        "properties": {
+		//	          "Bucket": {
+		//	            "description": "Name of the S3 bucket to mount",
+		//	            "maxLength": 63,
+		//	            "minLength": 3,
+		//	            "type": "string"
+		//	          },
+		//	          "MountPath": {
+		//	            "description": "Mount path for filesystem configuration",
+		//	            "maxLength": 200,
+		//	            "minLength": 6,
+		//	            "pattern": "^/mnt/[a-zA-Z0-9._-]+/?$",
+		//	            "type": "string"
+		//	          },
+		//	          "Prefix": {
+		//	            "description": "S3 key prefix to mount. A trailing / is added if missing. May contain the {runtimeSessionId} placeholder, which is replaced with the session ID; that session ID must be 33-256 letters, digits, - or _, starting with a letter or digit. If omitted, the whole bucket is mounted",
+		//	            "maxLength": 1024,
+		//	            "minLength": 1,
+		//	            "pattern": "^[a-zA-Z0-9{][a-zA-Z0-9!_.*'()/{}-]*$",
+		//	            "type": "string"
+		//	          },
+		//	          "S3BucketOwner": {
+		//	            "description": "AWS account ID of the expected bucket owner. Defaults to the runtime's account",
+		//	            "pattern": "^[0-9]{12}$",
+		//	            "type": "string"
+		//	          },
+		//	          "S3BucketRegion": {
+		//	            "description": "Region of the S3 bucket. Defaults to the runtime's region",
+		//	            "maxLength": 32,
+		//	            "minLength": 1,
+		//	            "pattern": "^([a-z]+-){2,3}\\d+$",
+		//	            "type": "string"
+		//	          }
+		//	        },
+		//	        "required": [
+		//	          "Bucket",
+		//	          "MountPath"
+		//	        ],
+		//	        "type": "object"
+		//	      },
 		//	      "S3FilesAccessPoint": {
 		//	        "additionalProperties": false,
 		//	        "description": "Configuration for S3 Files access point filesystem",
@@ -1059,6 +1102,38 @@ func runtimeDataSource(ctx context.Context) (datasource.DataSource, error) {
 							}, /*END ATTRIBUTE*/
 						}, /*END SCHEMA*/
 						Description: "Configuration for EFS access point filesystem",
+						Computed:    true,
+					}, /*END ATTRIBUTE*/
+					// Property: S3BucketMount
+					"s3_bucket_mount": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+							// Property: Bucket
+							"bucket": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "Name of the S3 bucket to mount",
+								Computed:    true,
+							}, /*END ATTRIBUTE*/
+							// Property: MountPath
+							"mount_path": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "Mount path for filesystem configuration",
+								Computed:    true,
+							}, /*END ATTRIBUTE*/
+							// Property: Prefix
+							"prefix": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "S3 key prefix to mount. A trailing / is added if missing. May contain the {runtimeSessionId} placeholder, which is replaced with the session ID; that session ID must be 33-256 letters, digits, - or _, starting with a letter or digit. If omitted, the whole bucket is mounted",
+								Computed:    true,
+							}, /*END ATTRIBUTE*/
+							// Property: S3BucketOwner
+							"s3_bucket_owner": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "AWS account ID of the expected bucket owner. Defaults to the runtime's account",
+								Computed:    true,
+							}, /*END ATTRIBUTE*/
+							// Property: S3BucketRegion
+							"s3_bucket_region": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "Region of the S3 bucket. Defaults to the runtime's region",
+								Computed:    true,
+							}, /*END ATTRIBUTE*/
+						}, /*END SCHEMA*/
+						Description: "Configuration for mounting an S3 bucket into the session with Mountpoint for Amazon S3",
 						Computed:    true,
 					}, /*END ATTRIBUTE*/
 					// Property: S3FilesAccessPoint
@@ -1610,6 +1685,9 @@ func runtimeDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"routing_domain":                    "RoutingDomain",
 		"runtime":                           "Runtime",
 		"s3":                                "S3",
+		"s3_bucket_mount":                   "S3BucketMount",
+		"s3_bucket_owner":                   "S3BucketOwner",
+		"s3_bucket_region":                  "S3BucketRegion",
 		"s3_files_access_point":             "S3FilesAccessPoint",
 		"security_group_ids":                "SecurityGroupIds",
 		"security_groups":                   "SecurityGroups",

@@ -172,6 +172,35 @@
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_amplifygen3_app",
+        "generateListResource": true,
+        "identifier": ["AppArn"]
+    },
+    {
+        "resource": "awscc_amplifygen3_domain_association",
+        "generateListResource": true,
+        "identifier": ["DomainAssociationArn"]
+    },
+    {
+        "resource": "awscc_amplifygen3_environment",
+        "identifier": ["EnvironmentArn"]
+    },
+    {
+        "resource": "awscc_amplifygen3_integration_configuration",
+        "generateListResource": true,
+        "identifier": ["IntegrationArn"]
+    },
+    {
+        "resource": "awscc_amplifygen3_integration_connection",
+        "generateListResource": true,
+        "identifier": ["ConnectionId"]
+    },
+    {
+        "resource": "awscc_amplifygen3_network_connector",
+        "generateListResource": true,
+        "identifier": ["NetworkConnectorArn"]
+    },
+    {
         "resource": "awscc_apigateway_account",
         "identifier": ["Id"]
     },
@@ -597,6 +626,11 @@
         "resource": "awscc_applicationsignals_service_level_objective",
         "generateListResource": true,
         "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_assurance_environment",
+        "generateListResource": true,
+        "identifier": ["EnvironmentArn"]
     },
     {
         "resource": "awscc_athena_capacity_reservation",
@@ -1271,6 +1305,15 @@
         "identifier": ["EnvironmentId"]
     },
     {
+        "resource": "awscc_cloudextensions_profile",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_cloudextensions_profile_entry",
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_cloudformation_change_set",
         "identifier": ["ChangeSetId"]
     },
@@ -1515,6 +1558,11 @@
     },
     {
         "resource": "awscc_cloudwatch_domain_for_organization",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_cloudwatch_experiment",
         "generateListResource": true,
         "identifier": ["Arn"]
     },
@@ -2008,6 +2056,15 @@
         "resource": "awscc_controltower_landing_zone",
         "generateListResource": true,
         "identifier": ["LandingZoneIdentifier"]
+    },
+    {
+        "resource": "awscc_credentialbroker_credential_provider",
+        "identifier": ["CredentialProviderArn"]
+    },
+    {
+        "resource": "awscc_credentialbroker_credential_provider_pool",
+        "generateListResource": true,
+        "identifier": ["CredentialProviderPoolArn"]
     },
     {
         "resource": "awscc_customerprofiles_calculated_attribute_definition",
@@ -3150,6 +3207,11 @@
         "identifier": ["VolumeId","InstanceId"]
     },
     {
+        "resource": "awscc_ecr_public_premium_repository",
+        "generateListResource": true,
+        "identifier": ["RepositoryName"]
+    },
+    {
         "resource": "awscc_ecr_public_repository",
         "generateListResource": true,
         "identifier": ["RepositoryName"]
@@ -3406,6 +3468,15 @@
         "resource": "awscc_elasticloadbalancing_load_balancer",
         "generateListResource": true,
         "identifier": ["LoadBalancerName"]
+    },
+    {
+        "resource": "awscc_elasticloadbalancingproxy_certificate_association",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_elasticloadbalancingproxy_proxy",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_elasticloadbalancingv2_listener",
@@ -5647,6 +5718,16 @@
         "identifier": ["AttachmentId"]
     },
     {
+        "resource": "awscc_networkmanager_sse_connect",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_networkmanager_sse_connect_transit_gateway_attachment",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_networkmanager_transit_gateway_peering",
         "generateListResource": true,
         "identifier": ["PeeringId"]
@@ -6492,6 +6573,11 @@
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_redshiftserverless_express_configuration",
+        "generateListResource": true,
+        "identifier": ["WorkgroupName"]
+    },
+    {
         "resource": "awscc_redshiftserverless_namespace",
         "generateListResource": true,
         "identifier": ["NamespaceName"]
@@ -6955,6 +7041,11 @@
     {
         "resource": "awscc_s3tables_namespace",
         "identifier": ["TableBucketARN","Namespace"]
+    },
+    {
+        "resource": "awscc_s3tables_storage_lens",
+        "generateListResource": true,
+        "identifier": ["StorageLensArn"]
     },
     {
         "resource": "awscc_s3tables_table",

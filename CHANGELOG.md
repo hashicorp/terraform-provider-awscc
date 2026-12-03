@@ -1,5 +1,76 @@
 ## 1.112.0 (Unreleased)
 
+FEATURES:
+
+* **New Data Source:** `awscc_amplifygen3_app`
+* **New Data Source:** `awscc_amplifygen3_apps`
+* **New Data Source:** `awscc_amplifygen3_domain_association`
+* **New Data Source:** `awscc_amplifygen3_domain_associations`
+* **New Data Source:** `awscc_amplifygen3_environment`
+* **New Data Source:** `awscc_amplifygen3_integration_configuration`
+* **New Data Source:** `awscc_amplifygen3_integration_configurations`
+* **New Data Source:** `awscc_amplifygen3_integration_connection`
+* **New Data Source:** `awscc_amplifygen3_integration_connections`
+* **New Data Source:** `awscc_amplifygen3_network_connector`
+* **New Data Source:** `awscc_amplifygen3_network_connectors`
+* **New Data Source:** `awscc_assurance_environment`
+* **New Data Source:** `awscc_assurance_environments`
+* **New Data Source:** `awscc_cloudextensions_profile`
+* **New Data Source:** `awscc_cloudextensions_profile_entry`
+* **New Data Source:** `awscc_cloudextensions_profiles`
+* **New Data Source:** `awscc_cloudwatch_experiment`
+* **New Data Source:** `awscc_cloudwatch_experiments`
+* **New Data Source:** `awscc_credentialbroker_credential_provider`
+* **New Data Source:** `awscc_credentialbroker_credential_provider_pool`
+* **New Data Source:** `awscc_credentialbroker_credential_provider_pools`
+* **New Data Source:** `awscc_ecr_public_premium_repositories`
+* **New Data Source:** `awscc_ecr_public_premium_repository`
+* **New Data Source:** `awscc_elasticloadbalancingproxy_certificate_association`
+* **New Data Source:** `awscc_elasticloadbalancingproxy_proxies`
+* **New Data Source:** `awscc_elasticloadbalancingproxy_proxy`
+* **New Data Source:** `awscc_networkmanager_sse_connect`
+* **New Data Source:** `awscc_networkmanager_sse_connect_transit_gateway_attachment`
+* **New Data Source:** `awscc_networkmanager_sse_connect_transit_gateway_attachments`
+* **New Data Source:** `awscc_networkmanager_sse_connects`
+* **New Data Source:** `awscc_redshiftserverless_express_configuration`
+* **New Data Source:** `awscc_redshiftserverless_express_configurations`
+* **New Data Source:** `awscc_s3tables_storage_lens`
+* **New Data Source:** `awscc_s3tables_storage_lenses`
+* **New List Resource:** `awscc_amplifygen3_app`
+* **New List Resource:** `awscc_amplifygen3_domain_association`
+* **New List Resource:** `awscc_amplifygen3_integration_configuration`
+* **New List Resource:** `awscc_amplifygen3_integration_connection`
+* **New List Resource:** `awscc_amplifygen3_network_connector`
+* **New List Resource:** `awscc_assurance_environment`
+* **New List Resource:** `awscc_cloudextensions_profile`
+* **New List Resource:** `awscc_cloudwatch_experiment`
+* **New List Resource:** `awscc_credentialbroker_credential_provider_pool`
+* **New List Resource:** `awscc_ecr_public_premium_repository`
+* **New List Resource:** `awscc_elasticloadbalancingproxy_proxy`
+* **New List Resource:** `awscc_networkmanager_sse_connect`
+* **New List Resource:** `awscc_networkmanager_sse_connect_transit_gateway_attachment`
+* **New List Resource:** `awscc_redshiftserverless_express_configuration`
+* **New List Resource:** `awscc_s3tables_storage_lens`
+* **New Resource:** `awscc_amplifygen3_app`
+* **New Resource:** `awscc_amplifygen3_domain_association`
+* **New Resource:** `awscc_amplifygen3_environment`
+* **New Resource:** `awscc_amplifygen3_integration_configuration`
+* **New Resource:** `awscc_amplifygen3_integration_connection`
+* **New Resource:** `awscc_amplifygen3_network_connector`
+* **New Resource:** `awscc_assurance_environment`
+* **New Resource:** `awscc_cloudextensions_profile`
+* **New Resource:** `awscc_cloudextensions_profile_entry`
+* **New Resource:** `awscc_cloudwatch_experiment`
+* **New Resource:** `awscc_credentialbroker_credential_provider`
+* **New Resource:** `awscc_credentialbroker_credential_provider_pool`
+* **New Resource:** `awscc_ecr_public_premium_repository`
+* **New Resource:** `awscc_elasticloadbalancingproxy_certificate_association`
+* **New Resource:** `awscc_elasticloadbalancingproxy_proxy`
+* **New Resource:** `awscc_networkmanager_sse_connect`
+* **New Resource:** `awscc_networkmanager_sse_connect_transit_gateway_attachment`
+* **New Resource:** `awscc_redshiftserverless_express_configuration`
+* **New Resource:** `awscc_s3tables_storage_lens`
+
 ## 1.111.0 (November 23, 2026)
 
 FEATURES:

@@ -336,6 +336,7 @@ Optional:
 
 - `capacity_provider_volume` (Attributes) Configuration for a CapacityProvider-managed volume to mount into the agent runtime (see [below for nested schema](#nestedatt--filesystem_configurations--capacity_provider_volume))
 - `efs_access_point` (Attributes) Configuration for EFS access point filesystem (see [below for nested schema](#nestedatt--filesystem_configurations--efs_access_point))
+- `s3_bucket_mount` (Attributes) Configuration for mounting an S3 bucket into the session with Mountpoint for Amazon S3 (see [below for nested schema](#nestedatt--filesystem_configurations--s3_bucket_mount))
 - `s3_files_access_point` (Attributes) Configuration for S3 Files access point filesystem (see [below for nested schema](#nestedatt--filesystem_configurations--s3_files_access_point))
 - `session_storage` (Attributes) Configuration for session storage (see [below for nested schema](#nestedatt--filesystem_configurations--session_storage))
 
@@ -355,6 +356,18 @@ Optional:
 
 - `access_point_arn` (String) ARN of the EFS access point
 - `mount_path` (String) Mount path for filesystem configuration
+
+
+<a id="nestedatt--filesystem_configurations--s3_bucket_mount"></a>
+### Nested Schema for `filesystem_configurations.s3_bucket_mount`
+
+Optional:
+
+- `bucket` (String) Name of the S3 bucket to mount
+- `mount_path` (String) Mount path for filesystem configuration
+- `prefix` (String) S3 key prefix to mount. A trailing / is added if missing. May contain the {runtimeSessionId} placeholder, which is replaced with the session ID; that session ID must be 33-256 letters, digits, - or _, starting with a letter or digit. If omitted, the whole bucket is mounted
+- `s3_bucket_owner` (String) AWS account ID of the expected bucket owner. Defaults to the runtime's account
+- `s3_bucket_region` (String) Region of the S3 bucket. Defaults to the runtime's region
 
 
 <a id="nestedatt--filesystem_configurations--s3_files_access_point"></a>

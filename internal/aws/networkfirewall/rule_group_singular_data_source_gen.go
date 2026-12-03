@@ -78,6 +78,34 @@ func ruleGroupDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	    "RuleVariables": {
 		//	      "additionalProperties": false,
 		//	      "properties": {
+		//	        "ContextSets": {
+		//	          "additionalProperties": false,
+		//	          "patternProperties": {
+		//	            "": {
+		//	              "additionalProperties": false,
+		//	              "properties": {
+		//	                "Definition": {
+		//	                  "insertionOrder": true,
+		//	                  "items": {
+		//	                    "maxLength": 64,
+		//	                    "minLength": 1,
+		//	                    "pattern": "^.*$",
+		//	                    "type": "string"
+		//	                  },
+		//	                  "maxItems": 1000,
+		//	                  "minItems": 1,
+		//	                  "type": "array",
+		//	                  "uniqueItems": false
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "Definition"
+		//	              ],
+		//	              "type": "object"
+		//	            }
+		//	          },
+		//	          "type": "object"
+		//	        },
 		//	        "IPSets": {
 		//	          "additionalProperties": false,
 		//	          "patternProperties": {
@@ -605,6 +633,20 @@ func ruleGroupDataSource(ctx context.Context) (datasource.DataSource, error) {
 				// Property: RuleVariables
 				"rule_variables": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: ContextSets
+						"context_sets":            // Pattern: ""
+						schema.MapNestedAttribute{ /*START ATTRIBUTE*/
+							NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: Definition
+									"definition": schema.ListAttribute{ /*START ATTRIBUTE*/
+										ElementType: types.StringType,
+										Computed:    true,
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+							}, /*END NESTED OBJECT*/
+							Computed: true,
+						}, /*END ATTRIBUTE*/
 						// Property: IPSets
 						"ip_sets":                 // Pattern: ""
 						schema.MapNestedAttribute{ /*START ATTRIBUTE*/
@@ -1039,6 +1081,7 @@ func ruleGroupDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"actions":                            "Actions",
 		"address_definition":                 "AddressDefinition",
 		"capacity":                           "Capacity",
+		"context_sets":                       "ContextSets",
 		"custom_actions":                     "CustomActions",
 		"definition":                         "Definition",
 		"description":                        "Description",

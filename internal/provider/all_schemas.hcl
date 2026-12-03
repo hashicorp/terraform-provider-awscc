@@ -10,7 +10,7 @@ meta_schema {
   path = "../service/cloudformation/meta-schemas/provider.definition.schema.v1.json"
 }
 
-# 1815 CloudFormation resource types schemas are available for use with the Cloud Control API.
+# 1834 CloudFormation resource types schemas are available for use with the Cloud Control API.
 
 resource_schema "aws_acmpca_certificate" {
   cloudformation_type_name               = "AWS::ACMPCA::Certificate"
@@ -209,6 +209,32 @@ resource_schema "aws_amplify_webhook" {
   cloudformation_type_name               = "AWS::Amplify::Webhook"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_amplifygen3_app" {
+  cloudformation_type_name = "AWS::AmplifyGen3::App"
+}
+
+resource_schema "aws_amplifygen3_domain_association" {
+  cloudformation_type_name = "AWS::AmplifyGen3::DomainAssociation"
+}
+
+resource_schema "aws_amplifygen3_environment" {
+  cloudformation_type_name               = "AWS::AmplifyGen3::Environment"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_amplifygen3_integration_configuration" {
+  cloudformation_type_name = "AWS::AmplifyGen3::IntegrationConfiguration"
+}
+
+resource_schema "aws_amplifygen3_integration_connection" {
+  cloudformation_type_name = "AWS::AmplifyGen3::IntegrationConnection"
+}
+
+resource_schema "aws_amplifygen3_network_connector" {
+  cloudformation_type_name = "AWS::AmplifyGen3::NetworkConnector"
 }
 
 resource_schema "aws_amplifyuibuilder_component" {
@@ -732,6 +758,10 @@ resource_schema "aws_applicationsignals_instrumentation_config" {
 
 resource_schema "aws_applicationsignals_service_level_objective" {
   cloudformation_type_name = "AWS::ApplicationSignals::ServiceLevelObjective"
+}
+
+resource_schema "aws_assurance_environment" {
+  cloudformation_type_name = "AWS::Assurance::Environment"
 }
 
 resource_schema "aws_athena_capacity_reservation" {
@@ -1441,6 +1471,16 @@ resource_schema "aws_cloud9_environment_ec2" {
   cloudformation_type_name = "AWS::Cloud9::EnvironmentEC2"
 }
 
+resource_schema "aws_cloudextensions_profile" {
+  cloudformation_type_name = "AWS::CloudExtensions::Profile"
+}
+
+resource_schema "aws_cloudextensions_profile_entry" {
+  cloudformation_type_name               = "AWS::CloudExtensions::ProfileEntry"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
 resource_schema "aws_cloudformation_change_set" {
   cloudformation_type_name               = "AWS::CloudFormation::ChangeSet"
   suppress_plural_data_source_generation = true
@@ -1687,6 +1727,10 @@ resource_schema "aws_cloudwatch_domain_access_grant_for_organization" {
 
 resource_schema "aws_cloudwatch_domain_for_organization" {
   cloudformation_type_name = "AWS::CloudWatch::DomainForOrganization"
+}
+
+resource_schema "aws_cloudwatch_experiment" {
+  cloudformation_type_name = "AWS::CloudWatch::Experiment"
 }
 
 resource_schema "aws_cloudwatch_insight_rule" {
@@ -2307,6 +2351,16 @@ resource_schema "aws_controltower_landing_zone" {
   suppress_resource_generation             = false
   suppress_singular_data_source_generation = false
   suppress_plural_data_source_generation   = false
+}
+
+resource_schema "aws_credentialbroker_credential_provider" {
+  cloudformation_type_name               = "AWS::CredentialBroker::CredentialProvider"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_credentialbroker_credential_provider_pool" {
+  cloudformation_type_name = "AWS::CredentialBroker::CredentialProviderPool"
 }
 
 resource_schema "aws_customerprofiles_calculated_attribute_definition" {
@@ -3434,6 +3488,10 @@ resource_schema "aws_ec2_volume_attachment" {
   cloudformation_type_name = "AWS::EC2::VolumeAttachment"
 }
 
+resource_schema "aws_ecr_public_premium_repository" {
+  cloudformation_type_name = "AWS::ECR::PublicPremiumRepository"
+}
+
 resource_schema "aws_ecr_public_repository" {
   cloudformation_type_name = "AWS::ECR::PublicRepository"
 }
@@ -3768,6 +3826,16 @@ resource_schema "aws_elasticbeanstalk_environment" {
 
 resource_schema "aws_elasticloadbalancing_load_balancer" {
   cloudformation_type_name = "AWS::ElasticLoadBalancing::LoadBalancer"
+}
+
+resource_schema "aws_elasticloadbalancingproxy_certificate_association" {
+  cloudformation_type_name               = "AWS::ElasticLoadBalancingProxy::CertificateAssociation"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_elasticloadbalancingproxy_proxy" {
+  cloudformation_type_name = "AWS::ElasticLoadBalancingProxy::Proxy"
 }
 
 resource_schema "aws_elasticloadbalancingv2_listener" {
@@ -6031,6 +6099,14 @@ resource_schema "aws_networkmanager_site_to_site_vpn_attachment" {
   cloudformation_type_name = "AWS::NetworkManager::SiteToSiteVpnAttachment"
 }
 
+resource_schema "aws_networkmanager_sse_connect" {
+  cloudformation_type_name = "AWS::NetworkManager::SseConnect"
+}
+
+resource_schema "aws_networkmanager_sse_connect_transit_gateway_attachment" {
+  cloudformation_type_name = "AWS::NetworkManager::SseConnectTransitGatewayAttachment"
+}
+
 resource_schema "aws_networkmanager_transit_gateway_peering" {
   cloudformation_type_name = "AWS::NetworkManager::TransitGatewayPeering"
 }
@@ -6952,6 +7028,10 @@ resource_schema "aws_redshift_usage_limit" {
   cloudformation_type_name = "AWS::Redshift::UsageLimit"
 }
 
+resource_schema "aws_redshiftserverless_express_configuration" {
+  cloudformation_type_name = "AWS::RedshiftServerless::ExpressConfiguration"
+}
+
 resource_schema "aws_redshiftserverless_namespace" {
   cloudformation_type_name = "AWS::RedshiftServerless::Namespace"
 }
@@ -7406,6 +7486,10 @@ resource_schema "aws_s3tables_namespace" {
   cloudformation_type_name               = "AWS::S3Tables::Namespace"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_s3tables_storage_lens" {
+  cloudformation_type_name = "AWS::S3Tables::StorageLens"
 }
 
 resource_schema "aws_s3tables_table" {

@@ -585,6 +585,21 @@ func bucketDataSource(ctx context.Context) (datasource.DataSource, error) {
 			Description: "Describes the cross-origin access configuration for objects in an Amazon S3 bucket. For more information, see [Enabling Cross-Origin Resource Sharing](https://docs.aws.amazon.com/AmazonS3/latest/dev/cors.html) in the *Amazon S3 User Guide*.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
+		// Property: DefaultStorageClass
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "",
+		//	  "enum": [
+		//	    "STANDARD",
+		//	    "INTELLIGENT_TIERING"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"default_storage_class": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 		// Property: DomainName
 		// CloudFormation resource type schema:
 		//
@@ -3794,6 +3809,7 @@ func bucketDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"bucket_name_prefix":                                                                                 "BucketNamePrefix",
 		"bucket_namespace":                                                                                   "BucketNamespace",
 		"cors_configuration":                                                                                 "CorsConfiguration",
+		"default_storage_class":                                                                              "DefaultStorageClass",
 		"domain_name":                                                                                        "DomainName",
 		"dual_stack_domain_name":                                                                             "DualStackDomainName",
 		"intelligent_tiering_configurations":                                                                 "IntelligentTieringConfigurations",

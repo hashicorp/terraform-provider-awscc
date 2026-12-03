@@ -879,6 +879,31 @@ func bucketResource(ctx context.Context) (resource.Resource, error) {
 				objectplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
+		// Property: DefaultStorageClass
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "",
+		//	  "enum": [
+		//	    "STANDARD",
+		//	    "INTELLIGENT_TIERING"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"default_storage_class": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.String{ /*START VALIDATORS*/
+				stringvalidator.OneOf(
+					"STANDARD",
+					"INTELLIGENT_TIERING",
+				),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
 		// Property: DomainName
 		// CloudFormation resource type schema:
 		//
@@ -5460,6 +5485,7 @@ func bucketResource(ctx context.Context) (resource.Resource, error) {
 		"bucket_name_prefix":                                                                                 "BucketNamePrefix",
 		"bucket_namespace":                                                                                   "BucketNamespace",
 		"cors_configuration":                                                                                 "CorsConfiguration",
+		"default_storage_class":                                                                              "DefaultStorageClass",
 		"domain_name":                                                                                        "DomainName",
 		"dual_stack_domain_name":                                                                             "DualStackDomainName",
 		"intelligent_tiering_configurations":                                                                 "IntelligentTieringConfigurations",

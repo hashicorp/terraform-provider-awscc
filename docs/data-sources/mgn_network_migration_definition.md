@@ -22,6 +22,7 @@ Data Source schema for AWS::MGN::NetworkMigrationDefinition
 ### Read-Only
 
 - `arn` (String) The Amazon Resource Name (ARN) of the network migration definition.
+- `cidr_mappings` (Attributes List) A list of CIDR mappings that map original source CIDR ranges to updated target CIDR ranges. CIDR mappings can be provided only when VpcProvisioningStrategy is USE_EXISTING. (see [below for nested schema](#nestedatt--cidr_mappings))
 - `created_at` (String) The timestamp when the network migration definition was created.
 - `description` (String) A description of the network migration definition.
 - `name` (String) The name of the network migration definition.
@@ -33,6 +34,16 @@ Data Source schema for AWS::MGN::NetworkMigrationDefinition
 - `target_network` (Attributes) The target network configuration including topology and CIDR ranges. (see [below for nested schema](#nestedatt--target_network))
 - `target_s3_configuration` (Attributes) The S3 configuration for storing the target network artifacts. (see [below for nested schema](#nestedatt--target_s3_configuration))
 - `updated_at` (String) The timestamp when the network migration definition was last updated.
+- `vpc_provisioning_strategy` (String) Specifies whether to create new target VPCs or use existing ones. CREATE_NEW provisions new target VPCs as part of the migration; USE_EXISTING migrates into existing VPCs in the target account.
+
+<a id="nestedatt--cidr_mappings"></a>
+### Nested Schema for `cidr_mappings`
+
+Read-Only:
+
+- `original_cidr` (String) The original CIDR range in the source network.
+- `updated_cidr` (String) The updated CIDR range to use in the target network.
+
 
 <a id="nestedatt--source_configurations"></a>
 ### Nested Schema for `source_configurations`

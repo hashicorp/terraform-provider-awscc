@@ -3,12 +3,12 @@
 page_title: "awscc_cloudwatch_alert Resource - terraform-provider-awscc"
 subcategory: ""
 description: |-
-  Resource Type definition for AWS::CloudWatch::Alert. An alert runs a SQL or PromQL query in a CloudWatch Omni space on a fixed interval, compares the result against warning and critical thresholds, and sends notifications to Amazon SNS topics or integrations when its state changes.
+  Resource Type definition for AWS::CloudWatch::Alert. An alert runs a SQL or PromQL query in a CloudWatch Omni space on a fixed interval, or reads the burn rate or error budget of a service level objective (SLO), compares the result against warning and critical thresholds, and sends notifications to Amazon SNS topics or integrations, or requests an investigation, when its state changes.
 ---
 
 # awscc_cloudwatch_alert (Resource)
 
-Resource Type definition for AWS::CloudWatch::Alert. An alert runs a SQL or PromQL query in a CloudWatch Omni space on a fixed interval, compares the result against warning and critical thresholds, and sends notifications to Amazon SNS topics or integrations when its state changes.
+Resource Type definition for AWS::CloudWatch::Alert. An alert runs a SQL or PromQL query in a CloudWatch Omni space on a fixed interval, or reads the burn rate or error budget of a service level objective (SLO), compares the result against warning and critical thresholds, and sends notifications to Amazon SNS topics or integrations, or requests an investigation, when its state changes.
 
 
 
@@ -19,7 +19,7 @@ Resource Type definition for AWS::CloudWatch::Alert. An alert runs a SQL or Prom
 
 - `name` (String) The display name of the alert. Names don't need to be unique within a space; the alert is identified by AlertId.
 - `profile_id` (String) The ID of the access profile the alert uses to run its query and send notifications.
-- `rule` (Attributes) The rule that defines how the alert is evaluated. (see [below for nested schema](#nestedatt--rule))
+- `rule` (Attributes) The rule that defines how the alert is evaluated. Specify exactly one of TelemetryRule and SloRule. An alert cannot change from one to the other: an update that does so fails. To change the kind, give the alert a new logical ID, so that CloudFormation creates a new alert and deletes the old one. (see [below for nested schema](#nestedatt--rule))
 - `space_id` (String) The ID of the space to create the alert in. Changing this value replaces the alert.
 
 ### Optional
@@ -41,22 +41,78 @@ Resource Type definition for AWS::CloudWatch::Alert. An alert runs a SQL or Prom
 <a id="nestedatt--rule"></a>
 ### Nested Schema for `rule`
 
-Required:
+Optional:
 
+- `slo_rule` (Attributes) A rule on the burn rate or the error budget of a service level objective (SLO) in the same space as the alert. (see [below for nested schema](#nestedatt--rule--slo_rule))
 - `telemetry_rule` (Attributes) A rule that queries telemetry, evaluates the result against a condition, and sets how missing data is handled. (see [below for nested schema](#nestedatt--rule--telemetry_rule))
+
+<a id="nestedatt--rule--slo_rule"></a>
+### Nested Schema for `rule.slo_rule`
+
+Optional:
+
+- `condition` (Attributes) What changes the alert's state. Specify exactly one of BurnRate and ErrorBudget. (see [below for nested schema](#nestedatt--rule--slo_rule--condition))
+- `evaluation` (Attributes) How often the alert is evaluated, and how long a change must last before the state changes. (see [below for nested schema](#nestedatt--rule--slo_rule--evaluation))
+- `no_data` (Attributes) How the alert behaves when an evaluation returns no data. If omitted, the alert reports NODATA. (see [below for nested schema](#nestedatt--rule--slo_rule--no_data))
+- `slo_id` (String) The ID of the SLO. It must be in the same space as the alert.
+
+<a id="nestedatt--rule--slo_rule--condition"></a>
+### Nested Schema for `rule.slo_rule.condition`
+
+Optional:
+
+- `burn_rate` (Attributes) A burn-rate condition. With one window, the burn rate over WindowMinutes is compared with the thresholds. With ShortWindowMinutes as well, the lower of the two burn rates is compared, so the alert changes state only when both windows breach. Specify at least one of WarningThreshold and CriticalThreshold. Each is breached at or above its value. (see [below for nested schema](#nestedatt--rule--slo_rule--condition--burn_rate))
+- `error_budget` (Attributes) An error-budget condition on the share of the error budget used over the SLO's window, from 0 to 1. Specify at least one of WarningThreshold and CriticalThreshold. Each is breached at or above its value. A CriticalThreshold of 1 is breached when the SLO misses its target. (see [below for nested schema](#nestedatt--rule--slo_rule--condition--error_budget))
+
+<a id="nestedatt--rule--slo_rule--condition--burn_rate"></a>
+### Nested Schema for `rule.slo_rule.condition.burn_rate`
+
+Optional:
+
+- `critical_threshold` (Number) The alert is CRITICAL when the burn rate reaches this multiple of the sustainable rate. Greater than 0, and greater than WarningThreshold when both are set.
+- `short_window_minutes` (Number) The short window of a pair, in minutes. A multiple of 5, from 5 through 10080, and shorter than WindowMinutes. Omit for a single window. Recommended pairs: 60/5, 360/30, 1440/60 and 4320/360.
+- `warning_threshold` (Number) The alert is WARNING when the burn rate reaches this multiple of the sustainable rate. Greater than 0.
+- `window_minutes` (Number) The burn-rate window, in minutes. A multiple of 5, from 5 through 10080 (7 days). WindowMinutes x 60 must be at least Evaluation IntervalSeconds.
+
+
+<a id="nestedatt--rule--slo_rule--condition--error_budget"></a>
+### Nested Schema for `rule.slo_rule.condition.error_budget`
+
+Optional:
+
+- `critical_threshold` (Number) The alert is CRITICAL when the used share reaches this value. Greater than 0, at most 1, and greater than WarningThreshold when both are set.
+- `warning_threshold` (Number) The alert is WARNING when the used share reaches this value. Greater than 0, at most 1.
+
+
+
+<a id="nestedatt--rule--slo_rule--evaluation"></a>
+### Nested Schema for `rule.slo_rule.evaluation`
+
+Optional:
+
+- `interval_seconds` (Number) The time between evaluations, in seconds. Valid values: 60, 120, 300, 600, 900, 1800, 3600.
+- `pending_duration_seconds` (Number) How long a threshold breach must last before the alert changes state, in seconds. Must be a multiple of IntervalSeconds. 0 changes state immediately.
+- `recovery_duration_seconds` (Number) How long the result must stay within its thresholds before the alert returns to OK, in seconds. Must be a multiple of IntervalSeconds. 0 returns to OK immediately.
+
+
+<a id="nestedatt--rule--slo_rule--no_data"></a>
+### Nested Schema for `rule.slo_rule.no_data`
+
+Optional:
+
+- `treat_as` (String) The state to report when an evaluation returns no data. Valid values: OK, WARNING, CRITICAL, NODATA.
+
+
 
 <a id="nestedatt--rule--telemetry_rule"></a>
 ### Nested Schema for `rule.telemetry_rule`
 
-Required:
+Optional:
 
 - `condition` (Attributes) The thresholds that set the alert's state. Specify at least one of WarningThreshold and CriticalThreshold. (see [below for nested schema](#nestedatt--rule--telemetry_rule--condition))
 - `evaluation` (Attributes) How often the alert is evaluated, and how long a change must last before the state changes. (see [below for nested schema](#nestedatt--rule--telemetry_rule--evaluation))
-- `query` (Attributes) The query the alert runs, and the language it is written in. (see [below for nested schema](#nestedatt--rule--telemetry_rule--query))
-
-Optional:
-
 - `no_data` (Attributes) How the alert behaves when an evaluation returns no data. If omitted, the alert reports NODATA. (see [below for nested schema](#nestedatt--rule--telemetry_rule--no_data))
+- `query` (Attributes) The query the alert runs, and the language it is written in. (see [below for nested schema](#nestedatt--rule--telemetry_rule--query))
 
 <a id="nestedatt--rule--telemetry_rule--condition"></a>
 ### Nested Schema for `rule.telemetry_rule.condition`
@@ -73,23 +129,11 @@ Optional:
 <a id="nestedatt--rule--telemetry_rule--evaluation"></a>
 ### Nested Schema for `rule.telemetry_rule.evaluation`
 
-Required:
-
-- `interval_seconds` (Number) The time between evaluations, in seconds. Valid values: 30, 60, 120, 300, 600, 900, 1800, 3600.
-
 Optional:
 
+- `interval_seconds` (Number) The time between evaluations, in seconds. Valid values: 30, 60, 120, 300, 600, 900, 1800, 3600.
 - `pending_duration_seconds` (Number) How long a threshold breach must last before the alert changes state, in seconds. Must be a multiple of IntervalSeconds. 0 changes state immediately.
 - `recovery_duration_seconds` (Number) How long the result must stay within its thresholds before the alert returns to OK, in seconds. Must be a multiple of IntervalSeconds. 0 returns to OK immediately.
-
-
-<a id="nestedatt--rule--telemetry_rule--query"></a>
-### Nested Schema for `rule.telemetry_rule.query`
-
-Required:
-
-- `expression` (String) The query expression. For PromQL, the series value is returned in a field named value.
-- `language` (String) The query language. Valid values: SQL, PROMQL.
 
 
 <a id="nestedatt--rule--telemetry_rule--no_data"></a>
@@ -98,6 +142,15 @@ Required:
 Optional:
 
 - `treat_as` (String) The state to report when an evaluation returns no data. Valid values: OK, WARNING, CRITICAL, NODATA.
+
+
+<a id="nestedatt--rule--telemetry_rule--query"></a>
+### Nested Schema for `rule.telemetry_rule.query`
+
+Optional:
+
+- `expression` (String) The query expression. For PromQL, the series value is returned in a field named value.
+- `language` (String) The query language. Valid values: SQL, PROMQL.
 
 
 
@@ -115,9 +168,9 @@ Optional:
 
 Optional:
 
-- `arn` (String) The ARN of the target. For sns, the ARN of the Amazon SNS topic. For slack and pagerduty, the ARN of a CloudWatch Omni integration.
-- `metadata` (Map of String) Settings specific to the target, as key-value pairs (up to 20). The keys depend on the integration type. Not used for sns targets.
-- `type` (String) The target type. Valid values: sns, slack, pagerduty.
+- `arn` (String) The ARN of the target. For sns, the ARN of the Amazon SNS topic. For slack and pagerduty, the ARN of a CloudWatch Omni integration. For investigation, the ARN of an external agent integration in the same account and Region; the rule's StateValues must list one or more of WARNING, CRITICAL and NODATA.
+- `metadata` (Map of String) Settings specific to the target, as key-value pairs (up to 20). The keys depend on the integration type. Not used for sns and investigation targets.
+- `type` (String) The target type. Valid values: sns, slack, pagerduty, investigation.
 
 
 <a id="nestedatt--notification_rules--trigger"></a>

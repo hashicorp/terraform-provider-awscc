@@ -1,0 +1,313 @@
+{
+  "typeName": "AWS::AmplifyGen3::IntegrationConfiguration",
+  "description": "Resource Type definition for AWS::AmplifyGen3::IntegrationConfiguration. An integration configuration describes a resource, such as an Amazon S3 bucket, an Amazon Aurora DSQL cluster or an Amazon Bedrock model, that AWS Amplify Gen 3 apps can connect to.",
+  "definitions": {
+    "S3Configuration": {
+      "description": "An Amazon S3 bucket integration.",
+      "type": "object",
+      "properties": {
+        "BucketArn": {
+          "description": "The ARN of the Amazon S3 bucket.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "BucketArn"
+      ],
+      "additionalProperties": false
+    },
+    "DsqlConfiguration": {
+      "description": "An Amazon Aurora DSQL cluster integration.",
+      "type": "object",
+      "properties": {
+        "ClusterArn": {
+          "description": "The ARN of the Aurora DSQL cluster.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "DatabaseUser": {
+          "description": "The database user that apps connect as.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 63
+        }
+      },
+      "required": [
+        "ClusterArn",
+        "DatabaseUser"
+      ],
+      "additionalProperties": false
+    },
+    "BedrockConfiguration": {
+      "description": "An Amazon Bedrock model integration.",
+      "type": "object",
+      "properties": {
+        "RegionName": {
+          "description": "The Region that apps invoke Amazon Bedrock in.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z]{2}(-[a-z]+)+-\\d$"
+        },
+        "ModelId": {
+          "description": "The ID of the foundation model or system-defined inference profile.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "RegionName"
+      ],
+      "additionalProperties": false
+    },
+    "CustomConfiguration": {
+      "description": "A custom resource integration.",
+      "type": "object",
+      "properties": {
+        "ResourceArn": {
+          "description": "The ARN of the custom resource, when the target is ARN-addressable.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "additionalProperties": false
+    },
+    "ResourceConfiguration": {
+      "description": "The resource the integration targets. Specify exactly one member, matching IntegrationTypeId.",
+      "type": "object",
+      "properties": {
+        "S3": {
+          "description": "An Amazon S3 bucket. Use with integration type aws:s3:bucket.",
+          "$ref": "#/definitions/S3Configuration"
+        },
+        "Dsql": {
+          "description": "An Aurora DSQL cluster. Use with integration type aws:dsql:cluster.",
+          "$ref": "#/definitions/DsqlConfiguration"
+        },
+        "Bedrock": {
+          "description": "An Amazon Bedrock model. Use with integration type aws:bedrock:model.",
+          "$ref": "#/definitions/BedrockConfiguration"
+        },
+        "Custom": {
+          "description": "A custom resource. Use with integration type custom.",
+          "$ref": "#/definitions/CustomConfiguration"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "S3"
+          ]
+        },
+        {
+          "required": [
+            "Dsql"
+          ]
+        },
+        {
+          "required": [
+            "Bedrock"
+          ]
+        },
+        {
+          "required": [
+            "Custom"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "EnvironmentVariable": {
+      "description": "An environment variable the integration provides to connected apps. For a custom integration, the customer defines each variable with Value and Type. For other integration types, the type provides the variables, and an entry can only rename one with KeyOverride.",
+      "type": "object",
+      "properties": {
+        "Key": {
+          "description": "The name of a variable the integration type provides.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z]([a-zA-Z0-9_])*$"
+        },
+        "KeyOverride": {
+          "description": "The name that connected apps see the variable as, in place of Key. Must differ from Key. Required for integration types other than custom.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z]([a-zA-Z0-9_])*$"
+        },
+        "Value": {
+          "description": "The value of a custom integration's variable. Write-only. CloudFormation can't detect drift on it. Not allowed for other integration types.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "Type": {
+          "description": "Whether a custom integration's variable value is plaintext or sensitive. Required for custom integrations and can't be changed for an existing Key. Not allowed for other integration types.",
+          "type": "string",
+          "enum": [
+            "PLAINTEXT",
+            "SENSITIVE"
+          ]
+        }
+      },
+      "required": [
+        "Key"
+      ],
+      "additionalProperties": false
+    },
+    "Tag": {
+      "description": "A key-value pair to associate with a resource.",
+      "type": "object",
+      "properties": {
+        "Key": {
+          "description": "The key name of the tag.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9 _\\.:\\/=+\\-@]+$"
+        },
+        "Value": {
+          "description": "The value for the tag.",
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 256,
+          "pattern": "^[a-zA-Z0-9 _\\.:\\/=+\\-@]*$"
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "IntegrationArn": {
+      "description": "The Amazon Resource Name (ARN) of the integration configuration.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "IntegrationName": {
+      "description": "The name of the integration configuration. The name must be unique within the account and Region.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140,
+      "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9_-]*[a-zA-Z0-9])?$"
+    },
+    "IntegrationTypeId": {
+      "description": "The integration type, from the catalog that ListIntegrationTypes returns: aws:s3:bucket, aws:dsql:cluster, aws:bedrock:model or custom.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "ResourceConfiguration": {
+      "description": "The resource the integration targets. The Amazon S3, Aurora DSQL and custom targets cannot be changed after creation; the Amazon Bedrock target can.",
+      "$ref": "#/definitions/ResourceConfiguration"
+    },
+    "EnvironmentVariables": {
+      "description": "The environment variables the integration provides to connected apps.",
+      "type": "array",
+      "maxItems": 50,
+      "uniqueItems": true,
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/EnvironmentVariable"
+      }
+    },
+    "CreatedAt": {
+      "description": "The time the integration configuration was created.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "Tags": {
+      "description": "The tags to apply to the integration configuration.",
+      "type": "array",
+      "uniqueItems": true,
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/Tag"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "IntegrationName",
+    "IntegrationTypeId"
+  ],
+  "readOnlyProperties": [
+    "/properties/IntegrationArn",
+    "/properties/CreatedAt"
+  ],
+  "writeOnlyProperties": [
+    "/properties/EnvironmentVariables/*/Value"
+  ],
+  "createOnlyProperties": [
+    "/properties/IntegrationName",
+    "/properties/IntegrationTypeId",
+    "/properties/ResourceConfiguration/S3",
+    "/properties/ResourceConfiguration/Dsql",
+    "/properties/ResourceConfiguration/Custom"
+  ],
+  "primaryIdentifier": [
+    "/properties/IntegrationArn"
+  ],
+  "additionalIdentifiers": [
+    [
+      "/properties/IntegrationName"
+    ]
+  ],
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "amplifygen3:TagResource",
+      "amplifygen3:UntagResource",
+      "amplifygen3:ListTagsForResource"
+    ]
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "amplifygen3:CreateIntegrationConfiguration",
+        "amplifygen3:GetIntegrationConfiguration",
+        "amplifygen3:TagResource",
+        "amplifygen3:ListTagsForResource"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "amplifygen3:GetIntegrationConfiguration",
+        "amplifygen3:ListTagsForResource"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "amplifygen3:UpdateIntegrationConfiguration",
+        "amplifygen3:GetIntegrationConfiguration",
+        "amplifygen3:TagResource",
+        "amplifygen3:UntagResource",
+        "amplifygen3:ListTagsForResource"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "amplifygen3:DeleteIntegrationConfiguration",
+        "amplifygen3:GetIntegrationConfiguration"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "amplifygen3:ListIntegrationConfigurations"
+      ]
+    }
+  }
+}

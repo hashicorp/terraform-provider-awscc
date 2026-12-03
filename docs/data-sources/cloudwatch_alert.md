@@ -30,7 +30,7 @@ Data Source schema for AWS::CloudWatch::Alert
 - `notification_rules` (Attributes List) The notification rules that determine when and where notifications are sent. (see [below for nested schema](#nestedatt--notification_rules))
 - `notifications_enabled` (Boolean) Whether the alert sends notifications. When false, the alert is still evaluated and records its state, but sends nothing. Defaults to true.
 - `profile_id` (String) The ID of the access profile the alert uses to run its query and send notifications.
-- `rule` (Attributes) The rule that defines how the alert is evaluated. (see [below for nested schema](#nestedatt--rule))
+- `rule` (Attributes) The rule that defines how the alert is evaluated. Specify exactly one of TelemetryRule and SloRule. An alert cannot change from one to the other: an update that does so fails. To change the kind, give the alert a new logical ID, so that CloudFormation creates a new alert and deletes the old one. (see [below for nested schema](#nestedatt--rule))
 - `space_id` (String) The ID of the space to create the alert in. Changing this value replaces the alert.
 - `tags` (Attributes Set) An array of key-value pairs to apply to this resource. (see [below for nested schema](#nestedatt--tags))
 - `updated_at` (String) The time the alert was last updated, in ISO 8601 format (UTC).
@@ -48,9 +48,9 @@ Read-Only:
 
 Read-Only:
 
-- `arn` (String) The ARN of the target. For sns, the ARN of the Amazon SNS topic. For slack and pagerduty, the ARN of a CloudWatch Omni integration.
-- `metadata` (Map of String) Settings specific to the target, as key-value pairs (up to 20). The keys depend on the integration type. Not used for sns targets.
-- `type` (String) The target type. Valid values: sns, slack, pagerduty.
+- `arn` (String) The ARN of the target. For sns, the ARN of the Amazon SNS topic. For slack and pagerduty, the ARN of a CloudWatch Omni integration. For investigation, the ARN of an external agent integration in the same account and Region; the rule's StateValues must list one or more of WARNING, CRITICAL and NODATA.
+- `metadata` (Map of String) Settings specific to the target, as key-value pairs (up to 20). The keys depend on the integration type. Not used for sns and investigation targets.
+- `type` (String) The target type. Valid values: sns, slack, pagerduty, investigation.
 
 
 <a id="nestedatt--notification_rules--trigger"></a>
@@ -67,7 +67,66 @@ Read-Only:
 
 Read-Only:
 
+- `slo_rule` (Attributes) A rule on the burn rate or the error budget of a service level objective (SLO) in the same space as the alert. (see [below for nested schema](#nestedatt--rule--slo_rule))
 - `telemetry_rule` (Attributes) A rule that queries telemetry, evaluates the result against a condition, and sets how missing data is handled. (see [below for nested schema](#nestedatt--rule--telemetry_rule))
+
+<a id="nestedatt--rule--slo_rule"></a>
+### Nested Schema for `rule.slo_rule`
+
+Read-Only:
+
+- `condition` (Attributes) What changes the alert's state. Specify exactly one of BurnRate and ErrorBudget. (see [below for nested schema](#nestedatt--rule--slo_rule--condition))
+- `evaluation` (Attributes) How often the alert is evaluated, and how long a change must last before the state changes. (see [below for nested schema](#nestedatt--rule--slo_rule--evaluation))
+- `no_data` (Attributes) How the alert behaves when an evaluation returns no data. If omitted, the alert reports NODATA. (see [below for nested schema](#nestedatt--rule--slo_rule--no_data))
+- `slo_id` (String) The ID of the SLO. It must be in the same space as the alert.
+
+<a id="nestedatt--rule--slo_rule--condition"></a>
+### Nested Schema for `rule.slo_rule.condition`
+
+Read-Only:
+
+- `burn_rate` (Attributes) A burn-rate condition. With one window, the burn rate over WindowMinutes is compared with the thresholds. With ShortWindowMinutes as well, the lower of the two burn rates is compared, so the alert changes state only when both windows breach. Specify at least one of WarningThreshold and CriticalThreshold. Each is breached at or above its value. (see [below for nested schema](#nestedatt--rule--slo_rule--condition--burn_rate))
+- `error_budget` (Attributes) An error-budget condition on the share of the error budget used over the SLO's window, from 0 to 1. Specify at least one of WarningThreshold and CriticalThreshold. Each is breached at or above its value. A CriticalThreshold of 1 is breached when the SLO misses its target. (see [below for nested schema](#nestedatt--rule--slo_rule--condition--error_budget))
+
+<a id="nestedatt--rule--slo_rule--condition--burn_rate"></a>
+### Nested Schema for `rule.slo_rule.condition.burn_rate`
+
+Read-Only:
+
+- `critical_threshold` (Number) The alert is CRITICAL when the burn rate reaches this multiple of the sustainable rate. Greater than 0, and greater than WarningThreshold when both are set.
+- `short_window_minutes` (Number) The short window of a pair, in minutes. A multiple of 5, from 5 through 10080, and shorter than WindowMinutes. Omit for a single window. Recommended pairs: 60/5, 360/30, 1440/60 and 4320/360.
+- `warning_threshold` (Number) The alert is WARNING when the burn rate reaches this multiple of the sustainable rate. Greater than 0.
+- `window_minutes` (Number) The burn-rate window, in minutes. A multiple of 5, from 5 through 10080 (7 days). WindowMinutes x 60 must be at least Evaluation IntervalSeconds.
+
+
+<a id="nestedatt--rule--slo_rule--condition--error_budget"></a>
+### Nested Schema for `rule.slo_rule.condition.error_budget`
+
+Read-Only:
+
+- `critical_threshold` (Number) The alert is CRITICAL when the used share reaches this value. Greater than 0, at most 1, and greater than WarningThreshold when both are set.
+- `warning_threshold` (Number) The alert is WARNING when the used share reaches this value. Greater than 0, at most 1.
+
+
+
+<a id="nestedatt--rule--slo_rule--evaluation"></a>
+### Nested Schema for `rule.slo_rule.evaluation`
+
+Read-Only:
+
+- `interval_seconds` (Number) The time between evaluations, in seconds. Valid values: 60, 120, 300, 600, 900, 1800, 3600.
+- `pending_duration_seconds` (Number) How long a threshold breach must last before the alert changes state, in seconds. Must be a multiple of IntervalSeconds. 0 changes state immediately.
+- `recovery_duration_seconds` (Number) How long the result must stay within its thresholds before the alert returns to OK, in seconds. Must be a multiple of IntervalSeconds. 0 returns to OK immediately.
+
+
+<a id="nestedatt--rule--slo_rule--no_data"></a>
+### Nested Schema for `rule.slo_rule.no_data`
+
+Read-Only:
+
+- `treat_as` (String) The state to report when an evaluation returns no data. Valid values: OK, WARNING, CRITICAL, NODATA.
+
+
 
 <a id="nestedatt--rule--telemetry_rule"></a>
 ### Nested Schema for `rule.telemetry_rule`

@@ -1,0 +1,80 @@
+{
+  "typeName": "AWS::AmplifyGen3::IntegrationConnection",
+  "description": "Resource Type definition for AWS::AmplifyGen3::IntegrationConnection. An integration connection connects an AWS Amplify Gen 3 integration configuration to an environment, which gives the environment the integration's environment variables.",
+  "properties": {
+    "ConnectionId": {
+      "description": "The ID of the integration connection.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "IntegrationArn": {
+      "description": "The ARN of the integration configuration to connect.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "IntegrationName": {
+      "description": "The name of the connected integration configuration.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140,
+      "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9_-]*[a-zA-Z0-9])?$"
+    },
+    "EnvironmentArn": {
+      "description": "The ARN of the environment to connect the integration configuration to.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "CreatedAt": {
+      "description": "The time the integration connection was created.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "IntegrationArn",
+    "EnvironmentArn"
+  ],
+  "readOnlyProperties": [
+    "/properties/ConnectionId",
+    "/properties/IntegrationName",
+    "/properties/CreatedAt"
+  ],
+  "createOnlyProperties": [
+    "/properties/IntegrationArn",
+    "/properties/EnvironmentArn"
+  ],
+  "primaryIdentifier": [
+    "/properties/ConnectionId"
+  ],
+  "tagging": {
+    "taggable": false
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "amplifygen3:CreateIntegrationConnection",
+        "amplifygen3:GetIntegrationConnection"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "amplifygen3:GetIntegrationConnection"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "amplifygen3:DeleteIntegrationConnection",
+        "amplifygen3:GetIntegrationConnection"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "amplifygen3:ListIntegrationConnections"
+      ]
+    }
+  }
+}

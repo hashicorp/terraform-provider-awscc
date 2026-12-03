@@ -104,6 +104,34 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 		//	    "RuleVariables": {
 		//	      "additionalProperties": false,
 		//	      "properties": {
+		//	        "ContextSets": {
+		//	          "additionalProperties": false,
+		//	          "patternProperties": {
+		//	            "": {
+		//	              "additionalProperties": false,
+		//	              "properties": {
+		//	                "Definition": {
+		//	                  "insertionOrder": true,
+		//	                  "items": {
+		//	                    "maxLength": 64,
+		//	                    "minLength": 1,
+		//	                    "pattern": "^.*$",
+		//	                    "type": "string"
+		//	                  },
+		//	                  "maxItems": 1000,
+		//	                  "minItems": 1,
+		//	                  "type": "array",
+		//	                  "uniqueItems": false
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "Definition"
+		//	              ],
+		//	              "type": "object"
+		//	            }
+		//	          },
+		//	          "type": "object"
+		//	        },
 		//	        "IPSets": {
 		//	          "additionalProperties": false,
 		//	          "patternProperties": {
@@ -647,6 +675,35 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 				// Property: RuleVariables
 				"rule_variables": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: ContextSets
+						"context_sets":            // Pattern: ""
+						schema.MapNestedAttribute{ /*START ATTRIBUTE*/
+							NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: Definition
+									"definition": schema.ListAttribute{ /*START ATTRIBUTE*/
+										ElementType: types.StringType,
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.List{ /*START VALIDATORS*/
+											listvalidator.SizeBetween(1, 1000),
+											listvalidator.ValueStringsAre(
+												stringvalidator.UTF8LengthBetween(1, 64),
+												stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
+											),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+											listplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+							}, /*END NESTED OBJECT*/
+							Optional: true,
+							Computed: true,
+							PlanModifiers: []planmodifier.Map{ /*START PLAN MODIFIERS*/
+								mapplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
 						// Property: IPSets
 						"ip_sets":                 // Pattern: ""
 						schema.MapNestedAttribute{ /*START ATTRIBUTE*/
@@ -1577,6 +1634,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 		"actions":                            "Actions",
 		"address_definition":                 "AddressDefinition",
 		"capacity":                           "Capacity",
+		"context_sets":                       "ContextSets",
 		"custom_actions":                     "CustomActions",
 		"definition":                         "Definition",
 		"description":                        "Description",
