@@ -56,7 +56,7 @@ type settledBatch struct {
 //
 // The caller must os.RemoveAll(result.stagingDir) once done with it (runSync
 // does this via defer, exactly as before this extraction).
-func settleBatch(ctx context.Context, cfg config, cands []candidate, baseDecisions map[string]policyDecision, overlayContent string, base []resourceRow, checkout map[string]bool, today string) (settledBatch, error) {
+func settleBatch(ctx context.Context, cfg config, cands []candidate, baseDecisions map[string]policyDecision, overlayContent string, base []resourceRow, today string) (settledBatch, error) {
 	stagingDir, err := os.MkdirTemp("", "bigdiffer-staging-")
 	if err != nil {
 		return settledBatch{}, fmt.Errorf("creating staging dir: %w", err)
@@ -135,7 +135,7 @@ func settleBatch(ctx context.Context, cfg config, cands []candidate, baseDecisio
 	// promoting something broken; never blocks the release (design doc
 	// bigdiffer-design.md §6, "The compile gate").
 	stepf("Compile-gating %d staged artifact(s)…", len(stagedByDest))
-	if err := compileFixpoint(ctx, cfg, stagingDir, overlayContent, base, checkout, decisions, stagedByDest, today); err != nil {
+	if err := compileFixpoint(ctx, cfg, stagingDir, overlayContent, base, decisions, stagedByDest, today); err != nil {
 		_ = os.RemoveAll(stagingDir)
 		return settledBatch{}, fmt.Errorf("compile gate: %w", err)
 	}

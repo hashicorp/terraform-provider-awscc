@@ -15,7 +15,7 @@ import (
 // runLint verifies all_schemas.hcl is normalized (sorted, canonical formatting,
 // correct count header) and anomaly-free, using the overlay as its own base so no
 // AWS query or snapshot file is needed. It writes nothing and is suitable for CI.
-func runLint(allSchemasPath, checkoutPath string) error {
+func runLint(allSchemasPath string) error {
 	cfg, rows, err := loadOverlay(allSchemasPath)
 	if err != nil {
 		return err
@@ -24,14 +24,10 @@ func runLint(allSchemasPath, checkoutPath string) error {
 	if err != nil {
 		return fmt.Errorf("reading overlay %s: %w", allSchemasPath, err)
 	}
-	checkout, err := parseCheckout(checkoutPath)
-	if err != nil {
-		return fmt.Errorf("reading checkout %s: %w", checkoutPath, err)
-	}
 
 	// Reconcile the overlay against itself: no rows are added, so this only
 	// re-sorts and re-formats, surfacing any hand-edit that left it un-normalized.
-	out, report, err := normalize(string(overlayContent), rows, nil, checkout)
+	out, report, err := normalize(string(overlayContent), rows, nil)
 	if err != nil {
 		return err
 	}
@@ -62,16 +58,13 @@ func runLint(allSchemasPath, checkoutPath string) error {
 // drift: it re-emits the registration file from the overlay and compares. A
 // stale file (a resource added or removed without regenerating) would silently
 // change the set of registered resources and data sources, so it must fail
-// -lint. It returns a problem description, or "" when the file is up to date.
-//
-// Absence is not a failure: while the legacy directive files
-// (resources.go/singular_data_sources.go/plural_data_sources.go) still register
-// every type, this file is additive, and the documented legacy fallback deletes
-// it. Once the legacy files are removed, presence should be required here.
+// -lint. A missing file is a failure too: it is the only thing that registers
+// resources and data sources with the provider. It returns a problem
+// description, or "" when the file is up to date.
 func checkRegistrationUpToDate(cfg config, rows []resourceRow) string {
 	committed, err := os.ReadFile(cfg.registrationPath)
 	if errors.Is(err, os.ErrNotExist) {
-		return ""
+		return fmt.Sprintf("%s is missing (re-run `bigdiffer -reconcile` or `-sync`)", filepath.Base(cfg.registrationPath))
 	}
 	if err != nil {
 		return fmt.Sprintf("reading %s: %v", filepath.Base(cfg.registrationPath), err)

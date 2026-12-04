@@ -35,8 +35,8 @@ type candidate struct {
 // buildCandidates selects every discovered type as a gate candidate — not just
 // New/Changed (contributing/docs/bigdiffer-design.md §6, "The whole corpus is
 // gated every run": gating only New/Changed left the ~1580 schema-unchanged
-// types' committed output aging silently, with no guard once the legacy
-// TestFullCorpusParity retires). For
+// types' committed output aging silently, with no guard now that the legacy
+// engine comparison is gone). For
 // each, it attaches the policy class (new to the overlay vs already present,
 // further split by whether its schema bytes actually moved) and the row to
 // generate from (the overlay row when present so its suppress_* flags are
@@ -48,7 +48,7 @@ type candidate struct {
 // suppresses as always) vs classPresentUnchanged (statusUnchanged — the
 // schema is identical, so a failure can only be the machinery's fault; see
 // decide()'s doc comment, policy.go). A statusChanged type absent from the
-// overlay (rare — e.g. a previously checkout-pinned type) still lands on
+// overlay (rare) still lands on
 // classNew exactly as before: byte status only refines Present, it never
 // overrides New.
 func buildCandidates(results []changeResult, discByCFN map[string]discovered, overlayByCFN map[string]resourceRow) []candidate {
@@ -76,17 +76,15 @@ func buildCandidates(results []changeResult, discByCFN map[string]discovered, ov
 
 // absentTypes returns the overlay's CloudFormation type names absent from this
 // run's discovered set (O - A) that still need the probe: not already in A,
-// and not already explained by a freeze or a checkout pin (a checkout pin may
-// explain an absence the probe cannot see — a deliberately checked-out older
-// version — so it is treated the same as an existing freeze). Pure and
+// and not already explained by a freeze. Pure and
 // order-independent; the caller sorts if a stable probe order matters.
-func absentTypes(overlayByCFN map[string]resourceRow, discByCFN map[string]discovered, frozenCFN map[string]bool, checkout map[string]bool) []string {
+func absentTypes(overlayByCFN map[string]resourceRow, discByCFN map[string]discovered, frozenCFN map[string]bool) []string {
 	var out []string
 	for cfn := range overlayByCFN {
 		if _, ok := discByCFN[cfn]; ok {
 			continue // in A; not absent
 		}
-		if frozenCFN[cfn] || checkout[cfn] {
+		if frozenCFN[cfn] {
 			continue // already explained; no probe needed
 		}
 		out = append(out, cfn)
@@ -99,9 +97,9 @@ func absentTypes(overlayByCFN map[string]resourceRow, discByCFN map[string]disco
 // probe cannot resolve definitively (probeAbsent returns "") is left out of the
 // returned map entirely, so it is neither annotated nor blocked — just
 // deferred to a later run, exactly like any other transient discovery gap.
-func absentDecisions(ctx context.Context, conn *cloudformation.Client, overlayByCFN map[string]resourceRow, discByCFN map[string]discovered, frozenCFN map[string]bool, checkout map[string]bool, today string) map[string]policyDecision {
+func absentDecisions(ctx context.Context, conn *cloudformation.Client, overlayByCFN map[string]resourceRow, discByCFN map[string]discovered, frozenCFN map[string]bool, today string) map[string]policyDecision {
 	decisions := make(map[string]policyDecision)
-	for _, cfn := range absentTypes(overlayByCFN, discByCFN, frozenCFN, checkout) {
+	for _, cfn := range absentTypes(overlayByCFN, discByCFN, frozenCFN) {
 		class := probeAbsent(ctx, conn, cfn)
 		if class == "" {
 			continue // probe inconclusive; leave the row as-is for a later run
@@ -369,7 +367,7 @@ func reconcileListResource(cfg config, row resourceRow, results []genResult) ([]
 // (-no-docs) skips it for a fast codegen inner loop
 // (bigdiffer-design.md §6, "Documentation is part of the same gated
 // pipeline"). Requires AWS credentials (queried in us-east-1).
-func runSync(ctx context.Context, allSchemasPath, checkoutPath string, noDocs bool) error {
+func runSync(ctx context.Context, allSchemasPath string, noDocs bool) error {
 	cfg, overlayRows, err := loadOverlay(allSchemasPath)
 	if err != nil {
 		return err
@@ -394,10 +392,6 @@ func runSync(ctx context.Context, allSchemasPath, checkoutPath string, noDocs bo
 			frozenCFN[r.CloudFormationTypeName] = true
 		}
 	}
-	checkout, err := parseCheckout(checkoutPath)
-	if err != nil {
-		return fmt.Errorf("reading checkout %s: %w", checkoutPath, err)
-	}
 
 	changes, err := detectChanges(disc, frozenCFN, cfg.cacheDir)
 	if err != nil {
@@ -419,7 +413,7 @@ func runSync(ctx context.Context, allSchemasPath, checkoutPath string, noDocs bo
 	// construction (a candidate came from `changes`, which only ever covers
 	// discovered/A types). No staging or generation is needed for an absent
 	// row: it is a pure annotation of the block that already exists.
-	baseDecisions := absentDecisions(ctx, conn, overlayByCFN, discByCFN, frozenCFN, checkout, today)
+	baseDecisions := absentDecisions(ctx, conn, overlayByCFN, discByCFN, frozenCFN, today)
 
 	// Reconcile the overlay and apply the policy edits in one pass — read now,
 	// rendered later (once the compile gate settles); recomputing decide()
@@ -435,7 +429,7 @@ func runSync(ctx context.Context, allSchemasPath, checkoutPath string, noDocs bo
 	// callers"): everything from generating each candidate through the
 	// compile gate settling and the list-resource coupling check is common
 	// to sync/reconcile/check, so it lives in settleBatch, not here.
-	settled, err := settleBatch(ctx, cfg, cands, baseDecisions, string(overlayContent), base, checkout, today)
+	settled, err := settleBatch(ctx, cfg, cands, baseDecisions, string(overlayContent), base, today)
 	if err != nil {
 		return err
 	}
@@ -499,7 +493,7 @@ func runSync(ctx context.Context, allSchemasPath, checkoutPath string, noDocs bo
 	}
 
 	stepf("Reconciling all_schemas.hcl and applying policy…")
-	out, report, err := normalizeWithDecisions(string(overlayContent), base, nil, checkout, decisions)
+	out, report, err := normalizeWithDecisions(string(overlayContent), base, nil, decisions)
 	if err != nil {
 		return err
 	}

@@ -44,7 +44,7 @@ For the purposes of this document we consider data sources to be similar to reso
 
 ## Interpretation Of CloudFormation Resource Schemas
 
-During [generation](./generating-the-provider.md) of the Terraform AWS Cloud Control Provider, all available CloudFormation resource schemas are downloaded from the CloudFormation registry and are cached in this GitHub repository (so as to have reproducible builds).
+During [generation](./bigdiffer-runbooks.md#weekly-release-prep) of the Terraform AWS Cloud Control Provider, all available CloudFormation resource schemas are downloaded from the CloudFormation registry and are cached in this GitHub repository (so as to have reproducible builds).
 Unless suppressed, each CloudFormation resource schema is then used to generate
 
 * A Terraform resource.

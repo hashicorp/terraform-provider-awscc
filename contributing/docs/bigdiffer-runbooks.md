@@ -14,7 +14,6 @@ Pick the runbook for the job you're doing — they are independent, not sequenti
 * [Testing after a Go dependency or version bump](#testing-after-a-go-dependency-or-version-bump)
 * [Checking the overlay's bookkeeping](#checking-the-overlays-bookkeeping)
 * [Revisiting an old suppression or freeze](#revisiting-an-old-suppression-or-freeze)
-* [Fallback: the legacy process](#fallback-the-legacy-process)
 * [Reading the report](#reading-the-report)
 <!--mdtoc: end-->
 
@@ -158,7 +157,7 @@ The job: not "would regenerating break anything," but "is `all_schemas.hcl` itse
 make bigdiffer-lint
 ```
 
-Re-sorts and re-formats the overlay against itself and fails if the committed file isn't already that shape, if `registrations_gen.go` is stale relative to the overlay, or if any suppressed/frozen fact has no reason recorded. It also flags (advisory, not a failure) any retained row with nothing explaining why it's still there. Offline, writes nothing — CI runs this on every PR.
+Re-sorts and re-formats the overlay against itself and fails if the committed file isn't already that shape, if `registrations_gen.go` is missing or stale relative to the overlay, or if any suppressed/frozen fact has no reason recorded. It also flags (advisory, not a failure) any retained row with nothing explaining why it's still there. Offline, writes nothing — CI runs this on every PR.
 
 A formatting or registration-staleness failure is fixed as a side effect of any real `-sync`/`-reconcile` run; there is no separate "just fix the formatting" command. For a reason-less suppression or freeze, see [Revisiting an old suppression or freeze](#revisiting-an-old-suppression-or-freeze).
 
@@ -190,38 +189,12 @@ Review the proposals and apply the ones you accept by hand-editing `all_schemas.
 
 ---
 
-## Fallback: the legacy process
-
-The job: bigdiffer is unavailable or misbehaving, and the weekly release still needs to ship.
-
-The legacy machinery is intact and unaffected by bigdiffer, and produces the same result. Follow [generating-the-provider.md](generating-the-provider.md) instead (`make cleanschemas suppressions schemas`, `make biglister`, `make resources`, `make singular-data-sources plural-data-sources`, `make docs-all`, …), and commit with the legacy `make commit*` targets.
-
-The two paths interoperate:
-
-* The schema cache (`internal/service/cloudformation/schemas/*.json`) and the overlay (`all_schemas.hcl`) use the identical on-disk format, so artifacts produced by one are consumed unchanged by the other. No conversion is needed.
-* Before committing a legacy-only run, delete bigdiffer's registration file so registration comes solely from the regenerated legacy directive files (both may coexist during the transition):
-
-  ```sh
-  rm -f internal/provider/registrations_gen.go
-  ```
-
-  `make resources` regenerates `internal/provider/resources.go` (and the data-source equivalents) with every current type, so the legacy path is self-contained.
-
-When bigdiffer fully replaces the legacy process, retire the legacy generator targets and the `make commit*` targets along with it.
-
-> [!NOTE]
-> The legacy `make bigdiffer` target is an unrelated helper that `diff`s dated `available_schemas.<date>.hcl` snapshots — not the `internal/tools/bigdiffer` tool described here.
-
-**End of runbook.**
-
----
-
 ## Reading the report
 
 `-sync`/`-reconcile` narrate each phase (`==>` lines) and print a reconciliation report:
 
 * **Detected changes — new / changed / unchanged / frozen / missing.** Every type is generate-and-compile-gated every run; New and Changed also refresh their schema bytes from AWS, Unchanged only re-verifies the machinery still produces the same output, Frozen (pinned via `frozen_since`) are never re-evaluated, and Missing means discovery could not describe the type.
 * **Per-type lines** for anything frozen or suppressed, with the policy summary and reason — your issue-filing worklist. `-sync` also repeats these as an action-item recap at the end of the run.
-* **Anomalies** — retained-but-unexplained rows (in the overlay, gone from AWS, with no `frozen_since`/`non_provisionable`/checkout pin), duplicate blocks, and naming-invariant violations. Investigate these before merging.
+* **Anomalies** — retained-but-unexplained rows (in the overlay, gone from AWS, with no `frozen_since`/`non_provisionable`), duplicate blocks, and naming-invariant violations. Investigate these before merging.
 
 Full output — including the external tools' per-file lines — is written to a gitignored `.bigdiffer-<command>.log`; the console shows only the structural lines above.

@@ -155,12 +155,8 @@ func TestDiffImportExamplesNoDiff(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reading overlay: %v", err)
 	}
-	checkout, err := parseCheckout(defaultCheckout)
-	if err != nil {
-		t.Fatalf("parsing checkout: %v", err)
-	}
 
-	diff, err := diffImportExamples(cfg, string(overlayContent), rows, checkout, nil)
+	diff, err := diffImportExamples(cfg, string(overlayContent), rows, nil)
 	if err != nil {
 		t.Fatalf("diffImportExamples: %v", err)
 	}
@@ -185,15 +181,11 @@ func TestDiffImportExamplesDetectsStaleCommittedFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reading overlay: %v", err)
 	}
-	checkout, err := parseCheckout(defaultCheckout)
-	if err != nil {
-		t.Fatalf("parsing checkout: %v", err)
-	}
 
 	cfg.importExamplesPath = filepath.Join(t.TempDir(), "import_examples_gen.json")
 	writeFile(t, cfg.importExamplesPath, `[{"resource": "this_is_deliberately_stale"}]`)
 
-	diff, err := diffImportExamples(cfg, string(overlayContent), rows, checkout, nil)
+	diff, err := diffImportExamples(cfg, string(overlayContent), rows, nil)
 	if err != nil {
 		t.Fatalf("diffImportExamples: %v", err)
 	}
@@ -218,14 +210,10 @@ func TestDiffImportExamplesDetectsMissingCommittedFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reading overlay: %v", err)
 	}
-	checkout, err := parseCheckout(defaultCheckout)
-	if err != nil {
-		t.Fatalf("parsing checkout: %v", err)
-	}
 
 	cfg.importExamplesPath = filepath.Join(t.TempDir(), "does-not-exist.json")
 
-	diff, err := diffImportExamples(cfg, string(overlayContent), rows, checkout, nil)
+	diff, err := diffImportExamples(cfg, string(overlayContent), rows, nil)
 	if err != nil {
 		t.Fatalf("diffImportExamples: %v", err)
 	}
@@ -333,19 +321,15 @@ func TestDiffRenderedDocsNoDiff(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reading overlay: %v", err)
 	}
-	checkout, err := parseCheckout(defaultCheckout)
-	if err != nil {
-		t.Fatalf("parsing checkout: %v", err)
-	}
 
 	cands, _, _ := reconcileCandidates(rows, cfg.cacheDir)
-	settled, err := settleBatch(context.Background(), cfg, cands, nil, string(overlayContent), rows, checkout, todayString())
+	settled, err := settleBatch(context.Background(), cfg, cands, nil, string(overlayContent), rows, todayString())
 	if err != nil {
 		t.Fatalf("settleBatch: %v", err)
 	}
 	defer func() { _ = os.RemoveAll(settled.stagingDir) }()
 
-	projected, err := projectRows(string(overlayContent), rows, checkout, settled.decisions)
+	projected, err := projectRows(string(overlayContent), rows, settled.decisions)
 	if err != nil {
 		t.Fatalf("projectRows: %v", err)
 	}
@@ -393,13 +377,9 @@ func TestRunCheckAgainstRealRepo(t *testing.T) {
 
 	cfg, rows := loadCorpus(t)
 	allSchemasPath := cfg.overlayPath
-	checkout, err := parseCheckout(defaultCheckout)
-	if err != nil {
-		t.Fatalf("parsing checkout: %v", err)
-	}
 
 	t.Run("clean pass", func(t *testing.T) {
-		if err := runCheck(context.Background(), allSchemasPath, defaultCheckout, false); err != nil {
+		if err := runCheck(context.Background(), allSchemasPath, false); err != nil {
 			t.Fatalf("runCheck on an untouched corpus: %v", err)
 		}
 	})
@@ -425,7 +405,7 @@ func TestRunCheckAgainstRealRepo(t *testing.T) {
 		if err != nil {
 			t.Fatalf("reading overlay: %v", err)
 		}
-		settled, err := settleBatch(context.Background(), cfg, []candidate{cand}, nil, string(overlayContent), rows, checkout, today)
+		settled, err := settleBatch(context.Background(), cfg, []candidate{cand}, nil, string(overlayContent), rows, today)
 		if err != nil {
 			t.Fatalf("settleBatch for %s: %v", target.CloudFormationTypeName, err)
 		}
@@ -453,7 +433,7 @@ func TestRunCheckAgainstRealRepo(t *testing.T) {
 			t.Fatalf("corrupting %s: %v", path, err)
 		}
 
-		err = runCheck(context.Background(), allSchemasPath, defaultCheckout, false)
+		err = runCheck(context.Background(), allSchemasPath, false)
 		if err == nil {
 			t.Fatalf("runCheck did not detect a corrupted, committed file at %s for %s", path, target.CloudFormationTypeName)
 		}

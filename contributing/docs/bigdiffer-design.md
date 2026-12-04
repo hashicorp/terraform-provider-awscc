@@ -23,10 +23,6 @@ with `-recheck-all`, any suppressed/frozen fact). Scope: generate resources,
 data sources, and list resources from current CFN schemas, plus docs. Release
 mechanics (tagging, changelog, PRs) are out of scope.
 
-> Naming note: the legacy `make bigdiffer` target is an unrelated `git diff` of
-> dated `available_schemas` files, slated for removal. Here "bigdiffer" always
-> means `internal/tools/bigdiffer`.
-
 ## 0. User stories: the paths through bigdiffer
 
 Five needs drive every command bigdiffer has (or should have). Stated first,
@@ -159,9 +155,7 @@ Absent is not automatically "withdrawn." Because A excludes both
 The provider ships non-provisionable-but-live resources (e.g.
 `AWS::AppStream::StackFleetAssociation`), which a naive "absent ⇒ freeze" rule
 would wrongly freeze. Only the probe distinguishes the two. A row already
-explained — frozen, or checkout-pinned — skips the probe entirely, since a
-checkout pin may explain an absence the probe cannot see (a deliberately
-checked-out older version). Withdrawn and non-provisionable rows feed the same
+frozen skips the probe entirely. Withdrawn and non-provisionable rows feed the same
 policy table as the New/Present classes (§7) — no separate taxonomy.
 
 ## 4. Selective refresh, not teardown
@@ -182,9 +176,9 @@ refresh by deleting every cached schema and re-downloading; see §10):
 
 The overlay is the single policy surface, per block:
 
-- `frozen_since` — pin: do not refresh cached bytes. This subsumes
-  `suppressions_checkout.txt`; the pinned set is simply "blocks with
-  `frozen_since`."
+- `frozen_since` — pin: do not refresh cached bytes. This replaced the legacy
+  `suppressions_checkout.txt` file, since removed; the pinned set is simply
+  "blocks with `frozen_since`."
 - `suppress_resource_generation`, `suppress_singular_data_source_generation`,
   `suppress_plural_data_source_generation` — do not generate that artifact.
 - `non_provisionable` — cannot be provisioned via Cloud Control.
@@ -194,9 +188,7 @@ The overlay is the single policy surface, per block:
   and its enforcement live in `suppressed-and-frozen.md`.
 
 Pinning and generation-suppression are orthogonal and may co-occur, but they now
-live in one file with one mental model. (`suppressions_checkout.txt` is still
-read as a read-only cross-reference; folding it fully into `frozen_since` is
-deferred — see "Deferred and future work.")
+live in one file with one mental model.
 
 ## 6. The gates: generation, then compile
 
@@ -293,9 +285,8 @@ were byte-identical to the cache was skipped entirely. That was correct for
 schema drift, but it meant a change to the *machinery itself* — a template,
 `codegen/`, the naming package, or the Go toolchain — was never exercised
 against the bulk of the corpus whose schema hadn't moved that week. Only
-`TestFullCorpusParity`'s legacy-engine comparison caught such a regression,
-and only for as long as that test (and the legacy engine it compares against)
-exists (§10).
+`TestFullCorpusParity`, which compared against the legacy engine, caught such
+a regression, and both have since been removed (§10).
 
 A gate failure is now handled by **why** it failed, which is fully determined
 by whether the schema changed:
@@ -391,10 +382,10 @@ differ from the committed ones even though they compile cleanly. That second
 condition is the "changed the engine but didn't `-reconcile` and commit"
 case: a non-engine change touches nothing `-check` would regenerate
 differently, so it passes with zero diff; an engine change must be followed
-by `-reconcile` + commit until `-check` is clean again. This is the intended
-CI gate on engine-touching changes, and takes over `TestFullCorpusParity`'s
-role as the self-referential (current engine vs. committed output) guard
-once the legacy engine is deleted (§10).
+by `-reconcile` + commit until `-check` is clean again. This is the
+CI gate on engine-touching changes, and the self-referential (current engine
+vs. committed output) guard that replaced `TestFullCorpusParity` when the
+legacy engine was deleted (§10).
 
 **Neither `-reconcile` nor `-check` removes orphaned output.** Both walk
 staged → committed, never the reverse: `-reconcile`'s promotion (`copyTree`)
@@ -566,8 +557,7 @@ These choices are settled in `internal/tools/bigdiffer`:
   transform of the CFN type name; violations are reported (the classic
   copy-paste error).
 - **Explained-retained rule.** A row absent from the base is benign only when
-  explained by `frozen_since`, `non_provisionable`, or a checkout pin; otherwise
-  it is flagged.
+  explained by `frozen_since` or `non_provisionable`; otherwise it is flagged.
 - **Deterministic output.** Blocks are sorted by CFN type name (matching the
   generator) and the header count updated, giving a stable, reviewable file.
 - **Idempotent, two check modes.** Running twice changes nothing. A structural
@@ -576,15 +566,14 @@ These choices are settled in `internal/tools/bigdiffer`:
   PR gate (the overlay is expected to lag live AWS).
 - **Self-contained.** The tool owns the overlay's shape, its own discovery, its
   own naming, and its own copy of the generation engine rather than importing the
-  legacy generator/update packages, so those can eventually be deleted. An
-  import-boundary test forbids any bigdiffer file from importing
-  `internal/provider/generators/**` or the legacy `internal/naming`.
+  legacy generator/update packages. That independence is what allowed those
+  packages to be deleted.
 - **Resilient, concurrent discovery.** `DescribeType` fans out over a bounded
   worker pool; a per-type failure is captured in-band, not aborting the crawl —
   the same "one failure never blocks the rest" principle the gates use.
 - **The shared pluralizer is not shared.** The legacy `internal/naming.Pluralize`
-  mutates the `inflection` library's global rules on every call, making it
-  unsafe under concurrency. bigdiffer owns a copy (`internal/tools/bigdiffer/naming`)
+  (since removed) mutated the `inflection` library's global rules on every call,
+  making it unsafe under concurrency. bigdiffer owns a copy (`internal/tools/bigdiffer/naming`)
   that registers the irregular once behind a mutex. `codegen.Emitter` itself
   has no mutable package-level state and is driven concurrently in production
   (`-race`-clean, ~7× over serial).
@@ -599,7 +588,7 @@ These choices are settled in `internal/tools/bigdiffer`:
 | Legacy step(s) | Fate |
 |-----------------|------|
 | `make cleanschemas` | Removed — refresh is selective (§4). |
-| `make suppressions` + `suppressions_checkout.txt` | Folded into `frozen_since` (§5; checkout retirement deferred). |
+| `make suppressions` + `suppressions_checkout.txt` | Folded into `frozen_since` (§5). |
 | `make schemas` (download-if-missing) | Replaced by a compare-and-replace AWS sweep (§2, §4). |
 | `make biglister` + dated `available_schemas.<date>.hcl` | Removed — reconcile live AWS against the overlay in memory (§1). |
 | `make bigdiffer` (git diff of dated files) | Removed — nothing to diff (§1). |
@@ -610,11 +599,12 @@ These choices are settled in `internal/tools/bigdiffer`:
 | 3000+ `//go:generate` directives + the three `resources.go` / `*_data_sources.go` directive files | Replaced by in-process parallel generation and a single blank-import registration file ("The generator surface"). |
 | `make build` as the manual compile check | bigdiffer runs the compile gate itself, in `-sync` (and `-reconcile`/`-check`), before promotion (§6); `make build` afterward is a confirmation, not the primary catch. |
 
-Nothing above is deleted in the cutover. The legacy generators, directive files,
-and `make` targets stay as a documented, deprecated fallback. The cutover is
-**conceptual** — bigdiffer relies on none of it, proven by the import-boundary
-test plus full-corpus parity — and the legacy code is removed only after parity
-has held for several cycles ("Deferred and future work").
+The cutover happened in two phases. First it was **conceptual**: bigdiffer
+relied on none of the legacy code, proven by an import-boundary test plus
+full-corpus parity against the legacy engine, while the legacy generators,
+directive files, and `make` targets stayed as a documented fallback. After
+several clean weekly cycles with no fallback, the legacy code was deleted
+(#3330).
 
 ## 11. Implementation status
 
@@ -633,17 +623,16 @@ remember: `-sync`/`-reconcile` render it automatically as their last step
 freshness — unconditionally for the import-examples aggregate, and via the
 opt-in `-check-docs-full` flag for the rendered registry docs themselves
 (§6, "Documentation is part of the same gated pipeline").
-Correctness is anchored by full-corpus parity — the owned engine is
-byte-identical to the legacy generators (0 drift, ~1580 types) — kept as a
-regression guard until `-check` fully takes over that role (§6, §10).
+Correctness was anchored by full-corpus parity against the legacy generators:
+its last run before they were deleted covered 1850 types with 0 drift.
+`-check` now holds that role (§6, §10).
 `-sync`, `-reconcile`, `-check` (with `-check-docs-full`), `-lint`, `-recheck`
 (with `-recheck-all`), and `-docs` are all live.
 
 Remaining work — GitHub-issue guidance, the one-time reason backfill, and the
 deferred cleanups below — is listed under "Deferred and future work" below.
 None of it blocks the weekly cycle today; see
-`bigdiffer-runbooks.md` for the operational runbooks and the
-legacy fallback.
+`bigdiffer-runbooks.md` for the operational runbooks.
 
 ## 12. Thesis
 
@@ -669,10 +658,9 @@ engine.
   package's `init()` only if that package is in the binary's import graph, so a
   `_ "…/internal/aws/<svc>"` blank import per service package is what makes
   registration happen. bigdiffer emits **one collapsed registration file**
-  (`internal/provider/registrations_gen.go`, blank imports only), replacing the
+  (`internal/provider/registrations_gen.go`, blank imports only), which replaced the
   three legacy `internal/provider/{resources,singular_data_sources,plural_data_sources}.go`
-  directive files. During coexistence, duplicate blank imports across files are
-  legal Go and harmless.
+  directive files (since removed).
 - **Output layout:** `internal/aws/<svc>/<res>_<artifact>_gen.go` (+ `_test.go`),
   `-package <svc>`, cfschema from `internal/service/cloudformation/schemas/`.
   `plan.go` derives `<svc>`, `<res>`, the file names, and the safe plural
@@ -686,8 +674,7 @@ engine.
 - **Pluralization is the one `inflection` hazard, and it is solved by
   construction.** `naming.Pluralize` / `PluralizeWithCustomNameSuffix` mutate
   `inflection`'s global rules. `plan.go` computes the plural name once via
-  bigdiffer's mutex-guarded copy, and generation consumes it from the plan — it
-  never calls `internal/naming.Pluralize`. The plural-DS path builds its template
+  bigdiffer's mutex-guarded copy, and generation consumes it from the plan. The plural-DS path builds its template
   data from the CFN type name alone (no schema emission), so it cannot fail on
   schema emission by construction.
 - **A fourth aggregate:** `import_examples_gen.json`, emitted from schema bytes.
@@ -763,12 +750,6 @@ linked GitHub issue or described in enough detail here to act on.
   any freezes whose pinned bytes now generate. Confirm with `-recheck`; lift in
   batches, each its own reviewed PR (generated-code diffs, never a data-only
   ride-along).
-- **Checkout-file retirement (§5).** Fold `suppressions_checkout.txt` fully into
-  `frozen_since` and stop reading the external file. Part of legacy removal below.
-- **Delete the legacy generators, directive files, and `make` targets** — after
-  the engine has driven several clean weekly cycles with no fallback. Tracked by
-  #3330 and `removing-the-legacy-generation-process.md`; resolves the cutover from
-  conceptual to physical (§10).
 - **Wiring `-check-docs-full` into CI, if the cost is ever worth it.** `-check`
   itself is wired into CI (`.github/workflows/bigdiffer.yml`) and runs on
   every PR alongside the existing test suite and `-lint`, including the
