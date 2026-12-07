@@ -1796,11 +1796,7 @@ resource_schema "aws_codebuild_fleet" {
 }
 
 resource_schema "aws_codebuild_project" {
-  cloudformation_type_name                 = "AWS::CodeBuild::Project"
-  suppress_resource_generation             = true
-  suppress_singular_data_source_generation = true
-  suppression_reason_resource              = "generation_failed: emitting schema code: Triggers/FilterGroups is of unsupported type: list of array of array"
-  suppression_reason_singular_data_source  = "generation_failed: emitting schema code: Triggers/FilterGroups is of unsupported type: list of array of array"
+  cloudformation_type_name = "AWS::CodeBuild::Project"
 }
 
 resource_schema "aws_codebuild_report_group" {
