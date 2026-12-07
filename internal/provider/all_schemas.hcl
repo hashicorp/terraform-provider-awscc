@@ -1679,8 +1679,8 @@ resource_schema "aws_cloudwatch_access_grant" {
   cloudformation_type_name                 = "AWS::CloudWatch::AccessGrant"
   suppress_resource_generation             = true
   suppress_singular_data_source_generation = true
-  suppression_reason_resource              = "generation_failed: emitting schema code: ScopedActions/Resources/RowScopeGroups is of unsupported type: list of array of array"
-  suppression_reason_singular_data_source  = "generation_failed: emitting schema code: ScopedActions/Resources/RowScopeGroups is of unsupported type: list of array of array"
+  suppression_reason_resource              = "generation_failed: emitting schema code: ScopedActions/Resources/RowScopeGroups is of unsupported type: list of array of object with array property Values"
+  suppression_reason_singular_data_source  = "generation_failed: emitting schema code: ScopedActions/Resources/RowScopeGroups is of unsupported type: list of array of object with array property Values"
 }
 
 resource_schema "aws_cloudwatch_access_profile" {
