@@ -116,6 +116,58 @@ func TestTranslateToCloudControl(t *testing.T) {
 	}
 }
 
+// The Read path extracts prior state with keepJSONStrings so a Normalized JSON
+// document stays a string, which reorderKeyValueSlicesToMatchPrior treats as opaque.
+func TestTranslateToCloudControlKeepJSONStrings(t *testing.T) {
+	plan := makeMapsTestPlan()
+	translator := toCloudControl{tfToCfNameMap: mapsTfToCfNameMap, keepJSONStrings: true}
+	got, err := translator.AsRaw(context.TODO(), plan.Schema, plan.Raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if diff := cmp.Diff(got["JsonString"], `{"Key1":42}`); diff != "" {
+		t.Errorf("unexpected diff (+wanted, -got): %s", diff)
+	}
+}
+
+// Read builds the prior state map with keepJSONStrings and passes it to FromString.
+// Arrays inside a JSON document must come back in Cloud Control's order, which is
+// the configured order, so the Normalized value stays semantically equal (#509).
+func TestTranslateToTerraformKeepsJSONDocumentArrayOrder(t *testing.T) {
+	const document = `{"Statement":[{"Action":["sqs:SendMessage","sqs:GetQueueUrl"],"Effect":"Allow"}]}`
+
+	state := makeMapsTestPlan()
+	state.Raw = tftypes.NewValue(state.Raw.Type(), map[string]tftypes.Value{
+		"name":        tftypes.NewValue(tftypes.String, "testing"),
+		"simple_map":  tftypes.NewValue(tftypes.Map{ElementType: tftypes.String}, nil),
+		"complex_map": tftypes.NewValue(tftypes.Map{ElementType: videoPortElementType}, nil),
+		"json_string": tftypes.NewValue(tftypes.String, document),
+	})
+
+	prior, err := toCloudControl{tfToCfNameMap: mapsTfToCfNameMap, keepJSONStrings: true}.AsRaw(context.TODO(), state.Schema, state.Raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	resourceModel := `{"Name":"testing","JsonString":` + document + `}`
+	got, err := toTerraform{cfToTfNameMap: mapsCfToTfNameMap}.FromString(context.TODO(), &testMapsSchema, resourceModel, prior)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var gotState map[string]tftypes.Value
+	if err := got.As(&gotState); err != nil {
+		t.Fatal(err)
+	}
+	var gotDocument string
+	if err := gotState["json_string"].As(&gotDocument); err != nil {
+		t.Fatal(err)
+	}
+	if diff := cmp.Diff(gotDocument, document); diff != "" {
+		t.Errorf("unexpected diff (+wanted, -got): %s", diff)
+	}
+}
+
 func TestTranslateToTerraform(t *testing.T) {
 	testCases := []struct {
 		TestName      string
@@ -884,6 +936,34 @@ func TestReorderKeyValueSlicesToMatchPrior(t *testing.T) {
 						},
 					},
 				},
+			},
+		},
+		{
+			// A JSON document attribute (prior is a string) keeps Cloud Control's
+			// array order and duplicates instead of being sorted (#509).
+			name: "leaves JSON document attributes alone",
+			current: map[string]any{
+				"PolicyDocument": map[string]any{
+					"Statement": []any{
+						map[string]any{"Action": []any{"sqs:SendMessage", "sqs:GetQueueUrl", "sqs:GetQueueUrl"}},
+					},
+				},
+				"JsonArray": []any{"b", "a"},
+				"SubnetIds": []any{"subnet-02", "subnet-01"},
+			},
+			prior: map[string]any{
+				"PolicyDocument": `{"Statement":[{"Action":["sqs:SendMessage","sqs:GetQueueUrl","sqs:GetQueueUrl"]}]}`,
+				"JsonArray":      `["b","a"]`,
+				"SubnetIds":      []any{"subnet-01", "subnet-02"},
+			},
+			expected: map[string]any{
+				"PolicyDocument": map[string]any{
+					"Statement": []any{
+						map[string]any{"Action": []any{"sqs:SendMessage", "sqs:GetQueueUrl", "sqs:GetQueueUrl"}},
+					},
+				},
+				"JsonArray": []any{"b", "a"},
+				"SubnetIds": []any{"subnet-01", "subnet-02"},
 			},
 		},
 		{
