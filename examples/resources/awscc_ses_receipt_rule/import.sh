@@ -1,0 +1,1 @@
+$ terraform import awscc_ses_receipt_rule.example "rule_name|rule_set_name"
