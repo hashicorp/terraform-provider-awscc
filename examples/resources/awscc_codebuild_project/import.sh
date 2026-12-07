@@ -1,0 +1,1 @@
+$ terraform import awscc_codebuild_project.example "name"

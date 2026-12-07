@@ -1634,6 +1634,11 @@
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_codebuild_project",
+        "generateListResource": true,
+        "identifier": ["Name"]
+    },
+    {
         "resource": "awscc_codebuild_report_group",
         "generateListResource": true,
         "identifier": ["Arn"]
