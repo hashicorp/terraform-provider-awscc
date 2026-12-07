@@ -249,7 +249,7 @@ func (t toTerraform) FromString(ctx context.Context, schema typeAtTerraformPathe
 // lists by key, primitive lists by value). Recurses into nested objects (e.g. VpcConfig).
 // Preserves the user's order from the last apply so plan shows no diff.
 // A key whose prior value is a string is a JSON document attribute and is left
-// as Cloud Control returned it: its arrays are data, not sets (case 1 of #509).
+// as Cloud Control returned it: its arrays are data, not sets (#509).
 func reorderKeyValueSlicesToMatchPrior(m, prior map[string]any) {
 	for key, val := range m {
 		if _, ok := prior[key].(string); ok {
