@@ -419,7 +419,7 @@ func containerGroupDefinitionResource(ctx context.Context) (resource.Resource, e
 					Computed:    true,
 					Validators: []validator.List{ /*START VALIDATORS*/
 						listvalidator.SizeBetween(1, 10),
-						listvalidator.UniqueValues(),
+						fwvalidators.UniqueValues(),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 						listplanmodifier.UseStateForUnknown(),
@@ -1196,7 +1196,7 @@ func containerGroupDefinitionResource(ctx context.Context) (resource.Resource, e
 						Computed:    true,
 						Validators: []validator.List{ /*START VALIDATORS*/
 							listvalidator.SizeBetween(1, 10),
-							listvalidator.UniqueValues(),
+							fwvalidators.UniqueValues(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 							listplanmodifier.UseStateForUnknown(),

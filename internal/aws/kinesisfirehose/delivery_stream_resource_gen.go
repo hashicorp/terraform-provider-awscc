@@ -443,7 +443,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.List{ /*START VALIDATORS*/
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -473,7 +473,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.List{ /*START VALIDATORS*/
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),
@@ -736,7 +736,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 5),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 								listvalidator.ValueStringsAre(
 									stringvalidator.UTF8LengthBetween(1, 1024),
 								),
@@ -753,7 +753,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 16),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 								listvalidator.ValueStringsAre(
 									stringvalidator.UTF8LengthBetween(1, 1024),
 								),
@@ -1274,7 +1274,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.List{ /*START VALIDATORS*/
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -1304,7 +1304,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.List{ /*START VALIDATORS*/
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),
@@ -1578,7 +1578,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 5),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 								listvalidator.ValueStringsAre(
 									stringvalidator.UTF8LengthBetween(1, 1024),
 								),
@@ -1595,7 +1595,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 16),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 								listvalidator.ValueStringsAre(
 									stringvalidator.UTF8LengthBetween(1, 1024),
 								),
@@ -2792,7 +2792,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.List{ /*START VALIDATORS*/
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -2822,7 +2822,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.List{ /*START VALIDATORS*/
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),
@@ -3096,7 +3096,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 5),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 								listvalidator.ValueStringsAre(
 									stringvalidator.UTF8LengthBetween(1, 1024),
 								),
@@ -3113,7 +3113,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 16),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 								listvalidator.ValueStringsAre(
 									stringvalidator.UTF8LengthBetween(1, 1024),
 								),
@@ -3710,7 +3710,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
-														listvalidator.UniqueValues(),
+														fwvalidators.UniqueValues(),
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 														listplanmodifier.UseStateForUnknown(),
@@ -3796,7 +3796,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
-														listvalidator.UniqueValues(),
+														fwvalidators.UniqueValues(),
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 														listplanmodifier.UseStateForUnknown(),
@@ -4175,7 +4175,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.List{ /*START VALIDATORS*/
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -4205,7 +4205,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.List{ /*START VALIDATORS*/
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),
@@ -4883,7 +4883,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.List{ /*START VALIDATORS*/
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -4913,7 +4913,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.List{ /*START VALIDATORS*/
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),
@@ -4964,7 +4964,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Computed: true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(0, 50),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),
@@ -5739,7 +5739,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.List{ /*START VALIDATORS*/
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -5769,7 +5769,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.List{ /*START VALIDATORS*/
-									listvalidator.UniqueValues(),
+									fwvalidators.UniqueValues(),
 									listvalidator.ValueStringsAre(
 										stringvalidator.UTF8LengthBetween(1, 512),
 									),
@@ -5832,7 +5832,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.List{ /*START VALIDATORS*/
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -5862,7 +5862,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.List{ /*START VALIDATORS*/
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),
@@ -6858,7 +6858,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.List{ /*START VALIDATORS*/
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -6888,7 +6888,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.List{ /*START VALIDATORS*/
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),
@@ -8171,7 +8171,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.List{ /*START VALIDATORS*/
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -8201,7 +8201,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.List{ /*START VALIDATORS*/
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),
@@ -8992,7 +8992,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.List{ /*START VALIDATORS*/
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -9022,7 +9022,7 @@ func deliveryStreamResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.List{ /*START VALIDATORS*/
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),

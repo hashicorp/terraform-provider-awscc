@@ -298,7 +298,7 @@ func browserSettingsResource(ctx context.Context) (resource.Resource, error) {
 					Computed:    true,
 					Validators: []validator.List{ /*START VALIDATORS*/
 						listvalidator.SizeBetween(1, 100),
-						listvalidator.UniqueValues(),
+						fwvalidators.UniqueValues(),
 						listvalidator.ValueStringsAre(
 							stringvalidator.OneOf(
 								"Cults",

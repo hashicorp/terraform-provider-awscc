@@ -79,7 +79,7 @@ func productDisplayOrderResource(ctx context.Context) (resource.Resource, error)
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.List{ /*START VALIDATORS*/
-							listvalidator.UniqueValues(),
+							fwvalidators.UniqueValues(),
 							listvalidator.ValueStringsAre(
 								stringvalidator.UTF8LengthBetween(20, 2048),
 							),
@@ -171,7 +171,7 @@ func productDisplayOrderResource(ctx context.Context) (resource.Resource, error)
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 				listvalidator.ValueStringsAre(
 					stringvalidator.UTF8LengthBetween(20, 2048),
 				),

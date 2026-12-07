@@ -300,7 +300,7 @@ func policyResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 				listvalidator.ValueStringsAre(
 					stringvalidator.UTF8LengthBetween(22, 22),
 					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9A-Z]{22}$"), ""),

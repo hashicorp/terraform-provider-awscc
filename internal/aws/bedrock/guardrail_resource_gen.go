@@ -93,7 +93,7 @@ func guardrailResource(ctx context.Context) (resource.Resource, error) {
 					Computed:    true,
 					Validators: []validator.List{ /*START VALIDATORS*/
 						listvalidator.SizeBetween(1, 2),
-						listvalidator.UniqueValues(),
+						fwvalidators.UniqueValues(),
 						listvalidator.ValueStringsAre(
 							stringvalidator.UTF8LengthBetween(15, 2048),
 							stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws(-[^:]+)?:bedrock:[a-z0-9-]{1,20}:[0-9]{12}:automated-reasoning-policy\\/[a-z0-9]{12}(:([1-9][0-9]{0,11}))?$"), ""),
@@ -1054,7 +1054,7 @@ func guardrailResource(ctx context.Context) (resource.Resource, error) {
 					Computed:    true,
 					Validators: []validator.List{ /*START VALIDATORS*/
 						listvalidator.SizeAtLeast(1),
-						listvalidator.UniqueValues(),
+						fwvalidators.UniqueValues(),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 						listplanmodifier.UseStateForUnknown(),

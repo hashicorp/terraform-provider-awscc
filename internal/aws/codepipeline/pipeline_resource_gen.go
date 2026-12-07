@@ -10,7 +10,6 @@ import (
 	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
-	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -330,7 +329,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 				listplanmodifier.UseStateForUnknown(),
@@ -396,7 +395,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 				listplanmodifier.UseStateForUnknown(),
@@ -1160,7 +1159,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.List{ /*START VALIDATORS*/
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 										listplanmodifier.UseStateForUnknown(),
@@ -1187,7 +1186,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 									Optional: true,
 									Computed: true,
 									Validators: []validator.List{ /*START VALIDATORS*/
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 										listplanmodifier.UseStateForUnknown(),
@@ -1218,7 +1217,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 												Optional:    true,
 												Computed:    true,
 												Validators: []validator.List{ /*START VALIDATORS*/
-													listvalidator.UniqueValues(),
+													fwvalidators.UniqueValues(),
 												}, /*END VALIDATORS*/
 												PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 													listplanmodifier.UseStateForUnknown(),
@@ -1241,7 +1240,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 									Optional: true,
 									Computed: true,
 									Validators: []validator.List{ /*START VALIDATORS*/
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 										listplanmodifier.UseStateForUnknown(),
@@ -1254,7 +1253,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.List{ /*START VALIDATORS*/
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 										listplanmodifier.UseStateForUnknown(),
@@ -1303,7 +1302,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 						}, /*END NESTED OBJECT*/
 						Required: true,
 						Validators: []validator.List{ /*START VALIDATORS*/
-							listvalidator.UniqueValues(),
+							fwvalidators.UniqueValues(),
 						}, /*END VALIDATORS*/
 					}, /*END ATTRIBUTE*/
 					// Property: BeforeEntry
@@ -1367,7 +1366,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 														Optional: true,
 														Computed: true,
 														Validators: []validator.List{ /*START VALIDATORS*/
-															listvalidator.UniqueValues(),
+															fwvalidators.UniqueValues(),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 															listplanmodifier.UseStateForUnknown(),
@@ -1455,7 +1454,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 											Optional: true,
 											Computed: true,
 											Validators: []validator.List{ /*START VALIDATORS*/
-												listvalidator.UniqueValues(),
+												fwvalidators.UniqueValues(),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 												listplanmodifier.UseStateForUnknown(),
@@ -1466,7 +1465,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 								Optional: true,
 								Computed: true,
 								Validators: []validator.List{ /*START VALIDATORS*/
-									listvalidator.UniqueValues(),
+									fwvalidators.UniqueValues(),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 									listplanmodifier.UseStateForUnknown(),
@@ -1516,7 +1515,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.List{ /*START VALIDATORS*/
-							listvalidator.UniqueValues(),
+							fwvalidators.UniqueValues(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 							listplanmodifier.UseStateForUnknown(),
@@ -1588,7 +1587,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 														Optional: true,
 														Computed: true,
 														Validators: []validator.List{ /*START VALIDATORS*/
-															listvalidator.UniqueValues(),
+															fwvalidators.UniqueValues(),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 															listplanmodifier.UseStateForUnknown(),
@@ -1676,7 +1675,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 											Optional: true,
 											Computed: true,
 											Validators: []validator.List{ /*START VALIDATORS*/
-												listvalidator.UniqueValues(),
+												fwvalidators.UniqueValues(),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 												listplanmodifier.UseStateForUnknown(),
@@ -1687,7 +1686,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 								Optional: true,
 								Computed: true,
 								Validators: []validator.List{ /*START VALIDATORS*/
-									listvalidator.UniqueValues(),
+									fwvalidators.UniqueValues(),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 									listplanmodifier.UseStateForUnknown(),
@@ -1803,7 +1802,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 														Optional: true,
 														Computed: true,
 														Validators: []validator.List{ /*START VALIDATORS*/
-															listvalidator.UniqueValues(),
+															fwvalidators.UniqueValues(),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 															listplanmodifier.UseStateForUnknown(),
@@ -1891,7 +1890,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 											Optional: true,
 											Computed: true,
 											Validators: []validator.List{ /*START VALIDATORS*/
-												listvalidator.UniqueValues(),
+												fwvalidators.UniqueValues(),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 												listplanmodifier.UseStateForUnknown(),
@@ -1902,7 +1901,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 								Optional: true,
 								Computed: true,
 								Validators: []validator.List{ /*START VALIDATORS*/
-									listvalidator.UniqueValues(),
+									fwvalidators.UniqueValues(),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 									listplanmodifier.UseStateForUnknown(),
@@ -1921,7 +1920,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 			Description: "Represents information about a stage and its definition.",
 			Required:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 			}, /*END VALIDATORS*/
 		}, /*END ATTRIBUTE*/
 		// Property: Tags
@@ -2193,7 +2192,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
-														listvalidator.UniqueValues(),
+														fwvalidators.UniqueValues(),
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 														listplanmodifier.UseStateForUnknown(),
@@ -2206,7 +2205,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
-														listvalidator.UniqueValues(),
+														fwvalidators.UniqueValues(),
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 														listplanmodifier.UseStateForUnknown(),
@@ -2227,7 +2226,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.List{ /*START VALIDATORS*/
-												listvalidator.UniqueValues(),
+												fwvalidators.UniqueValues(),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 												listplanmodifier.UseStateForUnknown(),
@@ -2243,7 +2242,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
-														listvalidator.UniqueValues(),
+														fwvalidators.UniqueValues(),
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 														listplanmodifier.UseStateForUnknown(),
@@ -2256,7 +2255,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
-														listvalidator.UniqueValues(),
+														fwvalidators.UniqueValues(),
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 														listplanmodifier.UseStateForUnknown(),
@@ -2276,7 +2275,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.List{ /*START VALIDATORS*/
-									listvalidator.UniqueValues(),
+									fwvalidators.UniqueValues(),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 									listplanmodifier.UseStateForUnknown(),
@@ -2296,7 +2295,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
-														listvalidator.UniqueValues(),
+														fwvalidators.UniqueValues(),
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 														listplanmodifier.UseStateForUnknown(),
@@ -2309,7 +2308,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
-														listvalidator.UniqueValues(),
+														fwvalidators.UniqueValues(),
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 														listplanmodifier.UseStateForUnknown(),
@@ -2333,7 +2332,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
-														listvalidator.UniqueValues(),
+														fwvalidators.UniqueValues(),
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 														listplanmodifier.UseStateForUnknown(),
@@ -2346,7 +2345,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
-														listvalidator.UniqueValues(),
+														fwvalidators.UniqueValues(),
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 														listplanmodifier.UseStateForUnknown(),
@@ -2370,7 +2369,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
-														listvalidator.UniqueValues(),
+														fwvalidators.UniqueValues(),
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 														listplanmodifier.UseStateForUnknown(),
@@ -2383,7 +2382,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
-														listvalidator.UniqueValues(),
+														fwvalidators.UniqueValues(),
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 														listplanmodifier.UseStateForUnknown(),
@@ -2403,7 +2402,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.List{ /*START VALIDATORS*/
-									listvalidator.UniqueValues(),
+									fwvalidators.UniqueValues(),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 									listplanmodifier.UseStateForUnknown(),
@@ -2450,7 +2449,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 				listplanmodifier.UseStateForUnknown(),
@@ -2525,7 +2524,7 @@ func pipelineResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 				listplanmodifier.UseStateForUnknown(),

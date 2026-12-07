@@ -320,7 +320,7 @@ func continuousDeploymentPolicyResource(ctx context.Context) (resource.Resource,
 					Required:    true,
 					Validators: []validator.List{ /*START VALIDATORS*/
 						listvalidator.SizeAtLeast(1),
-						listvalidator.UniqueValues(),
+						fwvalidators.UniqueValues(),
 					}, /*END VALIDATORS*/
 				}, /*END ATTRIBUTE*/
 				// Property: TrafficConfig

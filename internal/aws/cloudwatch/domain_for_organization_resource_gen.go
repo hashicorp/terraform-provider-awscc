@@ -236,7 +236,7 @@ func domainForOrganizationResource(ctx context.Context) (resource.Resource, erro
 			Required:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeBetween(1, 2),
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 				listvalidator.ValueStringsAre(
 					stringvalidator.OneOf(
 						"IAM",

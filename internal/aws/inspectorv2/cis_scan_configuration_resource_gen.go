@@ -319,7 +319,7 @@ func cisScanConfigurationResource(ctx context.Context) (resource.Resource, error
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 7),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 								listvalidator.ValueStringsAre(
 									stringvalidator.OneOf(
 										"MON",
@@ -469,7 +469,7 @@ func cisScanConfigurationResource(ctx context.Context) (resource.Resource, error
 					Required:    true,
 					Validators: []validator.List{ /*START VALIDATORS*/
 						listvalidator.SizeBetween(1, 10000),
-						listvalidator.UniqueValues(),
+						fwvalidators.UniqueValues(),
 						listvalidator.ValueStringsAre(
 							stringvalidator.RegexMatches(regexp.MustCompile("^\\d{12}|ALL_ACCOUNTS|SELF$"), ""),
 						),

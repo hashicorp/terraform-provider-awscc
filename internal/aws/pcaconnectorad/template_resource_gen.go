@@ -1504,7 +1504,7 @@ func templateResource(ctx context.Context) (resource.Resource, error) {
 											Computed: true,
 											Validators: []validator.List{ /*START VALIDATORS*/
 												listvalidator.SizeBetween(1, 100),
-												listvalidator.UniqueValues(),
+												fwvalidators.UniqueValues(),
 												fwvalidators.NotNullList(),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -1641,7 +1641,7 @@ func templateResource(ctx context.Context) (resource.Resource, error) {
 									Computed:    true,
 									Validators: []validator.List{ /*START VALIDATORS*/
 										listvalidator.SizeBetween(1, 100),
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 										listvalidator.ValueStringsAre(
 											stringvalidator.UTF8LengthBetween(1, 100),
 										),
@@ -1835,7 +1835,7 @@ func templateResource(ctx context.Context) (resource.Resource, error) {
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 100),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 								listvalidator.ValueStringsAre(
 									stringvalidator.UTF8LengthBetween(1, 64),
 								),
@@ -2121,7 +2121,7 @@ func templateResource(ctx context.Context) (resource.Resource, error) {
 											Computed: true,
 											Validators: []validator.List{ /*START VALIDATORS*/
 												listvalidator.SizeBetween(1, 100),
-												listvalidator.UniqueValues(),
+												fwvalidators.UniqueValues(),
 												fwvalidators.NotNullList(),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -2291,7 +2291,7 @@ func templateResource(ctx context.Context) (resource.Resource, error) {
 									Computed:    true,
 									Validators: []validator.List{ /*START VALIDATORS*/
 										listvalidator.SizeBetween(1, 100),
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 										listvalidator.ValueStringsAre(
 											stringvalidator.UTF8LengthBetween(1, 100),
 										),
@@ -2552,7 +2552,7 @@ func templateResource(ctx context.Context) (resource.Resource, error) {
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 100),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 								listvalidator.ValueStringsAre(
 									stringvalidator.UTF8LengthBetween(1, 64),
 								),
@@ -2838,7 +2838,7 @@ func templateResource(ctx context.Context) (resource.Resource, error) {
 											Computed: true,
 											Validators: []validator.List{ /*START VALIDATORS*/
 												listvalidator.SizeBetween(1, 100),
-												listvalidator.UniqueValues(),
+												fwvalidators.UniqueValues(),
 												fwvalidators.NotNullList(),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -3006,7 +3006,7 @@ func templateResource(ctx context.Context) (resource.Resource, error) {
 									Computed:    true,
 									Validators: []validator.List{ /*START VALIDATORS*/
 										listvalidator.SizeBetween(1, 100),
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 										listvalidator.ValueStringsAre(
 											stringvalidator.UTF8LengthBetween(1, 100),
 										),
@@ -3278,7 +3278,7 @@ func templateResource(ctx context.Context) (resource.Resource, error) {
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 100),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 								listvalidator.ValueStringsAre(
 									stringvalidator.UTF8LengthBetween(1, 64),
 								),

@@ -184,7 +184,7 @@ func automationRuleV2Resource(ctx context.Context) (resource.Resource, error) {
 			Required:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeBetween(1, 1),
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 			}, /*END VALIDATORS*/
 		}, /*END ATTRIBUTE*/
 		// Property: CreatedAt
@@ -611,7 +611,7 @@ func automationRuleV2Resource(ctx context.Context) (resource.Resource, error) {
 										Computed:    true,
 										Validators: []validator.List{ /*START VALIDATORS*/
 											listvalidator.SizeBetween(1, 20),
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -722,7 +722,7 @@ func automationRuleV2Resource(ctx context.Context) (resource.Resource, error) {
 										Computed:    true,
 										Validators: []validator.List{ /*START VALIDATORS*/
 											listvalidator.SizeBetween(1, 20),
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -886,7 +886,7 @@ func automationRuleV2Resource(ctx context.Context) (resource.Resource, error) {
 										Computed:    true,
 										Validators: []validator.List{ /*START VALIDATORS*/
 											listvalidator.SizeBetween(1, 20),
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -1010,7 +1010,7 @@ func automationRuleV2Resource(ctx context.Context) (resource.Resource, error) {
 										Computed:    true,
 										Validators: []validator.List{ /*START VALIDATORS*/
 											listvalidator.SizeBetween(1, 20),
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -1022,7 +1022,7 @@ func automationRuleV2Resource(ctx context.Context) (resource.Resource, error) {
 							Optional:    true,
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),
