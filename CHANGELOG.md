@@ -1,5 +1,10 @@
 ## 1.113.0 (Unreleased)
 
+FEATURES:
+
+* **New Data Source:** `awscc_ses_receipt_rule`
+* **New Resource:** `awscc_ses_receipt_rule`
+
 ## 1.112.0 (Unreleased)
 
 FEATURES:

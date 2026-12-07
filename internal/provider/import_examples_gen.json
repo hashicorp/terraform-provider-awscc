@@ -7185,6 +7185,10 @@
         "identifier": ["Id"]
     },
     {
+        "resource": "awscc_ses_receipt_rule",
+        "identifier": ["RuleName","RuleSetName"]
+    },
+    {
         "resource": "awscc_ses_receipt_rule_set",
         "generateListResource": true,
         "identifier": ["RuleSetName"]
