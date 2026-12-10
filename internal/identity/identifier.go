@@ -5,11 +5,14 @@ package identity
 
 import (
 	"context"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-provider-awscc/internal/service/cloudcontrol"
 )
 
@@ -64,7 +67,7 @@ func (a Identifiers) SetIdentity(ctx context.Context, provider cloudcontrol.Prov
 	for _, v := range a {
 		if v.RequiredForImport {
 			var out attr.Value
-			diags.Append(state.GetAttribute(ctx, path.Root(v.Name), &out)...)
+			diags.Append(state.GetAttribute(ctx, statePath(state, v.Name), &out)...)
 			if diags.HasError() {
 				return diags
 			}
@@ -90,6 +93,48 @@ func (a Identifiers) SetIdentity(ctx context.Context, provider cloudcontrol.Prov
 	}
 
 	return diags
+}
+
+// statePath returns the state attribute path for the named primary identifier.
+// Identifiers for nested CloudFormation properties are named by joining the
+// property names, e.g. "/properties/StorageLensConfiguration/Id" is
+// "storage_lens_configuration_id", held in storage_lens_configuration.id.
+// Falls back to the root attribute of that name.
+func statePath(state IdentitySetter, name string) path.Path {
+	var typ tftypes.Type
+	switch s := state.(type) {
+	case *tfsdk.State:
+		typ = s.Raw.Type()
+	case *tfsdk.Resource:
+		typ = s.Raw.Type()
+	}
+
+	if p, ok := nestedPath(typ, path.Empty(), name); ok {
+		return p
+	}
+
+	return path.Root(name)
+}
+
+func nestedPath(typ tftypes.Type, parent path.Path, name string) (path.Path, bool) {
+	object, ok := typ.(tftypes.Object)
+	if !ok {
+		return path.Empty(), false
+	}
+
+	if _, ok := object.AttributeTypes[name]; ok {
+		return parent.AtName(name), true
+	}
+
+	for attrName, attrType := range object.AttributeTypes {
+		if rest, ok := strings.CutPrefix(name, attrName+"_"); ok {
+			if p, ok := nestedPath(attrType, parent.AtName(attrName), rest); ok {
+				return p, true
+			}
+		}
+	}
+
+	return path.Empty(), false
 }
 
 func (a Identifiers) GetIdentity(ctx context.Context, state IdentitySetter) ([]string, types.String, types.String, diag.Diagnostics) {
