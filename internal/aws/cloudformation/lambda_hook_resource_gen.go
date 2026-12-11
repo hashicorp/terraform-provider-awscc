@@ -661,7 +661,7 @@ func lambdaHookResource(ctx context.Context) (resource.Resource, error) {
 					Computed:    true,
 					Validators: []validator.List{ /*START VALIDATORS*/
 						listvalidator.SizeBetween(1, 50),
-						listvalidator.UniqueValues(),
+						fwvalidators.UniqueValues(),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 						listplanmodifier.UseStateForUnknown(),
@@ -698,7 +698,7 @@ func lambdaHookResource(ctx context.Context) (resource.Resource, error) {
 			Description: "Which operations should this Hook run against? Resource changes, stacks or change sets.",
 			Required:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 				listvalidator.ValueStringsAre(
 					stringvalidator.OneOf(
 						"RESOURCE",

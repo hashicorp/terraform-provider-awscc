@@ -2375,7 +2375,7 @@ func topicRuleResource(ctx context.Context) (resource.Resource, error) {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.List{ /*START VALIDATORS*/
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -2742,7 +2742,7 @@ func topicRuleResource(ctx context.Context) (resource.Resource, error) {
 													Optional: true,
 													Computed: true,
 													Validators: []validator.List{ /*START VALIDATORS*/
-														listvalidator.UniqueValues(),
+														fwvalidators.UniqueValues(),
 														fwvalidators.NotNullList(),
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -2754,7 +2754,7 @@ func topicRuleResource(ctx context.Context) (resource.Resource, error) {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.List{ /*START VALIDATORS*/
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 											fwvalidators.NotNullList(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -2837,7 +2837,7 @@ func topicRuleResource(ctx context.Context) (resource.Resource, error) {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.List{ /*START VALIDATORS*/
-											listvalidator.UniqueValues(),
+											fwvalidators.UniqueValues(),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 											listplanmodifier.UseStateForUnknown(),
@@ -4115,7 +4115,7 @@ func topicRuleResource(ctx context.Context) (resource.Resource, error) {
 									Optional: true,
 									Computed: true,
 									Validators: []validator.List{ /*START VALIDATORS*/
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 										listplanmodifier.UseStateForUnknown(),
@@ -4482,7 +4482,7 @@ func topicRuleResource(ctx context.Context) (resource.Resource, error) {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.List{ /*START VALIDATORS*/
-													listvalidator.UniqueValues(),
+													fwvalidators.UniqueValues(),
 													fwvalidators.NotNullList(),
 												}, /*END VALIDATORS*/
 												PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -4494,7 +4494,7 @@ func topicRuleResource(ctx context.Context) (resource.Resource, error) {
 									Optional: true,
 									Computed: true,
 									Validators: []validator.List{ /*START VALIDATORS*/
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 										fwvalidators.NotNullList(),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -4577,7 +4577,7 @@ func topicRuleResource(ctx context.Context) (resource.Resource, error) {
 									Optional: true,
 									Computed: true,
 									Validators: []validator.List{ /*START VALIDATORS*/
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 										listplanmodifier.UseStateForUnknown(),

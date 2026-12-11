@@ -203,7 +203,7 @@ func launchResource(ctx context.Context) (resource.Resource, error) {
 			Required: true,
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeBetween(1, 5),
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 			}, /*END VALIDATORS*/
 		}, /*END ATTRIBUTE*/
 		// Property: MetricMonitors
@@ -318,7 +318,7 @@ func launchResource(ctx context.Context) (resource.Resource, error) {
 			Computed: true,
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeBetween(0, 3),
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 				listplanmodifier.UseStateForUnknown(),
@@ -585,7 +585,7 @@ func launchResource(ctx context.Context) (resource.Resource, error) {
 			Required: true,
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeBetween(1, 6),
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 			}, /*END VALIDATORS*/
 		}, /*END ATTRIBUTE*/
 		// Property: Tags

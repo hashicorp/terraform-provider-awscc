@@ -1689,7 +1689,7 @@ func mailManagerRuleSetResource(ctx context.Context) (resource.Resource, error) 
 											Computed:    true,
 											Validators: []validator.List{ /*START VALIDATORS*/
 												listvalidator.SizeBetween(1, 100),
-												listvalidator.UniqueValues(),
+												fwvalidators.UniqueValues(),
 												listvalidator.ValueStringsAre(
 													stringvalidator.UTF8LengthBetween(0, 254),
 													stringvalidator.RegexMatches(regexp.MustCompile("^[0-9A-Za-z@+.-]+$"), ""),
@@ -1894,7 +1894,7 @@ func mailManagerRuleSetResource(ctx context.Context) (resource.Resource, error) 
 															Computed:    true,
 															Validators: []validator.List{ /*START VALIDATORS*/
 																listvalidator.SizeBetween(1, 1),
-																listvalidator.UniqueValues(),
+																fwvalidators.UniqueValues(),
 																fwvalidators.NotNullList(),
 															}, /*END VALIDATORS*/
 															PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -2482,7 +2482,7 @@ func mailManagerRuleSetResource(ctx context.Context) (resource.Resource, error) 
 															Computed:    true,
 															Validators: []validator.List{ /*START VALIDATORS*/
 																listvalidator.SizeBetween(1, 1),
-																listvalidator.UniqueValues(),
+																fwvalidators.UniqueValues(),
 																fwvalidators.NotNullList(),
 															}, /*END VALIDATORS*/
 															PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/

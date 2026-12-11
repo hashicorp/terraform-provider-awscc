@@ -352,7 +352,7 @@ func globalTableResource(ctx context.Context) (resource.Resource, error) {
 						Computed: true,
 						Validators: []validator.List{ /*START VALIDATORS*/
 							listvalidator.SizeBetween(1, 8),
-							listvalidator.UniqueValues(),
+							fwvalidators.UniqueValues(),
 							fwvalidators.NotNullList(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -718,7 +718,7 @@ func globalTableResource(ctx context.Context) (resource.Resource, error) {
 			Computed: true,
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeBetween(1, 2),
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 				listplanmodifier.UseStateForUnknown(),
@@ -837,7 +837,7 @@ func globalTableResource(ctx context.Context) (resource.Resource, error) {
 						Computed: true,
 						Validators: []validator.List{ /*START VALIDATORS*/
 							listvalidator.SizeAtMost(2),
-							listvalidator.UniqueValues(),
+							fwvalidators.UniqueValues(),
 							fwvalidators.NotNullList(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/

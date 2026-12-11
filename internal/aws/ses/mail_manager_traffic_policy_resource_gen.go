@@ -406,7 +406,7 @@ func mailManagerTrafficPolicyResource(ctx context.Context) (resource.Resource, e
 															Computed:    true,
 															Validators: []validator.List{ /*START VALIDATORS*/
 																listvalidator.SizeBetween(1, 1),
-																listvalidator.UniqueValues(),
+																fwvalidators.UniqueValues(),
 																fwvalidators.NotNullList(),
 															}, /*END VALIDATORS*/
 															PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/

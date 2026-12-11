@@ -502,7 +502,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 				listvalidator.ValueStringsAre(
 					stringvalidator.UTF8LengthAtMost(4000),
 				),

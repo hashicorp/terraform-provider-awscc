@@ -1,5 +1,9 @@
 ## 1.113.0 (Unreleased)
 
+BUG FIXES:
+
+* provider: Do not report list elements that contain values known only after apply as duplicates (`Duplicate List Value`)
+
 ## 1.112.0 (Unreleased)
 
 FEATURES:

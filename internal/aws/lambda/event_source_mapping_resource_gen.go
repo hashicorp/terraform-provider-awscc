@@ -189,7 +189,7 @@ func eventSourceMappingResource(ctx context.Context) (resource.Resource, error) 
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeAtMost(2),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),
@@ -249,7 +249,7 @@ func eventSourceMappingResource(ctx context.Context) (resource.Resource, error) 
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 2),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),
@@ -555,7 +555,7 @@ func eventSourceMappingResource(ctx context.Context) (resource.Resource, error) 
 					Computed:    true,
 					Validators: []validator.List{ /*START VALIDATORS*/
 						listvalidator.SizeBetween(1, 20),
-						listvalidator.UniqueValues(),
+						fwvalidators.UniqueValues(),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 						listplanmodifier.UseStateForUnknown(),
@@ -609,7 +609,7 @@ func eventSourceMappingResource(ctx context.Context) (resource.Resource, error) 
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 				listvalidator.ValueStringsAre(
 					stringvalidator.OneOf(
 						"ReportBatchItemFailures",
@@ -799,7 +799,7 @@ func eventSourceMappingResource(ctx context.Context) (resource.Resource, error) 
 					Computed:    true,
 					Validators: []validator.List{ /*START VALIDATORS*/
 						listvalidator.SizeBetween(0, 3),
-						listvalidator.UniqueValues(),
+						fwvalidators.UniqueValues(),
 						listvalidator.ValueStringsAre(
 							stringvalidator.OneOf(
 								"EventCount",
@@ -937,7 +937,7 @@ func eventSourceMappingResource(ctx context.Context) (resource.Resource, error) 
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeBetween(1, 1),
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 				listvalidator.ValueStringsAre(
 					stringvalidator.UTF8LengthBetween(1, 1000),
 					stringvalidator.RegexMatches(regexp.MustCompile("[\\s\\S]*"), ""),
@@ -1029,7 +1029,7 @@ func eventSourceMappingResource(ctx context.Context) (resource.Resource, error) 
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 10),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 								listvalidator.ValueStringsAre(
 									stringvalidator.UTF8LengthBetween(1, 300),
 									stringvalidator.RegexMatches(regexp.MustCompile("^(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\\-]*[a-zA-Z0-9])\\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9\\-]*[A-Za-z0-9]):[0-9]{1,5}"), ""),
@@ -1229,7 +1229,7 @@ func eventSourceMappingResource(ctx context.Context) (resource.Resource, error) 
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeAtMost(2),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),
@@ -1289,7 +1289,7 @@ func eventSourceMappingResource(ctx context.Context) (resource.Resource, error) 
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 2),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								listplanmodifier.UseStateForUnknown(),
@@ -1407,7 +1407,7 @@ func eventSourceMappingResource(ctx context.Context) (resource.Resource, error) 
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeBetween(1, 29),
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 				listplanmodifier.UseStateForUnknown(),
@@ -1543,7 +1543,7 @@ func eventSourceMappingResource(ctx context.Context) (resource.Resource, error) 
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeBetween(1, 1),
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 				listvalidator.ValueStringsAre(
 					stringvalidator.UTF8LengthBetween(1, 249),
 					stringvalidator.RegexMatches(regexp.MustCompile("^[^.]([a-zA-Z0-9\\-_.]+)"), ""),

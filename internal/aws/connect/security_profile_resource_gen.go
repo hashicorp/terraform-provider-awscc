@@ -433,7 +433,7 @@ func securityProfileResource(ctx context.Context) (resource.Resource, error) {
 												Computed:    true,
 												Validators: []validator.List{ /*START VALIDATORS*/
 													listvalidator.SizeBetween(1, 2),
-													listvalidator.UniqueValues(),
+													fwvalidators.UniqueValues(),
 													listvalidator.ValueStringsAre(
 														stringvalidator.UTF8LengthBetween(1, 1000),
 													),
@@ -449,7 +449,7 @@ func securityProfileResource(ctx context.Context) (resource.Resource, error) {
 									Computed:    true,
 									Validators: []validator.List{ /*START VALIDATORS*/
 										listvalidator.SizeBetween(1, 5),
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 										listplanmodifier.UseStateForUnknown(),

@@ -2489,7 +2489,7 @@ func modelPackageResource(ctx context.Context) (resource.Resource, error) {
 					Computed:    true,
 					Validators: []validator.List{ /*START VALIDATORS*/
 						listvalidator.SizeBetween(1, 15),
-						listvalidator.UniqueValues(),
+						fwvalidators.UniqueValues(),
 						fwvalidators.NotNullList(),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/

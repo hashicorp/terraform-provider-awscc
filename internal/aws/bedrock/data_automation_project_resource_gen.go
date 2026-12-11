@@ -2055,7 +2055,7 @@ func dataAutomationProjectResource(ctx context.Context) (resource.Resource, erro
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.List{ /*START VALIDATORS*/
-												listvalidator.UniqueValues(),
+												fwvalidators.UniqueValues(),
 												listvalidator.ValueStringsAre(
 													stringvalidator.OneOf(
 														"AUDIO_CONTENT_MODERATION",
@@ -2109,7 +2109,7 @@ func dataAutomationProjectResource(ctx context.Context) (resource.Resource, erro
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.List{ /*START VALIDATORS*/
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 										listvalidator.ValueStringsAre(
 											stringvalidator.OneOf(
 												"AUDIO_SUMMARY",
@@ -2179,7 +2179,7 @@ func dataAutomationProjectResource(ctx context.Context) (resource.Resource, erro
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.List{ /*START VALIDATORS*/
-												listvalidator.UniqueValues(),
+												fwvalidators.UniqueValues(),
 												listvalidator.ValueStringsAre(
 													stringvalidator.OneOf(
 														"DOCUMENT",
@@ -2276,7 +2276,7 @@ func dataAutomationProjectResource(ctx context.Context) (resource.Resource, erro
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.List{ /*START VALIDATORS*/
-												listvalidator.UniqueValues(),
+												fwvalidators.UniqueValues(),
 												listvalidator.ValueStringsAre(
 													stringvalidator.OneOf(
 														"PLAIN_TEXT",
@@ -2372,7 +2372,7 @@ func dataAutomationProjectResource(ctx context.Context) (resource.Resource, erro
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.List{ /*START VALIDATORS*/
-												listvalidator.UniqueValues(),
+												fwvalidators.UniqueValues(),
 												listvalidator.ValueStringsAre(
 													stringvalidator.OneOf(
 														"CONTENT_MODERATION",
@@ -2426,7 +2426,7 @@ func dataAutomationProjectResource(ctx context.Context) (resource.Resource, erro
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.List{ /*START VALIDATORS*/
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 										listvalidator.ValueStringsAre(
 											stringvalidator.OneOf(
 												"IMAGE_SUMMARY",
@@ -2510,7 +2510,7 @@ func dataAutomationProjectResource(ctx context.Context) (resource.Resource, erro
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.List{ /*START VALIDATORS*/
-												listvalidator.UniqueValues(),
+												fwvalidators.UniqueValues(),
 												listvalidator.ValueStringsAre(
 													stringvalidator.OneOf(
 														"CONTENT_MODERATION",
@@ -2565,7 +2565,7 @@ func dataAutomationProjectResource(ctx context.Context) (resource.Resource, erro
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.List{ /*START VALIDATORS*/
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 										listvalidator.ValueStringsAre(
 											stringvalidator.OneOf(
 												"VIDEO_SUMMARY",

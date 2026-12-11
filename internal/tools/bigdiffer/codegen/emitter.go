@@ -591,8 +591,8 @@ func (e Emitter) emitAttribute(tfType string, attributeNameMap map[string]string
 
 					switch arrayType {
 					case aggregateOrderedSet:
-						validators = append(validators, "listvalidator.UniqueValues()")
-						features.FrameworkValidatorsPackages = append(features.FrameworkValidatorsPackages, "listvalidator")
+						validators = append(validators, "fwvalidators.UniqueValues()")
+						features.UsesInternalValidatorsPackage = true
 					case aggregateMultiset:
 						planModifiers = append(planModifiers, "generic.Multiset()")
 					}
@@ -617,8 +617,8 @@ func (e Emitter) emitAttribute(tfType string, attributeNameMap map[string]string
 
 				switch arrayType {
 				case aggregateOrderedSet:
-					validators = append(validators, "listvalidator.UniqueValues()")
-					features.FrameworkValidatorsPackages = append(features.FrameworkValidatorsPackages, "listvalidator")
+					validators = append(validators, "fwvalidators.UniqueValues()")
+					features.UsesInternalValidatorsPackage = true
 				case aggregateMultiset:
 					planModifiers = append(planModifiers, "generic.Multiset()")
 				}
@@ -1022,6 +1022,7 @@ func (e Emitter) emitAttribute(tfType string, attributeNameMap map[string]string
 		}
 	} else {
 		features.FrameworkValidatorsPackages = nil
+		features.UsesInternalValidatorsPackage = false
 		features.UsesRegexpInValidation = false
 	}
 

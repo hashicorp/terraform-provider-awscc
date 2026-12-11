@@ -93,7 +93,7 @@ func cloudFormationProvisionedProductResource(ctx context.Context) (resource.Res
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeAtMost(5),
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 				listvalidator.ValueStringsAre(
 					stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws[a-z\\-]*:sns:[a-z0-9\\-]+:[0-9]{12}:[a-zA-Z0-9\\-_]+$"), ""),
 				),
@@ -380,7 +380,7 @@ func cloudFormationProvisionedProductResource(ctx context.Context) (resource.Res
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.List{ /*START VALIDATORS*/
-						listvalidator.UniqueValues(),
+						fwvalidators.UniqueValues(),
 						listvalidator.ValueStringsAre(
 							stringvalidator.RegexMatches(regexp.MustCompile("^[0-9]{12}$"), ""),
 						),
@@ -454,7 +454,7 @@ func cloudFormationProvisionedProductResource(ctx context.Context) (resource.Res
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.List{ /*START VALIDATORS*/
-						listvalidator.UniqueValues(),
+						fwvalidators.UniqueValues(),
 						listvalidator.ValueStringsAre(
 							stringvalidator.RegexMatches(regexp.MustCompile("^[a-z]{2}-([a-z]+-)+[1-9]"), ""),
 						),

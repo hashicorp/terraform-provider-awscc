@@ -25,6 +25,7 @@ import (
 	"github.com/hashicorp/terraform-provider-awscc/internal/generic"
 	"github.com/hashicorp/terraform-provider-awscc/internal/identity"
 	"github.com/hashicorp/terraform-provider-awscc/internal/registry"
+	fwvalidators "github.com/hashicorp/terraform-provider-awscc/internal/validators"
 )
 
 func init() {
@@ -230,7 +231,7 @@ func configurationPolicyResource(ctx context.Context) (resource.Resource, error)
 							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeAtMost(1000),
-								listvalidator.UniqueValues(),
+								fwvalidators.UniqueValues(),
 								listvalidator.ValueStringsAre(
 									stringvalidator.UTF8LengthAtMost(2048),
 								),
@@ -250,7 +251,7 @@ func configurationPolicyResource(ctx context.Context) (resource.Resource, error)
 									Computed:    true,
 									Validators: []validator.List{ /*START VALIDATORS*/
 										listvalidator.SizeAtMost(1000),
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 										listvalidator.ValueStringsAre(
 											stringvalidator.UTF8LengthAtMost(2048),
 										),
@@ -267,7 +268,7 @@ func configurationPolicyResource(ctx context.Context) (resource.Resource, error)
 									Computed:    true,
 									Validators: []validator.List{ /*START VALIDATORS*/
 										listvalidator.SizeAtMost(1000),
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 										listvalidator.ValueStringsAre(
 											stringvalidator.UTF8LengthAtMost(2048),
 										),
@@ -326,7 +327,7 @@ func configurationPolicyResource(ctx context.Context) (resource.Resource, error)
 																	Computed:    true,
 																	Validators: []validator.List{ /*START VALIDATORS*/
 																		listvalidator.SizeAtMost(100),
-																		listvalidator.UniqueValues(),
+																		fwvalidators.UniqueValues(),
 																		listvalidator.ValueStringsAre(
 																			stringvalidator.UTF8LengthAtMost(2048),
 																		),
@@ -352,7 +353,7 @@ func configurationPolicyResource(ctx context.Context) (resource.Resource, error)
 																	Computed:    true,
 																	Validators: []validator.List{ /*START VALIDATORS*/
 																		listvalidator.SizeAtMost(100),
-																		listvalidator.UniqueValues(),
+																		fwvalidators.UniqueValues(),
 																	}, /*END VALIDATORS*/
 																	PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 																		listplanmodifier.UseStateForUnknown(),
@@ -378,7 +379,7 @@ func configurationPolicyResource(ctx context.Context) (resource.Resource, error)
 																	Computed:    true,
 																	Validators: []validator.List{ /*START VALIDATORS*/
 																		listvalidator.SizeAtMost(100),
-																		listvalidator.UniqueValues(),
+																		fwvalidators.UniqueValues(),
 																		listvalidator.ValueStringsAre(
 																			stringvalidator.UTF8LengthAtMost(2048),
 																		),
@@ -438,7 +439,7 @@ func configurationPolicyResource(ctx context.Context) (resource.Resource, error)
 									Computed:    true,
 									Validators: []validator.List{ /*START VALIDATORS*/
 										listvalidator.SizeAtMost(1000),
-										listvalidator.UniqueValues(),
+										fwvalidators.UniqueValues(),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 										listplanmodifier.UseStateForUnknown(),

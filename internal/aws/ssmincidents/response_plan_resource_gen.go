@@ -278,7 +278,7 @@ func responsePlanResource(ctx context.Context) (resource.Resource, error) {
 											Computed:    true,
 											Validators: []validator.List{ /*START VALIDATORS*/
 												listvalidator.SizeAtMost(10),
-												listvalidator.UniqueValues(),
+												fwvalidators.UniqueValues(),
 												listvalidator.ValueStringsAre(
 													stringvalidator.UTF8LengthAtMost(10000),
 												),
@@ -345,7 +345,7 @@ func responsePlanResource(ctx context.Context) (resource.Resource, error) {
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeAtMost(1),
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 				defaults.EmptyListNestedObject(),
@@ -399,7 +399,7 @@ func responsePlanResource(ctx context.Context) (resource.Resource, error) {
 					Computed:    true,
 					Default:     defaults.StaticListOfString(),
 					Validators: []validator.List{ /*START VALIDATORS*/
-						listvalidator.UniqueValues(),
+						fwvalidators.UniqueValues(),
 						listvalidator.ValueStringsAre(
 							stringvalidator.UTF8LengthAtMost(1000),
 							stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws(-(cn|us-gov))?:sns:(([a-z]+-)+[0-9])?:([0-9]{12})?:[^.]+$"), ""),
@@ -814,7 +814,7 @@ func responsePlanResource(ctx context.Context) (resource.Resource, error) {
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeAtMost(1),
-				listvalidator.UniqueValues(),
+				fwvalidators.UniqueValues(),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 				defaults.EmptyListNestedObject(),
