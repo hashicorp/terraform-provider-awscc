@@ -7631,16 +7631,10 @@ resource_schema "aws_ses_receipt_filter" {
 }
 
 resource_schema "aws_ses_receipt_rule" {
-  cloudformation_type_name = "AWS::SES::ReceiptRule"
-
-  # Suppression Reason: IamRoleArn overwrites IAMRoleARN for Terraform attribute iam_role_arn.
-  # https://github.com/hashicorp/terraform-provider-awscc/issues/3280
-  suppress_resource_generation             = true
-  suppress_singular_data_source_generation = true
-  suppress_plural_data_source_generation   = true
-  suppression_reason_plural_data_source    = "structural: no list handler with zero required arguments"
-  suppression_reason_resource              = "generation_failed: emitting schema code: IamRoleArn overwrites IAMRoleARN for Terraform attribute iam_role_arn"
-  suppression_reason_singular_data_source  = "generation_failed: emitting schema code: IamRoleArn overwrites IAMRoleARN for Terraform attribute iam_role_arn"
+  cloudformation_type_name               = "AWS::SES::ReceiptRule"
+  path_aware_attribute_names             = true
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
 resource_schema "aws_ses_receipt_rule_set" {
