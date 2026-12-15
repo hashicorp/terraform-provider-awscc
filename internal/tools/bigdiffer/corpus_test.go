@@ -26,7 +26,7 @@ func loadCorpus(t *testing.T) (config, []resourceRow) {
 // the corpus (every 4th type, spread across services) so the race detector has a
 // wide, genuinely-parallel surface to inspect. Run with -race to prove the owned
 // engine is safe to drive from goroutines. It asserts every artifact generates
-// without error; byte-parity is TestFullCorpusParity's job.
+// without error; byte-parity with committed output is `bigdiffer -check`'s job.
 func TestGenerateCorpusRace(t *testing.T) {
 	if testing.Short() {
 		t.Skip("generation is slow; run without -short")

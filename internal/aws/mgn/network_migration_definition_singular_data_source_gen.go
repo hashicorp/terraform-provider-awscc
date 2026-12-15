@@ -37,6 +37,58 @@ func networkMigrationDefinitionDataSource(ctx context.Context) (datasource.DataS
 			Description: "The Amazon Resource Name (ARN) of the network migration definition.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
+		// Property: CidrMappings
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "A list of CIDR mappings that map original source CIDR ranges to updated target CIDR ranges. CIDR mappings can be provided only when VpcProvisioningStrategy is USE_EXISTING.",
+		//	  "items": {
+		//	    "additionalProperties": false,
+		//	    "description": "Maps a source CIDR range to the corresponding target CIDR range to use in the target network.",
+		//	    "properties": {
+		//	      "OriginalCidr": {
+		//	        "description": "The original CIDR range in the source network.",
+		//	        "maxLength": 18,
+		//	        "minLength": 9,
+		//	        "pattern": "^((25[0-4]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/(1[6-9]|2[0-8])$",
+		//	        "type": "string"
+		//	      },
+		//	      "UpdatedCidr": {
+		//	        "description": "The updated CIDR range to use in the target network.",
+		//	        "maxLength": 18,
+		//	        "minLength": 9,
+		//	        "pattern": "^((25[0-4]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/(1[6-9]|2[0-8])$",
+		//	        "type": "string"
+		//	      }
+		//	    },
+		//	    "required": [
+		//	      "OriginalCidr",
+		//	      "UpdatedCidr"
+		//	    ],
+		//	    "type": "object"
+		//	  },
+		//	  "maxItems": 50,
+		//	  "minItems": 0,
+		//	  "type": "array"
+		//	}
+		"cidr_mappings": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+			NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+				Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+					// Property: OriginalCidr
+					"original_cidr": schema.StringAttribute{ /*START ATTRIBUTE*/
+						Description: "The original CIDR range in the source network.",
+						Computed:    true,
+					}, /*END ATTRIBUTE*/
+					// Property: UpdatedCidr
+					"updated_cidr": schema.StringAttribute{ /*START ATTRIBUTE*/
+						Description: "The updated CIDR range to use in the target network.",
+						Computed:    true,
+					}, /*END ATTRIBUTE*/
+				}, /*END SCHEMA*/
+			}, /*END NESTED OBJECT*/
+			Description: "A list of CIDR mappings that map original source CIDR ranges to updated target CIDR ranges. CIDR mappings can be provided only when VpcProvisioningStrategy is USE_EXISTING.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 		// Property: CreatedAt
 		// CloudFormation resource type schema:
 		//
@@ -131,7 +183,9 @@ func networkMigrationDefinitionDataSource(ctx context.Context) (datasource.DataS
 		//	          "PALO_ALTO_FIREWALL",
 		//	          "CISCO_ACI",
 		//	          "LOGICAL_MODEL",
-		//	          "MODELIZE_IT"
+		//	          "MODELIZE_IT",
+		//	          "AWS_DISCOVERY_COLLECTOR",
+		//	          "MIGRATION_PLANNING_ARTIFACTS"
 		//	        ],
 		//	        "type": "string"
 		//	      },
@@ -398,6 +452,21 @@ func networkMigrationDefinitionDataSource(ctx context.Context) (datasource.DataS
 			Description: "The timestamp when the network migration definition was last updated.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
+		// Property: VpcProvisioningStrategy
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "Specifies whether to create new target VPCs or use existing ones. CREATE_NEW provisions new target VPCs as part of the migration; USE_EXISTING migrates into existing VPCs in the target account.",
+		//	  "enum": [
+		//	    "CREATE_NEW",
+		//	    "USE_EXISTING"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"vpc_provisioning_strategy": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "Specifies whether to create new target VPCs or use existing ones. CREATE_NEW provisions new target VPCs as part of the migration; USE_EXISTING migrates into existing VPCs in the target account.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 	} /*END SCHEMA*/
 
 	attributes["id"] = schema.StringAttribute{
@@ -416,6 +485,7 @@ func networkMigrationDefinitionDataSource(ctx context.Context) (datasource.DataS
 	opts = opts.WithTerraformSchema(schema)
 	opts = opts.WithAttributeNameMap(map[string]string{
 		"arn":                             "Arn",
+		"cidr_mappings":                   "CidrMappings",
 		"created_at":                      "CreatedAt",
 		"description":                     "Description",
 		"inbound_cidr":                    "InboundCidr",
@@ -423,6 +493,7 @@ func networkMigrationDefinitionDataSource(ctx context.Context) (datasource.DataS
 		"key":                             "Key",
 		"name":                            "Name",
 		"network_migration_definition_id": "NetworkMigrationDefinitionID",
+		"original_cidr":                   "OriginalCidr",
 		"outbound_cidr":                   "OutboundCidr",
 		"s3_bucket":                       "S3Bucket",
 		"s3_bucket_owner":                 "S3BucketOwner",
@@ -437,7 +508,9 @@ func networkMigrationDefinitionDataSource(ctx context.Context) (datasource.DataS
 		"target_s3_configuration":         "TargetS3Configuration",
 		"topology":                        "Topology",
 		"updated_at":                      "UpdatedAt",
+		"updated_cidr":                    "UpdatedCidr",
 		"value":                           "Value",
+		"vpc_provisioning_strategy":       "VpcProvisioningStrategy",
 	})
 
 	v, err := generic.NewSingularDataSource(ctx, opts...)

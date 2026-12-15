@@ -119,15 +119,16 @@ func accessGrantDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	  "description": "The principal who will be granted permission to access S3.",
 		//	  "properties": {
 		//	    "GranteeIdentifier": {
-		//	      "description": "The unique identifier of the Grantee",
+		//	      "description": "The unique identifier of the Grantee. For IAM, the ARN of an IAM role or user. For DIRECTORY_USER or DIRECTORY_GROUP, the IAM Identity Center user or group ID, or the user name or group display name. For ATTRIBUTE, a key=value claim, for example aws:TransactionContext/IdentityProvider/department=Finance.",
 		//	      "type": "string"
 		//	    },
 		//	    "GranteeType": {
-		//	      "description": "Configures the transfer acceleration state for an Amazon S3 bucket.",
+		//	      "description": "The type of the grantee: an IAM principal, a directory user, a directory group, or an attribute from the caller's identity provider.",
 		//	      "enum": [
 		//	        "IAM",
 		//	        "DIRECTORY_USER",
-		//	        "DIRECTORY_GROUP"
+		//	        "DIRECTORY_GROUP",
+		//	        "ATTRIBUTE"
 		//	      ],
 		//	      "type": "string"
 		//	    }
@@ -142,12 +143,12 @@ func accessGrantDataSource(ctx context.Context) (datasource.DataSource, error) {
 			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
 				// Property: GranteeIdentifier
 				"grantee_identifier": schema.StringAttribute{ /*START ATTRIBUTE*/
-					Description: "The unique identifier of the Grantee",
+					Description: "The unique identifier of the Grantee. For IAM, the ARN of an IAM role or user. For DIRECTORY_USER or DIRECTORY_GROUP, the IAM Identity Center user or group ID, or the user name or group display name. For ATTRIBUTE, a key=value claim, for example aws:TransactionContext/IdentityProvider/department=Finance.",
 					Computed:    true,
 				}, /*END ATTRIBUTE*/
 				// Property: GranteeType
 				"grantee_type": schema.StringAttribute{ /*START ATTRIBUTE*/
-					Description: "Configures the transfer acceleration state for an Amazon S3 bucket.",
+					Description: "The type of the grantee: an IAM principal, a directory user, a directory group, or an attribute from the caller's identity provider.",
 					Computed:    true,
 				}, /*END ATTRIBUTE*/
 			}, /*END SCHEMA*/

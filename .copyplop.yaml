@@ -19,7 +19,6 @@ files:
     - "CHANGELOG.md"
     - "docs/**"
     - "examples/**"
-    - "**/generators/allschemas"
   extensions:
     - ".go"
     - ".yml"

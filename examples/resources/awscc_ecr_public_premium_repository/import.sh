@@ -1,0 +1,1 @@
+$ terraform import awscc_ecr_public_premium_repository.example "repository_name"

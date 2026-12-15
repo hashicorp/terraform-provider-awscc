@@ -20,7 +20,6 @@ ability to merge PRs and respond to issues.
 - [bigdiffer runbooks](./docs/bigdiffer-runbooks.md)
   ([bigdiffer overview](../internal/tools/bigdiffer/README.md),
   [bigdiffer design](./docs/bigdiffer-design.md))
-- [Generating the Provider (legacy fallback)](./docs/generating-the-provider.md)
 - [Issue Reporting and Lifecycle](./docs/issue-reporting-and-lifecycle.md)
 - [Pull Request Submission and Lifecycle](./docs/pull-request-submission-and-lifecycle.md)
 - [FAQ](FAQ.md)

@@ -10,8 +10,8 @@ import (
 )
 
 // TestCheckRegistrationUpToDate exercises the -lint drift guard: a fresh emit
-// passes, a drifted file is reported, and an absent file is allowed (the
-// transition state, where the legacy directive files still register everything).
+// passes, a drifted file is reported, and an absent file is reported (it is the
+// only registration mechanism).
 func TestCheckRegistrationUpToDate(t *testing.T) {
 	cfg, rows := loadCorpus(t)
 
@@ -21,9 +21,9 @@ func TestCheckRegistrationUpToDate(t *testing.T) {
 	}
 	cfg.registrationPath = filepath.Join(t.TempDir(), "registrations_gen.go")
 
-	// Absent: allowed during the transition.
-	if got := checkRegistrationUpToDate(cfg, rows); got != "" {
-		t.Errorf("absent registration: got problem %q, want none", got)
+	// Absent: the only registration mechanism, so a missing file is reported.
+	if got := checkRegistrationUpToDate(cfg, rows); got == "" {
+		t.Error("absent registration: got no problem, want a missing-file report")
 	}
 
 	// Fresh: up to date, no problem.

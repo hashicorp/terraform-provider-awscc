@@ -35,6 +35,7 @@ Data Source schema for AWS::S3::Bucket
 - `bucket_name_prefix` (String)
 - `bucket_namespace` (String)
 - `cors_configuration` (Attributes) Describes the cross-origin access configuration for objects in an Amazon S3 bucket. For more information, see [Enabling Cross-Origin Resource Sharing](https://docs.aws.amazon.com/AmazonS3/latest/dev/cors.html) in the *Amazon S3 User Guide*. (see [below for nested schema](#nestedatt--cors_configuration))
+- `default_storage_class` (String)
 - `domain_name` (String)
 - `dual_stack_domain_name` (String)
 - `intelligent_tiering_configurations` (Attributes List) Defines how Amazon S3 handles Intelligent-Tiering storage. (see [below for nested schema](#nestedatt--intelligent_tiering_configurations))

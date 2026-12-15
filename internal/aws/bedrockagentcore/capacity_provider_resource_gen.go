@@ -128,6 +128,21 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 		//	                  },
 		//	                  "type": "object"
 		//	                },
+		//	                "CpuOptions": {
+		//	                  "additionalProperties": false,
+		//	                  "description": "The CPU options for the instances.",
+		//	                  "properties": {
+		//	                    "NestedVirtualization": {
+		//	                      "description": "Indicates whether nested virtualization is enabled on the instances, which exposes hardware virtualization (KVM) to agents. Default: DISABLED.",
+		//	                      "enum": [
+		//	                        "ENABLED",
+		//	                        "DISABLED"
+		//	                      ],
+		//	                      "type": "string"
+		//	                    }
+		//	                  },
+		//	                  "type": "object"
+		//	                },
 		//	                "EphemeralVolumes": {
 		//	                  "description": "The block device mapping for ephemeral (instance store) volumes.",
 		//	                  "insertionOrder": false,
@@ -556,7 +571,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 															Optional:    true,
 															Computed:    true,
 															Validators: []validator.String{ /*START VALIDATORS*/
-																stringvalidator.LengthBetween(1, 255),
+																stringvalidator.UTF8LengthBetween(1, 255),
 																stringvalidator.RegexMatches(regexp.MustCompile("^cr-[0-9a-z]+$"), ""),
 															}, /*END VALIDATORS*/
 															PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -569,7 +584,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 															Optional:    true,
 															Computed:    true,
 															Validators: []validator.String{ /*START VALIDATORS*/
-																stringvalidator.LengthBetween(1, 2048),
+																stringvalidator.UTF8LengthBetween(1, 2048),
 																stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws(-[^:]+)?:resource-groups:[a-z0-9-]+:[0-9]{12}:group/[a-zA-Z0-9_-]+$"), ""),
 															}, /*END VALIDATORS*/
 															PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -592,6 +607,32 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 												objectplanmodifier.UseStateForUnknown(),
 											}, /*END PLAN MODIFIERS*/
 										}, /*END ATTRIBUTE*/
+										// Property: CpuOptions
+										"cpu_options": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+											Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+												// Property: NestedVirtualization
+												"nested_virtualization": schema.StringAttribute{ /*START ATTRIBUTE*/
+													Description: "Indicates whether nested virtualization is enabled on the instances, which exposes hardware virtualization (KVM) to agents. Default: DISABLED.",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.String{ /*START VALIDATORS*/
+														stringvalidator.OneOf(
+															"ENABLED",
+															"DISABLED",
+														),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+														stringplanmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
+											}, /*END SCHEMA*/
+											Description: "The CPU options for the instances.",
+											Optional:    true,
+											Computed:    true,
+											PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+												objectplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
 										// Property: EphemeralVolumes
 										"ephemeral_volumes": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
 											NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
@@ -602,7 +643,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 														Optional:    true,
 														Computed:    true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(1, 255),
+															stringvalidator.UTF8LengthBetween(1, 255),
 															stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9/._-]+$"), ""),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -651,7 +692,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 																Optional:    true,
 																Computed:    true,
 																Validators: []validator.String{ /*START VALIDATORS*/
-																	stringvalidator.LengthBetween(20, 2048),
+																	stringvalidator.UTF8LengthBetween(20, 2048),
 																	stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws(-[^:]+)?:kms:[a-z0-9-]+:[0-9]{12}:key/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"), ""),
 																}, /*END VALIDATORS*/
 																PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -664,7 +705,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 																Optional:    true,
 																Computed:    true,
 																Validators: []validator.String{ /*START VALIDATORS*/
-																	stringvalidator.LengthBetween(13, 64),
+																	stringvalidator.UTF8LengthBetween(13, 64),
 																	stringvalidator.RegexMatches(regexp.MustCompile("^snap-[a-f0-9]{8,17}$"), ""),
 																}, /*END VALIDATORS*/
 																PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -741,7 +782,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 														Optional:    true,
 														Computed:    true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(1, 255),
+															stringvalidator.UTF8LengthBetween(1, 255),
 															stringvalidator.RegexMatches(regexp.MustCompile("^ephemeral[0-9]+$"), ""),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -767,7 +808,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.String{ /*START VALIDATORS*/
-												stringvalidator.LengthBetween(1, 2048),
+												stringvalidator.UTF8LengthBetween(1, 2048),
 												stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws(-[^:]+)?:iam::[0-9]{12}:instance-profile/([!-~]{1,510}/)?([\\w+=,.@-]{1,128})$"), ""),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -785,7 +826,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 													Validators: []validator.List{ /*START VALIDATORS*/
 														listvalidator.SizeBetween(1, 30),
 														listvalidator.ValueStringsAre(
-															stringvalidator.LengthBetween(1, 255),
+															stringvalidator.UTF8LengthBetween(1, 255),
 														),
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -806,7 +847,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 														Optional:    true,
 														Computed:    true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(1, 2048),
+															stringvalidator.UTF8LengthBetween(1, 2048),
 															stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws(-[^:]+)?:license-manager:[a-z0-9-]+:[0-9]{12}:license-configuration:[a-zA-Z0-9_-]+$"), ""),
 															fwvalidators.NotNullString(),
 														}, /*END VALIDATORS*/
@@ -870,7 +911,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.String{ /*START VALIDATORS*/
-												stringvalidator.LengthBetween(1, 255),
+												stringvalidator.UTF8LengthBetween(1, 255),
 												stringvalidator.RegexMatches(regexp.MustCompile("^[!-~][ -~]*[!-~]$|^[!-~]$"), ""),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -962,7 +1003,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.String{ /*START VALIDATORS*/
-										stringvalidator.LengthBetween(20, 2048),
+										stringvalidator.UTF8LengthBetween(20, 2048),
 										stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws(-[^:]+)?:kms:[a-z0-9-]+:[0-9]{12}:key/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"), ""),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1043,7 +1084,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 												Optional:    true,
 												Computed:    true,
 												Validators: []validator.String{ /*START VALIDATORS*/
-													stringvalidator.LengthBetween(20, 2048),
+													stringvalidator.UTF8LengthBetween(20, 2048),
 													stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws(-[^:]+)?:kms:[a-z0-9-]+:[0-9]{12}:key/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"), ""),
 												}, /*END VALIDATORS*/
 												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1056,7 +1097,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 												Optional:    true,
 												Computed:    true,
 												Validators: []validator.String{ /*START VALIDATORS*/
-													stringvalidator.LengthBetween(1, 48),
+													stringvalidator.UTF8LengthBetween(1, 48),
 													stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9_-]{0,47}$"), ""),
 													fwvalidators.NotNullString(),
 												}, /*END VALIDATORS*/
@@ -1083,7 +1124,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 												Optional:    true,
 												Computed:    true,
 												Validators: []validator.String{ /*START VALIDATORS*/
-													stringvalidator.LengthBetween(13, 64),
+													stringvalidator.UTF8LengthBetween(13, 64),
 													stringvalidator.RegexMatches(regexp.MustCompile("^snap-[a-f0-9]{8,17}$"), ""),
 												}, /*END VALIDATORS*/
 												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1224,7 +1265,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 4096),
+				stringvalidator.UTF8LengthBetween(1, 4096),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -1260,7 +1301,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 			Description: "The name of the capacity provider.",
 			Required:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 48),
+				stringvalidator.UTF8LengthBetween(1, 48),
 				stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9_]{0,47}$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1294,7 +1335,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 					Description: "The ARN of the IAM role that operators use to manage the capacity provider.",
 					Required:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthBetween(1, 2048),
+						stringvalidator.UTF8LengthBetween(1, 2048),
 						stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws(-[^:]+)?:iam::([0-9]{12})?:role/.+$"), ""),
 					}, /*END VALIDATORS*/
 				}, /*END ATTRIBUTE*/
@@ -1368,7 +1409,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1381,7 +1422,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 256),
+							stringvalidator.UTF8LengthBetween(0, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1436,6 +1477,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 		"capacity_reservation_specification":      "CapacityReservationSpecification",
 		"capacity_reservation_target":             "CapacityReservationTarget",
 		"compute_configuration":                   "ComputeConfiguration",
+		"cpu_options":                             "CpuOptions",
 		"created_at":                              "CreatedAt",
 		"description":                             "Description",
 		"device_name":                             "DeviceName",
@@ -1461,6 +1503,7 @@ func capacityProviderResource(ctx context.Context) (resource.Resource, error) {
 		"max_lifetime":                            "MaxLifetime",
 		"monitoring":                              "Monitoring",
 		"name":                                    "Name",
+		"nested_virtualization":                   "NestedVirtualization",
 		"operating_system":                        "OperatingSystem",
 		"permissions_configuration":               "PermissionsConfiguration",
 		"propagated_tags":                         "PropagatedTags",

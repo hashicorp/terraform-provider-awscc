@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
@@ -51,6 +52,83 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 				stringplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
+		// Property: CidrMappings
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "A list of CIDR mappings that map original source CIDR ranges to updated target CIDR ranges. CIDR mappings can be provided only when VpcProvisioningStrategy is USE_EXISTING.",
+		//	  "items": {
+		//	    "additionalProperties": false,
+		//	    "description": "Maps a source CIDR range to the corresponding target CIDR range to use in the target network.",
+		//	    "properties": {
+		//	      "OriginalCidr": {
+		//	        "description": "The original CIDR range in the source network.",
+		//	        "maxLength": 18,
+		//	        "minLength": 9,
+		//	        "pattern": "^((25[0-4]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/(1[6-9]|2[0-8])$",
+		//	        "type": "string"
+		//	      },
+		//	      "UpdatedCidr": {
+		//	        "description": "The updated CIDR range to use in the target network.",
+		//	        "maxLength": 18,
+		//	        "minLength": 9,
+		//	        "pattern": "^((25[0-4]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/(1[6-9]|2[0-8])$",
+		//	        "type": "string"
+		//	      }
+		//	    },
+		//	    "required": [
+		//	      "OriginalCidr",
+		//	      "UpdatedCidr"
+		//	    ],
+		//	    "type": "object"
+		//	  },
+		//	  "maxItems": 50,
+		//	  "minItems": 0,
+		//	  "type": "array"
+		//	}
+		"cidr_mappings": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+			NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+				Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+					// Property: OriginalCidr
+					"original_cidr": schema.StringAttribute{ /*START ATTRIBUTE*/
+						Description: "The original CIDR range in the source network.",
+						Optional:    true,
+						Computed:    true,
+						Validators: []validator.String{ /*START VALIDATORS*/
+							stringvalidator.UTF8LengthBetween(9, 18),
+							stringvalidator.RegexMatches(regexp.MustCompile("^((25[0-4]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/(1[6-9]|2[0-8])$"), ""),
+							fwvalidators.NotNullString(),
+						}, /*END VALIDATORS*/
+						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+							stringplanmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
+					// Property: UpdatedCidr
+					"updated_cidr": schema.StringAttribute{ /*START ATTRIBUTE*/
+						Description: "The updated CIDR range to use in the target network.",
+						Optional:    true,
+						Computed:    true,
+						Validators: []validator.String{ /*START VALIDATORS*/
+							stringvalidator.UTF8LengthBetween(9, 18),
+							stringvalidator.RegexMatches(regexp.MustCompile("^((25[0-4]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/(1[6-9]|2[0-8])$"), ""),
+							fwvalidators.NotNullString(),
+						}, /*END VALIDATORS*/
+						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+							stringplanmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
+				}, /*END SCHEMA*/
+			}, /*END NESTED OBJECT*/
+			Description: "A list of CIDR mappings that map original source CIDR ranges to updated target CIDR ranges. CIDR mappings can be provided only when VpcProvisioningStrategy is USE_EXISTING.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.List{ /*START VALIDATORS*/
+				listvalidator.SizeBetween(0, 50),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+				listplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
 		// Property: CreatedAt
 		// CloudFormation resource type schema:
 		//
@@ -82,7 +160,7 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(0, 600),
+				stringvalidator.UTF8LengthBetween(0, 600),
 				stringvalidator.RegexMatches(regexp.MustCompile("^[^\\x00]*$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -103,7 +181,7 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 			Description: "The name of the network migration definition.",
 			Required:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 256),
+				stringvalidator.UTF8LengthBetween(1, 256),
 				stringvalidator.RegexMatches(regexp.MustCompile("^[^\\s\\x00]( *[^\\s\\x00])*$"), ""),
 			}, /*END VALIDATORS*/
 		}, /*END ATTRIBUTE*/
@@ -167,7 +245,9 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 		//	          "PALO_ALTO_FIREWALL",
 		//	          "CISCO_ACI",
 		//	          "LOGICAL_MODEL",
-		//	          "MODELIZE_IT"
+		//	          "MODELIZE_IT",
+		//	          "AWS_DISCOVERY_COLLECTOR",
+		//	          "MIGRATION_PLANNING_ARTIFACTS"
 		//	        ],
 		//	        "type": "string"
 		//	      },
@@ -227,6 +307,8 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 								"CISCO_ACI",
 								"LOGICAL_MODEL",
 								"MODELIZE_IT",
+								"AWS_DISCOVERY_COLLECTOR",
+								"MIGRATION_PLANNING_ARTIFACTS",
 							),
 						}, /*END VALIDATORS*/
 					}, /*END ATTRIBUTE*/
@@ -246,7 +328,7 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 								Description: "The AWS account ID of the S3 bucket owner.",
 								Required:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthBetween(12, 12),
+									stringvalidator.UTF8LengthBetween(12, 12),
 									stringvalidator.RegexMatches(regexp.MustCompile("[0-9]{12,}"), ""),
 								}, /*END VALIDATORS*/
 							}, /*END ATTRIBUTE*/
@@ -308,7 +390,7 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 256),
+							stringvalidator.UTF8LengthBetween(0, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -321,7 +403,7 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 256),
+							stringvalidator.UTF8LengthBetween(0, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -412,7 +494,7 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthBetween(9, 18),
+						stringvalidator.UTF8LengthBetween(9, 18),
 						stringvalidator.RegexMatches(regexp.MustCompile("^((25[0-4]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/(1[6-9]|2[0-8])$"), ""),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -425,7 +507,7 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthBetween(9, 18),
+						stringvalidator.UTF8LengthBetween(9, 18),
 						stringvalidator.RegexMatches(regexp.MustCompile("^((25[0-4]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/(1[6-9]|2[0-8])$"), ""),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -438,7 +520,7 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthBetween(9, 18),
+						stringvalidator.UTF8LengthBetween(9, 18),
 						stringvalidator.RegexMatches(regexp.MustCompile("^((25[0-4]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/(1[6-9]|2[0-8])$"), ""),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -501,7 +583,7 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 					Description: "The AWS account ID of the S3 bucket owner.",
 					Required:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthBetween(12, 12),
+						stringvalidator.UTF8LengthBetween(12, 12),
 						stringvalidator.RegexMatches(regexp.MustCompile("[0-9]{12,}"), ""),
 					}, /*END VALIDATORS*/
 				}, /*END ATTRIBUTE*/
@@ -521,6 +603,31 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 			CustomType:  timetypes.RFC3339Type{},
 			Description: "The timestamp when the network migration definition was last updated.",
 			Computed:    true,
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: VpcProvisioningStrategy
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "Specifies whether to create new target VPCs or use existing ones. CREATE_NEW provisions new target VPCs as part of the migration; USE_EXISTING migrates into existing VPCs in the target account.",
+		//	  "enum": [
+		//	    "CREATE_NEW",
+		//	    "USE_EXISTING"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"vpc_provisioning_strategy": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "Specifies whether to create new target VPCs or use existing ones. CREATE_NEW provisions new target VPCs as part of the migration; USE_EXISTING migrates into existing VPCs in the target account.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.String{ /*START VALIDATORS*/
+				stringvalidator.OneOf(
+					"CREATE_NEW",
+					"USE_EXISTING",
+				),
+			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
@@ -555,6 +662,7 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 
 	opts = opts.WithAttributeNameMap(map[string]string{
 		"arn":                             "Arn",
+		"cidr_mappings":                   "CidrMappings",
 		"created_at":                      "CreatedAt",
 		"description":                     "Description",
 		"inbound_cidr":                    "InboundCidr",
@@ -562,6 +670,7 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 		"key":                             "Key",
 		"name":                            "Name",
 		"network_migration_definition_id": "NetworkMigrationDefinitionID",
+		"original_cidr":                   "OriginalCidr",
 		"outbound_cidr":                   "OutboundCidr",
 		"s3_bucket":                       "S3Bucket",
 		"s3_bucket_owner":                 "S3BucketOwner",
@@ -576,7 +685,9 @@ func networkMigrationDefinitionResource(ctx context.Context) (resource.Resource,
 		"target_s3_configuration":         "TargetS3Configuration",
 		"topology":                        "Topology",
 		"updated_at":                      "UpdatedAt",
+		"updated_cidr":                    "UpdatedCidr",
 		"value":                           "Value",
+		"vpc_provisioning_strategy":       "VpcProvisioningStrategy",
 	})
 
 	opts = opts.WithCreateTimeoutInMinutes(0).WithDeleteTimeoutInMinutes(0)

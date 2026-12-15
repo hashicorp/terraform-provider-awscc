@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-awscc/internal/generic"
 	"github.com/hashicorp/terraform-provider-awscc/internal/registry"
 )
@@ -34,6 +35,24 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"arn": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Computed: true,
 		}, /*END ATTRIBUTE*/
+		// Property: AssociatedDestinationEndpointArns
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The Amazon Resource Names (ARNs) of one or more destination endpoints that are associated with this router input.",
+		//	  "items": {
+		//	    "maxLength": 128,
+		//	    "minLength": 64,
+		//	    "pattern": "^arn:(aws[a-zA-Z-]*):mediaconnect:[a-z0-9-]+:[0-9]{12}:destinationEndpoint:[a-z0-9]{12}$",
+		//	    "type": "string"
+		//	  },
+		//	  "type": "array"
+		//	}
+		"associated_destination_endpoint_arns": schema.ListAttribute{ /*START ATTRIBUTE*/
+			ElementType: types.StringType,
+			Description: "The Amazon Resource Names (ARNs) of one or more destination endpoints that are associated with this router input.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 		// Property: AvailabilityZone
 		// CloudFormation resource type schema:
 		//
@@ -51,6 +70,76 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	{
 		//	  "description": "The configuration settings for a router input.",
 		//	  "properties": {
+		//	    "DestinationEndpoint": {
+		//	      "additionalProperties": false,
+		//	      "description": "Configuration settings for a router input that is represented by a destination endpoint.",
+		//	      "properties": {
+		//	        "EndpointLifecycleManagement": {
+		//	          "enum": [
+		//	            "MANAGED",
+		//	            "UNMANAGED"
+		//	          ],
+		//	          "type": "string"
+		//	        },
+		//	        "SourceTransitDecryption": {
+		//	          "description": "The encryption settings for an endpoint connection. This is a union type, so exactly one of its members is set: secretsManager when you store the encryption key or passphrase in Secrets Manager, or automatic when you let MediaConnect determine the encryption key when the endpoint connects.",
+		//	          "properties": {
+		//	            "Automatic": {
+		//	              "additionalProperties": false,
+		//	              "description": "The configuration for automatic endpoint encryption. In this mode, MediaConnect determines the encryption key when the endpoint connects. This type does not require any additional settings.",
+		//	              "type": "object"
+		//	            },
+		//	            "SecretsManager": {
+		//	              "additionalProperties": false,
+		//	              "description": "The endpoint encryption configuration for connections that use a key or passphrase that you store in Secrets Manager.",
+		//	              "properties": {
+		//	                "EncryptionSecret": {
+		//	                  "additionalProperties": false,
+		//	                  "description": "The configuration for the Secrets Manager secret that holds the key or passphrase used to encrypt an endpoint connection.",
+		//	                  "properties": {
+		//	                    "SecretArn": {
+		//	                      "description": "The ARN of the Secrets Manager secret that holds the key or passphrase. The secret must be encrypted with a customer managed Amazon Web Services KMS key that is enabled and symmetric; it cannot use the Amazon Web Services managed key aws/secretsmanager. The secret must be in the same Amazon Web Services account and Region as the endpoint.",
+		//	                      "pattern": "^arn:(aws[a-zA-Z-]*):secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[a-zA-Z0-9/_+=.@-]+$",
+		//	                      "type": "string"
+		//	                    }
+		//	                  },
+		//	                  "required": [
+		//	                    "SecretArn"
+		//	                  ],
+		//	                  "type": "object"
+		//	                },
+		//	                "EncryptionSecretType": {
+		//	                  "enum": [
+		//	                    "AES_128_KEY",
+		//	                    "AES_192_KEY",
+		//	                    "AES_256_KEY",
+		//	                    "SRT_PASSPHRASE"
+		//	                  ],
+		//	                  "type": "string"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "EncryptionSecret"
+		//	              ],
+		//	              "type": "object"
+		//	            }
+		//	          },
+		//	          "type": "object"
+		//	        },
+		//	        "SourceTransitDecryptionType": {
+		//	          "enum": [
+		//	            "SECRETS_MANAGER",
+		//	            "AUTOMATIC"
+		//	          ],
+		//	          "type": "string"
+		//	        }
+		//	      },
+		//	      "required": [
+		//	        "EndpointLifecycleManagement",
+		//	        "SourceTransitDecryption"
+		//	      ],
+		//	      "type": "object"
+		//	    },
 		//	    "Failover": {
 		//	      "additionalProperties": false,
 		//	      "description": "Configuration settings for a failover router input that allows switching between two input sources.",
@@ -70,6 +159,405 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	          "description": "A list of exactly two protocol configurations for the failover input sources. Both must use the same protocol type.",
 		//	          "items": {
 		//	            "description": "Protocol configuration settings for failover router inputs.",
+		//	            "properties": {
+		//	              "Rist": {
+		//	                "additionalProperties": false,
+		//	                "description": "The configuration settings for a router input using the RIST (Reliable Internet Stream Transport) protocol, including the port and recovery latency.",
+		//	                "properties": {
+		//	                  "Port": {
+		//	                    "description": "The port number used for the RIST protocol in the router input configuration.",
+		//	                    "maximum": 30000,
+		//	                    "minimum": 3000,
+		//	                    "type": "integer"
+		//	                  },
+		//	                  "RecoveryLatencyMilliseconds": {
+		//	                    "description": "The recovery latency in milliseconds for the RIST protocol in the router input configuration.",
+		//	                    "maximum": 10000,
+		//	                    "minimum": 10,
+		//	                    "type": "integer"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "Port",
+		//	                  "RecoveryLatencyMilliseconds"
+		//	                ],
+		//	                "type": "object"
+		//	              },
+		//	              "RtmpPush": {
+		//	                "additionalProperties": false,
+		//	                "description": "The configuration settings for a router input using the RTMP (Real-Time Messaging Protocol) protocol.",
+		//	                "properties": {
+		//	                  "NamingConfiguration": {
+		//	                    "description": "The configuration settings for the RTMP (Real-Time Messaging Protocol) application and stream names.",
+		//	                    "properties": {
+		//	                      "Automatic": {
+		//	                        "additionalProperties": false,
+		//	                        "description": "The automatic RTMP naming configuration, where MediaConnect generates the application and stream names. This type does not require any additional settings.",
+		//	                        "type": "object"
+		//	                      },
+		//	                      "Manual": {
+		//	                        "additionalProperties": false,
+		//	                        "description": "The manual RTMP naming configuration, where you specify the application and stream names.",
+		//	                        "properties": {
+		//	                          "ApplicationName": {
+		//	                            "description": "The name of the RTMP application. Together with the stream name, the application name forms the RTMP URL path, in the pattern rtmp://ingestAddress/applicationName/streamName.",
+		//	                            "type": "string"
+		//	                          },
+		//	                          "StreamName": {
+		//	                            "description": "The name of the RTMP stream. The stream name forms the final segment of the RTMP URL path.",
+		//	                            "type": "string"
+		//	                          }
+		//	                        },
+		//	                        "required": [
+		//	                          "ApplicationName",
+		//	                          "StreamName"
+		//	                        ],
+		//	                        "type": "object"
+		//	                      }
+		//	                    },
+		//	                    "type": "object"
+		//	                  },
+		//	                  "NamingType": {
+		//	                    "enum": [
+		//	                      "MANUAL",
+		//	                      "AUTOMATIC"
+		//	                    ],
+		//	                    "type": "string"
+		//	                  },
+		//	                  "Port": {
+		//	                    "description": "The port number for the RTMP protocol. The only valid value is 1935.",
+		//	                    "maximum": 1935,
+		//	                    "minimum": 1935,
+		//	                    "type": "integer"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "NamingConfiguration",
+		//	                  "Port"
+		//	                ],
+		//	                "type": "object"
+		//	              },
+		//	              "Rtp": {
+		//	                "additionalProperties": false,
+		//	                "description": "The configuration settings for a Router Input using the RTP (Real-Time Transport Protocol) protocol, including the port and forward error correction state.",
+		//	                "properties": {
+		//	                  "ForwardErrorCorrection": {
+		//	                    "enum": [
+		//	                      "ENABLED",
+		//	                      "DISABLED"
+		//	                    ],
+		//	                    "type": "string"
+		//	                  },
+		//	                  "Port": {
+		//	                    "description": "The port number used for the RTP protocol in the router input configuration.",
+		//	                    "maximum": 30000,
+		//	                    "minimum": 3000,
+		//	                    "type": "integer"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "Port"
+		//	                ],
+		//	                "type": "object"
+		//	              },
+		//	              "SrtCaller": {
+		//	                "additionalProperties": false,
+		//	                "description": "The configuration settings for a router input using the SRT (Secure Reliable Transport) protocol in caller mode, including the source address and port, minimum latency, stream ID, and decryption key configuration.",
+		//	                "properties": {
+		//	                  "DecryptionConfiguration": {
+		//	                    "additionalProperties": false,
+		//	                    "description": "Contains the configuration settings for decrypting SRT streams, including the encryption key details and decryption parameters.",
+		//	                    "properties": {
+		//	                      "EncryptionKey": {
+		//	                        "additionalProperties": false,
+		//	                        "description": "The configuration settings for transit encryption using Secrets Manager, including the secret ARN and role ARN.",
+		//	                        "properties": {
+		//	                          "RoleArn": {
+		//	                            "description": "The ARN of the IAM role assumed by MediaConnect to access the Secrets Manager secret.",
+		//	                            "pattern": "^arn:(aws[a-zA-Z-]*):iam::[0-9]{12}:role/[a-zA-Z0-9_+=,.@-]+$",
+		//	                            "type": "string"
+		//	                          },
+		//	                          "SecretArn": {
+		//	                            "description": "The ARN of the Secrets Manager secret used for transit encryption.",
+		//	                            "pattern": "^arn:(aws[a-zA-Z-]*):secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[a-zA-Z0-9/_+=.@-]+$",
+		//	                            "type": "string"
+		//	                          }
+		//	                        },
+		//	                        "required": [
+		//	                          "RoleArn",
+		//	                          "SecretArn"
+		//	                        ],
+		//	                        "type": "object"
+		//	                      }
+		//	                    },
+		//	                    "required": [
+		//	                      "EncryptionKey"
+		//	                    ],
+		//	                    "type": "object"
+		//	                  },
+		//	                  "MinimumLatencyMilliseconds": {
+		//	                    "description": "The minimum latency in milliseconds for the SRT protocol in caller mode.",
+		//	                    "maximum": 10000,
+		//	                    "minimum": 10,
+		//	                    "type": "integer"
+		//	                  },
+		//	                  "SourceAddress": {
+		//	                    "description": "The source IP address for the SRT protocol in caller mode.",
+		//	                    "type": "string"
+		//	                  },
+		//	                  "SourcePort": {
+		//	                    "description": "The source port number for the SRT protocol in caller mode.",
+		//	                    "maximum": 65535,
+		//	                    "minimum": 1024,
+		//	                    "type": "integer"
+		//	                  },
+		//	                  "StreamId": {
+		//	                    "description": "The stream ID for the SRT protocol in caller mode.",
+		//	                    "type": "string"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "MinimumLatencyMilliseconds",
+		//	                  "SourceAddress",
+		//	                  "SourcePort"
+		//	                ],
+		//	                "type": "object"
+		//	              },
+		//	              "SrtListener": {
+		//	                "additionalProperties": false,
+		//	                "description": "The configuration settings for a router input using the SRT (Secure Reliable Transport) protocol in listener mode, including the port, minimum latency, and decryption key configuration.",
+		//	                "properties": {
+		//	                  "DecryptionConfiguration": {
+		//	                    "additionalProperties": false,
+		//	                    "description": "Contains the configuration settings for decrypting SRT streams, including the encryption key details and decryption parameters.",
+		//	                    "properties": {
+		//	                      "EncryptionKey": {
+		//	                        "additionalProperties": false,
+		//	                        "description": "The configuration settings for transit encryption using Secrets Manager, including the secret ARN and role ARN.",
+		//	                        "properties": {
+		//	                          "RoleArn": {
+		//	                            "description": "The ARN of the IAM role assumed by MediaConnect to access the Secrets Manager secret.",
+		//	                            "pattern": "^arn:(aws[a-zA-Z-]*):iam::[0-9]{12}:role/[a-zA-Z0-9_+=,.@-]+$",
+		//	                            "type": "string"
+		//	                          },
+		//	                          "SecretArn": {
+		//	                            "description": "The ARN of the Secrets Manager secret used for transit encryption.",
+		//	                            "pattern": "^arn:(aws[a-zA-Z-]*):secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[a-zA-Z0-9/_+=.@-]+$",
+		//	                            "type": "string"
+		//	                          }
+		//	                        },
+		//	                        "required": [
+		//	                          "RoleArn",
+		//	                          "SecretArn"
+		//	                        ],
+		//	                        "type": "object"
+		//	                      }
+		//	                    },
+		//	                    "required": [
+		//	                      "EncryptionKey"
+		//	                    ],
+		//	                    "type": "object"
+		//	                  },
+		//	                  "MinimumLatencyMilliseconds": {
+		//	                    "description": "The minimum latency in milliseconds for the SRT protocol in listener mode.",
+		//	                    "maximum": 10000,
+		//	                    "minimum": 10,
+		//	                    "type": "integer"
+		//	                  },
+		//	                  "Port": {
+		//	                    "description": "The port number for the SRT protocol in listener mode.",
+		//	                    "maximum": 30000,
+		//	                    "minimum": 3000,
+		//	                    "type": "integer"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "MinimumLatencyMilliseconds",
+		//	                  "Port"
+		//	                ],
+		//	                "type": "object"
+		//	              }
+		//	            },
+		//	            "type": "object"
+		//	          },
+		//	          "type": "array"
+		//	        },
+		//	        "SourcePriorityMode": {
+		//	          "enum": [
+		//	            "NO_PRIORITY",
+		//	            "PRIMARY_SECONDARY"
+		//	          ],
+		//	          "type": "string"
+		//	        }
+		//	      },
+		//	      "required": [
+		//	        "NetworkInterfaceArn",
+		//	        "ProtocolConfigurations",
+		//	        "SourcePriorityMode"
+		//	      ],
+		//	      "type": "object"
+		//	    },
+		//	    "MediaConnectFlow": {
+		//	      "additionalProperties": false,
+		//	      "description": "Configuration settings for connecting a router input to a flow output. To connect the router input to the flow output, provide both flowArn and flowOutputArn. To disconnect it, call the update operation and omit both fields while keeping this configuration object. You can't change sourceTransitDecryption while the router input is connected to a flow output. To change it, first disconnect the router input, then update the decryption.",
+		//	      "properties": {
+		//	        "FlowArn": {
+		//	          "description": "The ARN of the flow to connect to.",
+		//	          "pattern": "^arn:(aws[a-zA-Z-]*):mediaconnect:[a-z0-9-]+:[0-9]{12}:flow:[a-zA-Z0-9-]+:[a-zA-Z0-9_-]+$",
+		//	          "type": "string"
+		//	        },
+		//	        "FlowOutputArn": {
+		//	          "description": "The ARN of the flow output to connect to this router input.",
+		//	          "pattern": "^arn:(aws[a-zA-Z-]*):mediaconnect:[a-z0-9-]+:[0-9]{12}:output:[a-zA-Z0-9-]+:[a-zA-Z0-9_-]+$",
+		//	          "type": "string"
+		//	        },
+		//	        "SourceTransitDecryption": {
+		//	          "additionalProperties": false,
+		//	          "description": "The configuration that defines how content is encrypted during transit between the MediaConnect router and a MediaConnect flow.",
+		//	          "properties": {
+		//	            "EncryptionKeyConfiguration": {
+		//	              "description": "Configuration settings for flow transit encryption keys.",
+		//	              "properties": {
+		//	                "Automatic": {
+		//	                  "additionalProperties": false,
+		//	                  "description": "Configuration settings for automatic encryption key management, where MediaConnect handles key creation and rotation.",
+		//	                  "type": "object"
+		//	                },
+		//	                "SecretsManager": {
+		//	                  "additionalProperties": false,
+		//	                  "description": "The configuration settings for transit encryption using Secrets Manager, including the secret ARN and role ARN.",
+		//	                  "properties": {
+		//	                    "RoleArn": {
+		//	                      "description": "The ARN of the IAM role assumed by MediaConnect to access the Secrets Manager secret.",
+		//	                      "pattern": "^arn:(aws[a-zA-Z-]*):iam::[0-9]{12}:role/[a-zA-Z0-9_+=,.@-]+$",
+		//	                      "type": "string"
+		//	                    },
+		//	                    "SecretArn": {
+		//	                      "description": "The ARN of the Secrets Manager secret used for transit encryption.",
+		//	                      "pattern": "^arn:(aws[a-zA-Z-]*):secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[a-zA-Z0-9/_+=.@-]+$",
+		//	                      "type": "string"
+		//	                    }
+		//	                  },
+		//	                  "required": [
+		//	                    "RoleArn",
+		//	                    "SecretArn"
+		//	                  ],
+		//	                  "type": "object"
+		//	                }
+		//	              },
+		//	              "type": "object"
+		//	            },
+		//	            "EncryptionKeyType": {
+		//	              "enum": [
+		//	                "SECRETS_MANAGER",
+		//	                "AUTOMATIC"
+		//	              ],
+		//	              "type": "string"
+		//	            }
+		//	          },
+		//	          "required": [
+		//	            "EncryptionKeyConfiguration"
+		//	          ],
+		//	          "type": "object"
+		//	        }
+		//	      },
+		//	      "required": [
+		//	        "SourceTransitDecryption"
+		//	      ],
+		//	      "type": "object"
+		//	    },
+		//	    "MediaLiveChannel": {
+		//	      "additionalProperties": false,
+		//	      "description": "Configuration settings for connecting a router input to a MediaLive channel output. To connect the router input to the MediaLive channel output, provide all three of mediaLiveChannelArn, mediaLivePipelineId, and mediaLiveChannelOutputName. To disconnect it, call the update operation and omit all three fields while keeping this configuration object. You can't change sourceTransitDecryption while the router input is connected to a MediaLive channel output. To change it, first disconnect the router input, then update the decryption.",
+		//	      "properties": {
+		//	        "MediaLiveChannelArn": {
+		//	          "description": "The ARN of the MediaLive channel to connect to this router input.",
+		//	          "pattern": "^arn:(aws[a-zA-Z-]*):medialive:[a-z0-9-]+:[0-9]{12}:channel:[a-zA-Z0-9]+$",
+		//	          "type": "string"
+		//	        },
+		//	        "MediaLiveChannelOutputName": {
+		//	          "description": "The name of the MediaLive channel output to connect to this router input.",
+		//	          "type": "string"
+		//	        },
+		//	        "MediaLivePipelineId": {
+		//	          "enum": [
+		//	            "PIPELINE_0",
+		//	            "PIPELINE_1"
+		//	          ],
+		//	          "type": "string"
+		//	        },
+		//	        "SourceTransitDecryption": {
+		//	          "additionalProperties": false,
+		//	          "description": "The encryption configuration that defines how content is encrypted during transit between MediaConnect Router and MediaLive. This configuration determines whether encryption keys are automatically managed by the service or manually managed through Secrets Manager.",
+		//	          "properties": {
+		//	            "EncryptionKeyConfiguration": {
+		//	              "description": "Configuration settings for the MediaLive transit encryption key.",
+		//	              "properties": {
+		//	                "Automatic": {
+		//	                  "additionalProperties": false,
+		//	                  "description": "Configuration settings for automatic encryption key management, where MediaConnect handles key creation and rotation.",
+		//	                  "type": "object"
+		//	                },
+		//	                "SecretsManager": {
+		//	                  "additionalProperties": false,
+		//	                  "description": "The configuration settings for transit encryption using Secrets Manager, including the secret ARN and role ARN.",
+		//	                  "properties": {
+		//	                    "RoleArn": {
+		//	                      "description": "The ARN of the IAM role assumed by MediaConnect to access the Secrets Manager secret.",
+		//	                      "pattern": "^arn:(aws[a-zA-Z-]*):iam::[0-9]{12}:role/[a-zA-Z0-9_+=,.@-]+$",
+		//	                      "type": "string"
+		//	                    },
+		//	                    "SecretArn": {
+		//	                      "description": "The ARN of the Secrets Manager secret used for transit encryption.",
+		//	                      "pattern": "^arn:(aws[a-zA-Z-]*):secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[a-zA-Z0-9/_+=.@-]+$",
+		//	                      "type": "string"
+		//	                    }
+		//	                  },
+		//	                  "required": [
+		//	                    "RoleArn",
+		//	                    "SecretArn"
+		//	                  ],
+		//	                  "type": "object"
+		//	                }
+		//	              },
+		//	              "type": "object"
+		//	            },
+		//	            "EncryptionKeyType": {
+		//	              "enum": [
+		//	                "SECRETS_MANAGER",
+		//	                "AUTOMATIC"
+		//	              ],
+		//	              "type": "string"
+		//	            }
+		//	          },
+		//	          "required": [
+		//	            "EncryptionKeyConfiguration"
+		//	          ],
+		//	          "type": "object"
+		//	        }
+		//	      },
+		//	      "required": [
+		//	        "SourceTransitDecryption"
+		//	      ],
+		//	      "type": "object"
+		//	    },
+		//	    "Merge": {
+		//	      "additionalProperties": false,
+		//	      "description": "Configuration settings for a merge router input that combines two input sources.",
+		//	      "properties": {
+		//	        "MergeRecoveryWindowMilliseconds": {
+		//	          "description": "The time window in milliseconds for merging the two input sources.",
+		//	          "type": "integer"
+		//	        },
+		//	        "NetworkInterfaceArn": {
+		//	          "description": "The ARN of the network interface to use for this merge router input.",
+		//	          "pattern": "^arn:(aws[a-zA-Z-]*):mediaconnect:[a-z0-9-]+:[0-9]{12}:routerNetworkInterface:[a-z0-9]{12}$",
+		//	          "type": "string"
+		//	        },
+		//	        "ProtocolConfigurations": {
+		//	          "description": "A list of exactly two protocol configurations for the merge input sources. Both must use the same protocol type.",
+		//	          "items": {
+		//	            "description": "Protocol configuration settings for merge router inputs.",
 		//	            "properties": {
 		//	              "Rist": {
 		//	                "additionalProperties": false,
@@ -238,234 +726,6 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	            "type": "object"
 		//	          },
 		//	          "type": "array"
-		//	        },
-		//	        "SourcePriorityMode": {
-		//	          "enum": [
-		//	            "NO_PRIORITY",
-		//	            "PRIMARY_SECONDARY"
-		//	          ],
-		//	          "type": "string"
-		//	        }
-		//	      },
-		//	      "required": [
-		//	        "NetworkInterfaceArn",
-		//	        "ProtocolConfigurations",
-		//	        "SourcePriorityMode"
-		//	      ],
-		//	      "type": "object"
-		//	    },
-		//	    "MediaConnectFlow": {
-		//	      "additionalProperties": false,
-		//	      "description": "Configuration settings for connecting a router input to a flow output.",
-		//	      "properties": {
-		//	        "FlowArn": {
-		//	          "description": "The ARN of the flow to connect to.",
-		//	          "pattern": "^arn:(aws[a-zA-Z-]*):mediaconnect:[a-z0-9-]+:[0-9]{12}:flow:[a-zA-Z0-9-]+:[a-zA-Z0-9_-]+$",
-		//	          "type": "string"
-		//	        },
-		//	        "FlowOutputArn": {
-		//	          "description": "The ARN of the flow output to connect to this router input.",
-		//	          "pattern": "^arn:(aws[a-zA-Z-]*):mediaconnect:[a-z0-9-]+:[0-9]{12}:output:[a-zA-Z0-9-]+:[a-zA-Z0-9_-]+$",
-		//	          "type": "string"
-		//	        },
-		//	        "SourceTransitDecryption": {
-		//	          "additionalProperties": false,
-		//	          "description": "The configuration that defines how content is encrypted during transit between the MediaConnect router and a MediaConnect flow.",
-		//	          "properties": {
-		//	            "EncryptionKeyConfiguration": {
-		//	              "description": "Configuration settings for flow transit encryption keys.",
-		//	              "properties": {
-		//	                "Automatic": {
-		//	                  "additionalProperties": false,
-		//	                  "description": "Configuration settings for automatic encryption key management, where MediaConnect handles key creation and rotation.",
-		//	                  "type": "object"
-		//	                },
-		//	                "SecretsManager": {
-		//	                  "additionalProperties": false,
-		//	                  "description": "The configuration settings for transit encryption using Secrets Manager, including the secret ARN and role ARN.",
-		//	                  "properties": {
-		//	                    "RoleArn": {
-		//	                      "description": "The ARN of the IAM role assumed by MediaConnect to access the Secrets Manager secret.",
-		//	                      "pattern": "^arn:(aws[a-zA-Z-]*):iam::[0-9]{12}:role/[a-zA-Z0-9_+=,.@-]+$",
-		//	                      "type": "string"
-		//	                    },
-		//	                    "SecretArn": {
-		//	                      "description": "The ARN of the Secrets Manager secret used for transit encryption.",
-		//	                      "pattern": "^arn:(aws[a-zA-Z-]*):secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[a-zA-Z0-9/_+=.@-]+$",
-		//	                      "type": "string"
-		//	                    }
-		//	                  },
-		//	                  "required": [
-		//	                    "RoleArn",
-		//	                    "SecretArn"
-		//	                  ],
-		//	                  "type": "object"
-		//	                }
-		//	              },
-		//	              "type": "object"
-		//	            },
-		//	            "EncryptionKeyType": {
-		//	              "enum": [
-		//	                "SECRETS_MANAGER",
-		//	                "AUTOMATIC"
-		//	              ],
-		//	              "type": "string"
-		//	            }
-		//	          },
-		//	          "required": [
-		//	            "EncryptionKeyConfiguration"
-		//	          ],
-		//	          "type": "object"
-		//	        }
-		//	      },
-		//	      "required": [
-		//	        "SourceTransitDecryption"
-		//	      ],
-		//	      "type": "object"
-		//	    },
-		//	    "MediaLiveChannel": {
-		//	      "additionalProperties": false,
-		//	      "description": "Configuration settings for connecting a router input to a MediaLive channel output.",
-		//	      "properties": {
-		//	        "MediaLiveChannelArn": {
-		//	          "description": "The ARN of the MediaLive channel to connect to this router input.",
-		//	          "pattern": "^arn:(aws[a-zA-Z-]*):medialive:[a-z0-9-]+:[0-9]{12}:channel:[a-zA-Z0-9]+$",
-		//	          "type": "string"
-		//	        },
-		//	        "MediaLiveChannelOutputName": {
-		//	          "description": "The name of the MediaLive channel output to connect to this router input.",
-		//	          "type": "string"
-		//	        },
-		//	        "MediaLivePipelineId": {
-		//	          "enum": [
-		//	            "PIPELINE_0",
-		//	            "PIPELINE_1"
-		//	          ],
-		//	          "type": "string"
-		//	        },
-		//	        "SourceTransitDecryption": {
-		//	          "additionalProperties": false,
-		//	          "description": "The encryption configuration that defines how content is encrypted during transit between MediaConnect Router and MediaLive. This configuration determines whether encryption keys are automatically managed by the service or manually managed through Secrets Manager.",
-		//	          "properties": {
-		//	            "EncryptionKeyConfiguration": {
-		//	              "description": "Configuration settings for the MediaLive transit encryption key.",
-		//	              "properties": {
-		//	                "Automatic": {
-		//	                  "additionalProperties": false,
-		//	                  "description": "Configuration settings for automatic encryption key management, where MediaConnect handles key creation and rotation.",
-		//	                  "type": "object"
-		//	                },
-		//	                "SecretsManager": {
-		//	                  "additionalProperties": false,
-		//	                  "description": "The configuration settings for transit encryption using Secrets Manager, including the secret ARN and role ARN.",
-		//	                  "properties": {
-		//	                    "RoleArn": {
-		//	                      "description": "The ARN of the IAM role assumed by MediaConnect to access the Secrets Manager secret.",
-		//	                      "pattern": "^arn:(aws[a-zA-Z-]*):iam::[0-9]{12}:role/[a-zA-Z0-9_+=,.@-]+$",
-		//	                      "type": "string"
-		//	                    },
-		//	                    "SecretArn": {
-		//	                      "description": "The ARN of the Secrets Manager secret used for transit encryption.",
-		//	                      "pattern": "^arn:(aws[a-zA-Z-]*):secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[a-zA-Z0-9/_+=.@-]+$",
-		//	                      "type": "string"
-		//	                    }
-		//	                  },
-		//	                  "required": [
-		//	                    "RoleArn",
-		//	                    "SecretArn"
-		//	                  ],
-		//	                  "type": "object"
-		//	                }
-		//	              },
-		//	              "type": "object"
-		//	            },
-		//	            "EncryptionKeyType": {
-		//	              "enum": [
-		//	                "SECRETS_MANAGER",
-		//	                "AUTOMATIC"
-		//	              ],
-		//	              "type": "string"
-		//	            }
-		//	          },
-		//	          "required": [
-		//	            "EncryptionKeyConfiguration"
-		//	          ],
-		//	          "type": "object"
-		//	        }
-		//	      },
-		//	      "required": [
-		//	        "SourceTransitDecryption"
-		//	      ],
-		//	      "type": "object"
-		//	    },
-		//	    "Merge": {
-		//	      "additionalProperties": false,
-		//	      "description": "Configuration settings for a merge router input that combines two input sources.",
-		//	      "properties": {
-		//	        "MergeRecoveryWindowMilliseconds": {
-		//	          "description": "The time window in milliseconds for merging the two input sources.",
-		//	          "type": "integer"
-		//	        },
-		//	        "NetworkInterfaceArn": {
-		//	          "description": "The ARN of the network interface to use for this merge router input.",
-		//	          "pattern": "^arn:(aws[a-zA-Z-]*):mediaconnect:[a-z0-9-]+:[0-9]{12}:routerNetworkInterface:[a-z0-9]{12}$",
-		//	          "type": "string"
-		//	        },
-		//	        "ProtocolConfigurations": {
-		//	          "description": "A list of exactly two protocol configurations for the merge input sources. Both must use the same protocol type.",
-		//	          "items": {
-		//	            "description": "Protocol configuration settings for merge router inputs.",
-		//	            "properties": {
-		//	              "Rist": {
-		//	                "additionalProperties": false,
-		//	                "description": "The configuration settings for a router input using the RIST (Reliable Internet Stream Transport) protocol, including the port and recovery latency.",
-		//	                "properties": {
-		//	                  "Port": {
-		//	                    "description": "The port number used for the RIST protocol in the router input configuration.",
-		//	                    "maximum": 30000,
-		//	                    "minimum": 3000,
-		//	                    "type": "integer"
-		//	                  },
-		//	                  "RecoveryLatencyMilliseconds": {
-		//	                    "description": "The recovery latency in milliseconds for the RIST protocol in the router input configuration.",
-		//	                    "maximum": 10000,
-		//	                    "minimum": 10,
-		//	                    "type": "integer"
-		//	                  }
-		//	                },
-		//	                "required": [
-		//	                  "Port",
-		//	                  "RecoveryLatencyMilliseconds"
-		//	                ],
-		//	                "type": "object"
-		//	              },
-		//	              "Rtp": {
-		//	                "additionalProperties": false,
-		//	                "description": "The configuration settings for a Router Input using the RTP (Real-Time Transport Protocol) protocol, including the port and forward error correction state.",
-		//	                "properties": {
-		//	                  "ForwardErrorCorrection": {
-		//	                    "enum": [
-		//	                      "ENABLED",
-		//	                      "DISABLED"
-		//	                    ],
-		//	                    "type": "string"
-		//	                  },
-		//	                  "Port": {
-		//	                    "description": "The port number used for the RTP protocol in the router input configuration.",
-		//	                    "maximum": 30000,
-		//	                    "minimum": 3000,
-		//	                    "type": "integer"
-		//	                  }
-		//	                },
-		//	                "required": [
-		//	                  "Port"
-		//	                ],
-		//	                "type": "object"
-		//	              }
-		//	            },
-		//	            "type": "object"
-		//	          },
-		//	          "type": "array"
 		//	        }
 		//	      },
 		//	      "required": [
@@ -489,7 +749,8 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	            "RTP",
 		//	            "RIST",
 		//	            "SRT_CALLER",
-		//	            "SRT_LISTENER"
+		//	            "SRT_LISTENER",
+		//	            "RTMP_PUSH"
 		//	          ],
 		//	          "type": "string"
 		//	        },
@@ -516,6 +777,60 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	              "required": [
 		//	                "Port",
 		//	                "RecoveryLatencyMilliseconds"
+		//	              ],
+		//	              "type": "object"
+		//	            },
+		//	            "RtmpPush": {
+		//	              "additionalProperties": false,
+		//	              "description": "The configuration settings for a router input using the RTMP (Real-Time Messaging Protocol) protocol.",
+		//	              "properties": {
+		//	                "NamingConfiguration": {
+		//	                  "description": "The configuration settings for the RTMP (Real-Time Messaging Protocol) application and stream names.",
+		//	                  "properties": {
+		//	                    "Automatic": {
+		//	                      "additionalProperties": false,
+		//	                      "description": "The automatic RTMP naming configuration, where MediaConnect generates the application and stream names. This type does not require any additional settings.",
+		//	                      "type": "object"
+		//	                    },
+		//	                    "Manual": {
+		//	                      "additionalProperties": false,
+		//	                      "description": "The manual RTMP naming configuration, where you specify the application and stream names.",
+		//	                      "properties": {
+		//	                        "ApplicationName": {
+		//	                          "description": "The name of the RTMP application. Together with the stream name, the application name forms the RTMP URL path, in the pattern rtmp://ingestAddress/applicationName/streamName.",
+		//	                          "type": "string"
+		//	                        },
+		//	                        "StreamName": {
+		//	                          "description": "The name of the RTMP stream. The stream name forms the final segment of the RTMP URL path.",
+		//	                          "type": "string"
+		//	                        }
+		//	                      },
+		//	                      "required": [
+		//	                        "ApplicationName",
+		//	                        "StreamName"
+		//	                      ],
+		//	                      "type": "object"
+		//	                    }
+		//	                  },
+		//	                  "type": "object"
+		//	                },
+		//	                "NamingType": {
+		//	                  "enum": [
+		//	                    "MANUAL",
+		//	                    "AUTOMATIC"
+		//	                  ],
+		//	                  "type": "string"
+		//	                },
+		//	                "Port": {
+		//	                  "description": "The port number for the RTMP protocol. The only valid value is 1935.",
+		//	                  "maximum": 1935,
+		//	                  "minimum": 1935,
+		//	                  "type": "integer"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "NamingConfiguration",
+		//	                "Port"
 		//	              ],
 		//	              "type": "object"
 		//	            },
@@ -674,6 +989,57 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	}
 		"configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: DestinationEndpoint
+				"destination_endpoint": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: EndpointLifecycleManagement
+						"endpoint_lifecycle_management": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Computed: true,
+						}, /*END ATTRIBUTE*/
+						// Property: SourceTransitDecryption
+						"source_transit_decryption": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: Automatic
+								"automatic": schema.StringAttribute{ /*START ATTRIBUTE*/
+									CustomType:  jsontypes.NormalizedType{},
+									Description: "The configuration for automatic endpoint encryption. In this mode, MediaConnect determines the encryption key when the endpoint connects. This type does not require any additional settings.",
+									Computed:    true,
+								}, /*END ATTRIBUTE*/
+								// Property: SecretsManager
+								"secrets_manager": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: EncryptionSecret
+										"encryption_secret": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+											Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+												// Property: SecretArn
+												"secret_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+													Description: "The ARN of the Secrets Manager secret that holds the key or passphrase. The secret must be encrypted with a customer managed Amazon Web Services KMS key that is enabled and symmetric; it cannot use the Amazon Web Services managed key aws/secretsmanager. The secret must be in the same Amazon Web Services account and Region as the endpoint.",
+													Computed:    true,
+												}, /*END ATTRIBUTE*/
+											}, /*END SCHEMA*/
+											Description: "The configuration for the Secrets Manager secret that holds the key or passphrase used to encrypt an endpoint connection.",
+											Computed:    true,
+										}, /*END ATTRIBUTE*/
+										// Property: EncryptionSecretType
+										"encryption_secret_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Computed: true,
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "The endpoint encryption configuration for connections that use a key or passphrase that you store in Secrets Manager.",
+									Computed:    true,
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "The encryption settings for an endpoint connection. This is a union type, so exactly one of its members is set: secretsManager when you store the encryption key or passphrase in Secrets Manager, or automatic when you let MediaConnect determine the encryption key when the endpoint connects.",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+						// Property: SourceTransitDecryptionType
+						"source_transit_decryption_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Computed: true,
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "Configuration settings for a router input that is represented by a destination endpoint.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
 				// Property: Failover
 				"failover": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
@@ -706,6 +1072,52 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 											}, /*END ATTRIBUTE*/
 										}, /*END SCHEMA*/
 										Description: "The configuration settings for a router input using the RIST (Reliable Internet Stream Transport) protocol, including the port and recovery latency.",
+										Computed:    true,
+									}, /*END ATTRIBUTE*/
+									// Property: RtmpPush
+									"rtmp_push": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: NamingConfiguration
+											"naming_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+												Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+													// Property: Automatic
+													"automatic": schema.StringAttribute{ /*START ATTRIBUTE*/
+														CustomType:  jsontypes.NormalizedType{},
+														Description: "The automatic RTMP naming configuration, where MediaConnect generates the application and stream names. This type does not require any additional settings.",
+														Computed:    true,
+													}, /*END ATTRIBUTE*/
+													// Property: Manual
+													"manual": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+														Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+															// Property: ApplicationName
+															"application_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+																Description: "The name of the RTMP application. Together with the stream name, the application name forms the RTMP URL path, in the pattern rtmp://ingestAddress/applicationName/streamName.",
+																Computed:    true,
+															}, /*END ATTRIBUTE*/
+															// Property: StreamName
+															"stream_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+																Description: "The name of the RTMP stream. The stream name forms the final segment of the RTMP URL path.",
+																Computed:    true,
+															}, /*END ATTRIBUTE*/
+														}, /*END SCHEMA*/
+														Description: "The manual RTMP naming configuration, where you specify the application and stream names.",
+														Computed:    true,
+													}, /*END ATTRIBUTE*/
+												}, /*END SCHEMA*/
+												Description: "The configuration settings for the RTMP (Real-Time Messaging Protocol) application and stream names.",
+												Computed:    true,
+											}, /*END ATTRIBUTE*/
+											// Property: NamingType
+											"naming_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Computed: true,
+											}, /*END ATTRIBUTE*/
+											// Property: Port
+											"port": schema.Int64Attribute{ /*START ATTRIBUTE*/
+												Description: "The port number for the RTMP protocol. The only valid value is 1935.",
+												Computed:    true,
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+										Description: "The configuration settings for a router input using the RTMP (Real-Time Messaging Protocol) protocol.",
 										Computed:    true,
 									}, /*END ATTRIBUTE*/
 									// Property: Rtp
@@ -884,7 +1296,7 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 							Computed:    true,
 						}, /*END ATTRIBUTE*/
 					}, /*END SCHEMA*/
-					Description: "Configuration settings for connecting a router input to a flow output.",
+					Description: "Configuration settings for connecting a router input to a flow output. To connect the router input to the flow output, provide both flowArn and flowOutputArn. To disconnect it, call the update operation and omit both fields while keeping this configuration object. You can't change sourceTransitDecryption while the router input is connected to a flow output. To change it, first disconnect the router input, then update the decryption.",
 					Computed:    true,
 				}, /*END ATTRIBUTE*/
 				// Property: MediaLiveChannel
@@ -946,7 +1358,7 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 							Computed:    true,
 						}, /*END ATTRIBUTE*/
 					}, /*END SCHEMA*/
-					Description: "Configuration settings for connecting a router input to a MediaLive channel output.",
+					Description: "Configuration settings for connecting a router input to a MediaLive channel output. To connect the router input to the MediaLive channel output, provide all three of mediaLiveChannelArn, mediaLivePipelineId, and mediaLiveChannelOutputName. To disconnect it, call the update operation and omit all three fields while keeping this configuration object. You can't change sourceTransitDecryption while the router input is connected to a MediaLive channel output. To change it, first disconnect the router input, then update the decryption.",
 					Computed:    true,
 				}, /*END ATTRIBUTE*/
 				// Property: Merge
@@ -999,6 +1411,98 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 										Description: "The configuration settings for a Router Input using the RTP (Real-Time Transport Protocol) protocol, including the port and forward error correction state.",
 										Computed:    true,
 									}, /*END ATTRIBUTE*/
+									// Property: SrtCaller
+									"srt_caller": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: DecryptionConfiguration
+											"decryption_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+												Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+													// Property: EncryptionKey
+													"encryption_key": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+														Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+															// Property: RoleArn
+															"role_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+																Description: "The ARN of the IAM role assumed by MediaConnect to access the Secrets Manager secret.",
+																Computed:    true,
+															}, /*END ATTRIBUTE*/
+															// Property: SecretArn
+															"secret_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+																Description: "The ARN of the Secrets Manager secret used for transit encryption.",
+																Computed:    true,
+															}, /*END ATTRIBUTE*/
+														}, /*END SCHEMA*/
+														Description: "The configuration settings for transit encryption using Secrets Manager, including the secret ARN and role ARN.",
+														Computed:    true,
+													}, /*END ATTRIBUTE*/
+												}, /*END SCHEMA*/
+												Description: "Contains the configuration settings for decrypting SRT streams, including the encryption key details and decryption parameters.",
+												Computed:    true,
+											}, /*END ATTRIBUTE*/
+											// Property: MinimumLatencyMilliseconds
+											"minimum_latency_milliseconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
+												Description: "The minimum latency in milliseconds for the SRT protocol in caller mode.",
+												Computed:    true,
+											}, /*END ATTRIBUTE*/
+											// Property: SourceAddress
+											"source_address": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Description: "The source IP address for the SRT protocol in caller mode.",
+												Computed:    true,
+											}, /*END ATTRIBUTE*/
+											// Property: SourcePort
+											"source_port": schema.Int64Attribute{ /*START ATTRIBUTE*/
+												Description: "The source port number for the SRT protocol in caller mode.",
+												Computed:    true,
+											}, /*END ATTRIBUTE*/
+											// Property: StreamId
+											"stream_id": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Description: "The stream ID for the SRT protocol in caller mode.",
+												Computed:    true,
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+										Description: "The configuration settings for a router input using the SRT (Secure Reliable Transport) protocol in caller mode, including the source address and port, minimum latency, stream ID, and decryption key configuration.",
+										Computed:    true,
+									}, /*END ATTRIBUTE*/
+									// Property: SrtListener
+									"srt_listener": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: DecryptionConfiguration
+											"decryption_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+												Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+													// Property: EncryptionKey
+													"encryption_key": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+														Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+															// Property: RoleArn
+															"role_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+																Description: "The ARN of the IAM role assumed by MediaConnect to access the Secrets Manager secret.",
+																Computed:    true,
+															}, /*END ATTRIBUTE*/
+															// Property: SecretArn
+															"secret_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+																Description: "The ARN of the Secrets Manager secret used for transit encryption.",
+																Computed:    true,
+															}, /*END ATTRIBUTE*/
+														}, /*END SCHEMA*/
+														Description: "The configuration settings for transit encryption using Secrets Manager, including the secret ARN and role ARN.",
+														Computed:    true,
+													}, /*END ATTRIBUTE*/
+												}, /*END SCHEMA*/
+												Description: "Contains the configuration settings for decrypting SRT streams, including the encryption key details and decryption parameters.",
+												Computed:    true,
+											}, /*END ATTRIBUTE*/
+											// Property: MinimumLatencyMilliseconds
+											"minimum_latency_milliseconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
+												Description: "The minimum latency in milliseconds for the SRT protocol in listener mode.",
+												Computed:    true,
+											}, /*END ATTRIBUTE*/
+											// Property: Port
+											"port": schema.Int64Attribute{ /*START ATTRIBUTE*/
+												Description: "The port number for the SRT protocol in listener mode.",
+												Computed:    true,
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+										Description: "The configuration settings for a router input using the SRT (Secure Reliable Transport) protocol in listener mode, including the port, minimum latency, and decryption key configuration.",
+										Computed:    true,
+									}, /*END ATTRIBUTE*/
 								}, /*END SCHEMA*/
 							}, /*END NESTED OBJECT*/
 							Description: "A list of exactly two protocol configurations for the merge input sources. Both must use the same protocol type.",
@@ -1038,6 +1542,52 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 										}, /*END ATTRIBUTE*/
 									}, /*END SCHEMA*/
 									Description: "The configuration settings for a router input using the RIST (Reliable Internet Stream Transport) protocol, including the port and recovery latency.",
+									Computed:    true,
+								}, /*END ATTRIBUTE*/
+								// Property: RtmpPush
+								"rtmp_push": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: NamingConfiguration
+										"naming_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+											Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+												// Property: Automatic
+												"automatic": schema.StringAttribute{ /*START ATTRIBUTE*/
+													CustomType:  jsontypes.NormalizedType{},
+													Description: "The automatic RTMP naming configuration, where MediaConnect generates the application and stream names. This type does not require any additional settings.",
+													Computed:    true,
+												}, /*END ATTRIBUTE*/
+												// Property: Manual
+												"manual": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+													Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+														// Property: ApplicationName
+														"application_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+															Description: "The name of the RTMP application. Together with the stream name, the application name forms the RTMP URL path, in the pattern rtmp://ingestAddress/applicationName/streamName.",
+															Computed:    true,
+														}, /*END ATTRIBUTE*/
+														// Property: StreamName
+														"stream_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+															Description: "The name of the RTMP stream. The stream name forms the final segment of the RTMP URL path.",
+															Computed:    true,
+														}, /*END ATTRIBUTE*/
+													}, /*END SCHEMA*/
+													Description: "The manual RTMP naming configuration, where you specify the application and stream names.",
+													Computed:    true,
+												}, /*END ATTRIBUTE*/
+											}, /*END SCHEMA*/
+											Description: "The configuration settings for the RTMP (Real-Time Messaging Protocol) application and stream names.",
+											Computed:    true,
+										}, /*END ATTRIBUTE*/
+										// Property: NamingType
+										"naming_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Computed: true,
+										}, /*END ATTRIBUTE*/
+										// Property: Port
+										"port": schema.Int64Attribute{ /*START ATTRIBUTE*/
+											Description: "The port number for the RTMP protocol. The only valid value is 1935.",
+											Computed:    true,
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "The configuration settings for a router input using the RTMP (Real-Time Messaging Protocol) protocol.",
 									Computed:    true,
 								}, /*END ATTRIBUTE*/
 								// Property: Rtp
@@ -1354,7 +1904,8 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	    "FAILOVER",
 		//	    "MERGE",
 		//	    "MEDIACONNECT_FLOW",
-		//	    "MEDIALIVE_CHANNEL"
+		//	    "MEDIALIVE_CHANNEL",
+		//	    "DESTINATION_ENDPOINT"
 		//	  ],
 		//	  "type": "string"
 		//	}
@@ -1534,6 +2085,316 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"state": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Computed: true,
 		}, /*END ATTRIBUTE*/
+		// Property: StreamDetails
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "Configuration details for the router input stream.",
+		//	  "properties": {
+		//	    "DestinationEndpoint": {
+		//	      "additionalProperties": false,
+		//	      "description": "Configuration details for a router input stream that is represented by a destination endpoint.",
+		//	      "type": "object"
+		//	    },
+		//	    "Failover": {
+		//	      "additionalProperties": false,
+		//	      "description": "Configuration details for a failover router input that can automatically switch between two sources.",
+		//	      "properties": {
+		//	        "SourceIndexOneStreamDetails": {
+		//	          "additionalProperties": false,
+		//	          "description": "Configuration details for an indexed stream in a failover router input setup.",
+		//	          "properties": {
+		//	            "RtmpPush": {
+		//	              "additionalProperties": false,
+		//	              "description": "Configuration details for an RTMP (Real-Time Messaging Protocol) router input stream, including the application and stream names.",
+		//	              "properties": {
+		//	                "ApplicationName": {
+		//	                  "description": "The name of the RTMP application.",
+		//	                  "type": "string"
+		//	                },
+		//	                "StreamName": {
+		//	                  "description": "The name of the RTMP stream.",
+		//	                  "type": "string"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "ApplicationName",
+		//	                "StreamName"
+		//	              ],
+		//	              "type": "object"
+		//	            },
+		//	            "SourceIndex": {
+		//	              "description": "The index number (0 or 1) assigned to this source in the failover configuration.",
+		//	              "type": "integer"
+		//	            }
+		//	          },
+		//	          "required": [
+		//	            "SourceIndex"
+		//	          ],
+		//	          "type": "object"
+		//	        },
+		//	        "SourceIndexZeroStreamDetails": {
+		//	          "additionalProperties": false,
+		//	          "description": "Configuration details for an indexed stream in a failover router input setup.",
+		//	          "properties": {
+		//	            "RtmpPush": {
+		//	              "additionalProperties": false,
+		//	              "description": "Configuration details for an RTMP (Real-Time Messaging Protocol) router input stream, including the application and stream names.",
+		//	              "properties": {
+		//	                "ApplicationName": {
+		//	                  "description": "The name of the RTMP application.",
+		//	                  "type": "string"
+		//	                },
+		//	                "StreamName": {
+		//	                  "description": "The name of the RTMP stream.",
+		//	                  "type": "string"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "ApplicationName",
+		//	                "StreamName"
+		//	              ],
+		//	              "type": "object"
+		//	            },
+		//	            "SourceIndex": {
+		//	              "description": "The index number (0 or 1) assigned to this source in the failover configuration.",
+		//	              "type": "integer"
+		//	            }
+		//	          },
+		//	          "required": [
+		//	            "SourceIndex"
+		//	          ],
+		//	          "type": "object"
+		//	        }
+		//	      },
+		//	      "required": [
+		//	        "SourceIndexOneStreamDetails",
+		//	        "SourceIndexZeroStreamDetails"
+		//	      ],
+		//	      "type": "object"
+		//	    },
+		//	    "MediaConnectFlow": {
+		//	      "additionalProperties": false,
+		//	      "description": "Configuration details for a MediaConnect flow when used as a router input source.",
+		//	      "type": "object"
+		//	    },
+		//	    "MediaLiveChannel": {
+		//	      "additionalProperties": false,
+		//	      "description": "Configuration details for a MediaLive channel when used as a router input source.",
+		//	      "type": "object"
+		//	    },
+		//	    "Merge": {
+		//	      "additionalProperties": false,
+		//	      "description": "Configuration details for a merge router input that combines two input sources.",
+		//	      "properties": {
+		//	        "SourceIndexOneStreamDetails": {
+		//	          "additionalProperties": false,
+		//	          "description": "Configuration details for an indexed stream in a merge router input setup.",
+		//	          "properties": {
+		//	            "SourceIndex": {
+		//	              "description": "The index number (0 or 1) assigned to this source in the merge configuration.",
+		//	              "type": "integer"
+		//	            }
+		//	          },
+		//	          "required": [
+		//	            "SourceIndex"
+		//	          ],
+		//	          "type": "object"
+		//	        },
+		//	        "SourceIndexZeroStreamDetails": {
+		//	          "additionalProperties": false,
+		//	          "description": "Configuration details for an indexed stream in a merge router input setup.",
+		//	          "properties": {
+		//	            "SourceIndex": {
+		//	              "description": "The index number (0 or 1) assigned to this source in the merge configuration.",
+		//	              "type": "integer"
+		//	            }
+		//	          },
+		//	          "required": [
+		//	            "SourceIndex"
+		//	          ],
+		//	          "type": "object"
+		//	        }
+		//	      },
+		//	      "required": [
+		//	        "SourceIndexOneStreamDetails",
+		//	        "SourceIndexZeroStreamDetails"
+		//	      ],
+		//	      "type": "object"
+		//	    },
+		//	    "Standard": {
+		//	      "additionalProperties": false,
+		//	      "description": "Configuration details for a standard router input stream type.",
+		//	      "properties": {
+		//	        "RtmpPush": {
+		//	          "additionalProperties": false,
+		//	          "description": "Configuration details for an RTMP (Real-Time Messaging Protocol) router input stream, including the application and stream names.",
+		//	          "properties": {
+		//	            "ApplicationName": {
+		//	              "description": "The name of the RTMP application.",
+		//	              "type": "string"
+		//	            },
+		//	            "StreamName": {
+		//	              "description": "The name of the RTMP stream.",
+		//	              "type": "string"
+		//	            }
+		//	          },
+		//	          "required": [
+		//	            "ApplicationName",
+		//	            "StreamName"
+		//	          ],
+		//	          "type": "object"
+		//	        }
+		//	      },
+		//	      "type": "object"
+		//	    }
+		//	  },
+		//	  "type": "object"
+		//	}
+		"stream_details": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: DestinationEndpoint
+				"destination_endpoint": schema.StringAttribute{ /*START ATTRIBUTE*/
+					CustomType:  jsontypes.NormalizedType{},
+					Description: "Configuration details for a router input stream that is represented by a destination endpoint.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+				// Property: Failover
+				"failover": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: SourceIndexOneStreamDetails
+						"source_index_one_stream_details": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: RtmpPush
+								"rtmp_push": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: ApplicationName
+										"application_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "The name of the RTMP application.",
+											Computed:    true,
+										}, /*END ATTRIBUTE*/
+										// Property: StreamName
+										"stream_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "The name of the RTMP stream.",
+											Computed:    true,
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "Configuration details for an RTMP (Real-Time Messaging Protocol) router input stream, including the application and stream names.",
+									Computed:    true,
+								}, /*END ATTRIBUTE*/
+								// Property: SourceIndex
+								"source_index": schema.Int64Attribute{ /*START ATTRIBUTE*/
+									Description: "The index number (0 or 1) assigned to this source in the failover configuration.",
+									Computed:    true,
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "Configuration details for an indexed stream in a failover router input setup.",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+						// Property: SourceIndexZeroStreamDetails
+						"source_index_zero_stream_details": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: RtmpPush
+								"rtmp_push": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: ApplicationName
+										"application_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "The name of the RTMP application.",
+											Computed:    true,
+										}, /*END ATTRIBUTE*/
+										// Property: StreamName
+										"stream_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "The name of the RTMP stream.",
+											Computed:    true,
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "Configuration details for an RTMP (Real-Time Messaging Protocol) router input stream, including the application and stream names.",
+									Computed:    true,
+								}, /*END ATTRIBUTE*/
+								// Property: SourceIndex
+								"source_index": schema.Int64Attribute{ /*START ATTRIBUTE*/
+									Description: "The index number (0 or 1) assigned to this source in the failover configuration.",
+									Computed:    true,
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "Configuration details for an indexed stream in a failover router input setup.",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "Configuration details for a failover router input that can automatically switch between two sources.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+				// Property: MediaConnectFlow
+				"media_connect_flow": schema.StringAttribute{ /*START ATTRIBUTE*/
+					CustomType:  jsontypes.NormalizedType{},
+					Description: "Configuration details for a MediaConnect flow when used as a router input source.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+				// Property: MediaLiveChannel
+				"media_live_channel": schema.StringAttribute{ /*START ATTRIBUTE*/
+					CustomType:  jsontypes.NormalizedType{},
+					Description: "Configuration details for a MediaLive channel when used as a router input source.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+				// Property: Merge
+				"merge": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: SourceIndexOneStreamDetails
+						"source_index_one_stream_details": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: SourceIndex
+								"source_index": schema.Int64Attribute{ /*START ATTRIBUTE*/
+									Description: "The index number (0 or 1) assigned to this source in the merge configuration.",
+									Computed:    true,
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "Configuration details for an indexed stream in a merge router input setup.",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+						// Property: SourceIndexZeroStreamDetails
+						"source_index_zero_stream_details": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: SourceIndex
+								"source_index": schema.Int64Attribute{ /*START ATTRIBUTE*/
+									Description: "The index number (0 or 1) assigned to this source in the merge configuration.",
+									Computed:    true,
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "Configuration details for an indexed stream in a merge router input setup.",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "Configuration details for a merge router input that combines two input sources.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+				// Property: Standard
+				"standard": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: RtmpPush
+						"rtmp_push": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: ApplicationName
+								"application_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+									Description: "The name of the RTMP application.",
+									Computed:    true,
+								}, /*END ATTRIBUTE*/
+								// Property: StreamName
+								"stream_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+									Description: "The name of the RTMP stream.",
+									Computed:    true,
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "Configuration details for an RTMP (Real-Time Messaging Protocol) router input stream, including the application and stream names.",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "Configuration details for a standard router input stream type.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Description: "Configuration details for the router input stream.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 		// Property: Tags
 		// CloudFormation resource type schema:
 		//
@@ -1581,7 +2442,9 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	  "enum": [
 		//	    "INPUT_100",
 		//	    "INPUT_50",
-		//	    "INPUT_20"
+		//	    "INPUT_20",
+		//	    "INPUT_500",
+		//	    "INPUT_250"
 		//	  ],
 		//	  "type": "string"
 		//	}
@@ -1710,7 +2573,9 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 	opts = opts.WithCloudFormationTypeName("AWS::MediaConnect::RouterInput").WithTerraformTypeName("awscc_mediaconnect_router_input")
 	opts = opts.WithTerraformSchema(schema)
 	opts = opts.WithAttributeNameMap(map[string]string{
+		"application_name":                       "ApplicationName",
 		"arn":                                    "Arn",
+		"associated_destination_endpoint_arns":   "AssociatedDestinationEndpointArns",
 		"automatic":                              "Automatic",
 		"availability_zone":                      "AvailabilityZone",
 		"black_frames":                           "BlackFrames",
@@ -1722,9 +2587,13 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"day":                                    "Day",
 		"decryption_configuration":               "DecryptionConfiguration",
 		"default":                                "Default",
+		"destination_endpoint":                   "DestinationEndpoint",
 		"encryption_key":                         "EncryptionKey",
 		"encryption_key_configuration":           "EncryptionKeyConfiguration",
 		"encryption_key_type":                    "EncryptionKeyType",
+		"encryption_secret":                      "EncryptionSecret",
+		"encryption_secret_type":                 "EncryptionSecretType",
+		"endpoint_lifecycle_management":          "EndpointLifecycleManagement",
 		"failover":                               "Failover",
 		"flow_arn":                               "FlowArn",
 		"flow_output_arn":                        "FlowOutputArn",
@@ -1735,6 +2604,7 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"key":                                    "Key",
 		"maintenance_configuration":              "MaintenanceConfiguration",
 		"maintenance_type":                       "MaintenanceType",
+		"manual":                                 "Manual",
 		"maximum_bitrate":                        "MaximumBitrate",
 		"media_connect_flow":                     "MediaConnectFlow",
 		"media_live_channel":                     "MediaLiveChannel",
@@ -1745,6 +2615,8 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"merge_recovery_window_milliseconds":     "MergeRecoveryWindowMilliseconds",
 		"minimum_latency_milliseconds":           "MinimumLatencyMilliseconds",
 		"name":                                   "Name",
+		"naming_configuration":                   "NamingConfiguration",
+		"naming_type":                            "NamingType",
 		"network_interface_arn":                  "NetworkInterfaceArn",
 		"port":                                   "Port",
 		"preferred_day_time":                     "PreferredDayTime",
@@ -1759,19 +2631,26 @@ func routerInputDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"routed_outputs":                         "RoutedOutputs",
 		"router_input_id":                        "Id",
 		"routing_scope":                          "RoutingScope",
+		"rtmp_push":                              "RtmpPush",
 		"rtp":                                    "Rtp",
 		"secret_arn":                             "SecretArn",
 		"secrets_manager":                        "SecretsManager",
 		"silent_audio":                           "SilentAudio",
 		"source_address":                         "SourceAddress",
+		"source_index":                           "SourceIndex",
+		"source_index_one_stream_details":        "SourceIndexOneStreamDetails",
+		"source_index_zero_stream_details":       "SourceIndexZeroStreamDetails",
 		"source_port":                            "SourcePort",
 		"source_priority_mode":                   "SourcePriorityMode",
 		"source_transit_decryption":              "SourceTransitDecryption",
+		"source_transit_decryption_type":         "SourceTransitDecryptionType",
 		"srt_caller":                             "SrtCaller",
 		"srt_listener":                           "SrtListener",
 		"standard":                               "Standard",
 		"state":                                  "State",
+		"stream_details":                         "StreamDetails",
 		"stream_id":                              "StreamId",
+		"stream_name":                            "StreamName",
 		"tags":                                   "Tags",
 		"threshold_seconds":                      "ThresholdSeconds",
 		"tier":                                   "Tier",

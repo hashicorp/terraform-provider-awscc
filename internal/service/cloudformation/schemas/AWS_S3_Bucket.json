@@ -42,6 +42,7 @@
         "s3:GetBucketOwnershipControls",
         "s3:GetIntelligentTieringConfiguration",
         "s3:GetBucketMetadataTableConfiguration",
+        "s3:GetBucketDefaultStorageClass",
         "s3:ListBucket"
       ]
     },
@@ -51,6 +52,7 @@
         "s3:PutBucketTagging",
         "s3:TagResource",
         "s3:PutBucketAbac",
+        "s3:PutBucketDefaultStorageClass",
         "s3:PutAnalyticsConfiguration",
         "s3:PutEncryptionConfiguration",
         "s3:PutBucketCORS",
@@ -94,6 +96,7 @@
         "s3:TagResource",
         "s3:UntagResource",
         "s3:PutBucketAbac",
+        "s3:PutBucketDefaultStorageClass",
         "s3:PutAnalyticsConfiguration",
         "s3:PutEncryptionConfiguration",
         "s3:PutBucketCORS",
@@ -1983,6 +1986,14 @@
     "BucketNamePrefix": {
       "description": "",
       "type": "string"
+    },
+    "DefaultStorageClass": {
+      "description": "",
+      "type": "string",
+      "enum": [
+        "STANDARD",
+        "INTELLIGENT_TIERING"
+      ]
     },
     "WebsiteConfiguration": {
       "description": "Information used to configure the bucket as a static website. For more information, see [Hosting Websites on Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/dev/WebsiteHosting.html).",

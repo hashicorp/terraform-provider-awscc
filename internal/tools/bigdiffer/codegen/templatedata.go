@@ -253,7 +253,7 @@ type Resource struct {
 }
 
 // schemaIsDeRecursed reports whether the CloudFormation schema file was
-// depth-limited (de-recursed) by tools/derecurse-schema.py, indicated by the
+// depth-limited (de-recursed) by internal/tools/derecurse-schema, indicated by the
 // presence of the top-level "x-derecursed" key. Only such schemas need the
 // deduplicating emitter (#3270); pristine schemas generate inline as before.
 func schemaIsDeRecursed(cfTypeSchemaFile string) (bool, error) {
@@ -275,9 +275,8 @@ func schemaIsDeRecursed(cfTypeSchemaFile string) (bool, error) {
 // unrepresentableProperties returns the property names recorded under the
 // "x-derecursed" key of a depth-limited (de-recursed) local schema — properties
 // pruned at the depth boundary that the generated Terraform schema therefore cannot
-// represent. internal/provider/generators/derecurse-schema writes the key; pristine
-// schemas lack it and yield nil. Mirrors the legacy generator so the two engines
-// stay at parity on de-recursed schemas.
+// represent. internal/tools/derecurse-schema writes the key; pristine schemas lack
+// it and yield nil.
 func unrepresentableProperties(cfTypeSchemaFile string) ([]string, error) {
 	data, err := os.ReadFile(cfTypeSchemaFile)
 	if err != nil {

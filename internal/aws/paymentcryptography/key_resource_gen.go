@@ -484,7 +484,7 @@ func keyResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 20480),
+				stringvalidator.UTF8LengthBetween(1, 20480),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -523,14 +523,14 @@ func keyResource(ctx context.Context) (resource.Resource, error) {
 		//	    "": {
 		//	      "additionalProperties": false,
 		//	      "properties": {
-		//	        "KmsKeyArn": {
+		//	        "KmsEncryptionKeyArn": {
 		//	          "description": "The ARN of the AWS KMS key that protects the replica in this region.",
 		//	          "maxLength": 2048,
 		//	          "minLength": 20,
 		//	          "pattern": "^arn:aws(-[^:]+)?:kms:[a-z0-9-]{1,20}:[0-9]{12}:key/[a-zA-Z0-9-]+$",
 		//	          "type": "string"
 		//	        },
-		//	        "KmsKeyId": {
+		//	        "KmsEncryptionKeyId": {
 		//	          "description": "The AWS KMS key requested for this region, when replication failed before its ARN was known.",
 		//	          "maxLength": 2048,
 		//	          "minLength": 1,
@@ -563,13 +563,13 @@ func keyResource(ctx context.Context) (resource.Resource, error) {
 		schema.MapNestedAttribute{ /*START ATTRIBUTE*/
 			NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
 				Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
-					// Property: KmsKeyArn
-					"kms_key_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+					// Property: KmsEncryptionKeyArn
+					"kms_encryption_key_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
 						Description: "The ARN of the AWS KMS key that protects the replica in this region.",
 						Computed:    true,
 					}, /*END ATTRIBUTE*/
-					// Property: KmsKeyId
-					"kms_key_id": schema.StringAttribute{ /*START ATTRIBUTE*/
+					// Property: KmsEncryptionKeyId
+					"kms_encryption_key_id": schema.StringAttribute{ /*START ATTRIBUTE*/
 						Description: "The AWS KMS key requested for this region, when replication failed before its ARN was known.",
 						Computed:    true,
 					}, /*END ATTRIBUTE*/
@@ -626,7 +626,7 @@ func keyResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -638,7 +638,7 @@ func keyResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 256),
+							stringvalidator.UTF8LengthBetween(1, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -702,8 +702,8 @@ func keyResource(ctx context.Context) (resource.Resource, error) {
 		"key_origin":                "KeyOrigin",
 		"key_state":                 "KeyState",
 		"key_usage":                 "KeyUsage",
-		"kms_key_arn":               "KmsKeyArn",
-		"kms_key_id":                "KmsKeyId",
+		"kms_encryption_key_arn":    "KmsEncryptionKeyArn",
+		"kms_encryption_key_id":     "KmsEncryptionKeyId",
 		"no_restrictions":           "NoRestrictions",
 		"policy":                    "Policy",
 		"replication_regions":       "ReplicationRegions",

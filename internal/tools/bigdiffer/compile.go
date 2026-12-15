@@ -295,8 +295,8 @@ func checkListResourceCoupling(candidates []*gateResult) error {
 // round-tripped back into []resourceRow via the same HCL decoder the real
 // overlay is loaded with. Cheap relative to the fixpoint's dominant cost (one
 // go build per round): this is in-memory string handling, not I/O.
-func projectRows(overlayContent string, base []resourceRow, checkout map[string]bool, decisions map[string]policyDecision) ([]resourceRow, error) {
-	out, _, err := normalizeWithDecisions(overlayContent, base, nil, checkout, decisions)
+func projectRows(overlayContent string, base []resourceRow, decisions map[string]policyDecision) ([]resourceRow, error) {
+	out, _, err := normalizeWithDecisions(overlayContent, base, nil, decisions)
 	if err != nil {
 		return nil, fmt.Errorf("projecting rows from decisions: %w", err)
 	}
@@ -386,7 +386,7 @@ func collectStagedGoFiles(stagingOut, outputRoot string) (map[string][]byte, err
 // cfg.registrationPath under stagingDir/out) is re-rendered from the updated
 // decisions before every rebuild, since dropping an artifact can change its
 // import set.
-func compileFixpoint(ctx context.Context, cfg config, stagingDir, overlayContent string, base []resourceRow, checkout map[string]bool, decisions map[string]policyDecision, stagedByDest map[string]stagedArtifact, today string) error {
+func compileFixpoint(ctx context.Context, cfg config, stagingDir, overlayContent string, base []resourceRow, decisions map[string]policyDecision, stagedByDest map[string]stagedArtifact, today string) error {
 	stagingOut := filepath.Join(stagingDir, "out")
 	regRel, err := filepath.Rel(cfg.outputRoot, cfg.registrationPath)
 	if err != nil {
@@ -399,7 +399,7 @@ func compileFixpoint(ctx context.Context, cfg config, stagingDir, overlayContent
 			return fmt.Errorf("compile gate: exceeded %d rounds without a green build (attribution is not shrinking the staged set); promoting nothing", maxFixpointRounds)
 		}
 
-		rows, err := projectRows(overlayContent, base, checkout, decisions)
+		rows, err := projectRows(overlayContent, base, decisions)
 		if err != nil {
 			return fmt.Errorf("compile gate: %w", err)
 		}

@@ -31,6 +31,7 @@
     "/properties/LaunchType"
   ],
   "propertyTransform": {
+    "/properties/PlacementStrategies/*/Field": "Field $OR (Field = \"host\" ? \"instanceId\" : ($lowercase(Field) in [\"cpu\", \"memory\", \"gpu\"] ? $uppercase(Field) : Field))",
     "/properties/TaskDefinition": "TaskDefinition $OR $join([\"arn:(aws)[-]{0,1}[a-z]{0,3}[-]{0,1}[a-z]{0,3}:ecs:[a-z0-9-]+:[0-9]{12}:task-definition/\", $contains(TaskDefinition,\":\")?TaskDefinition:$join([TaskDefinition, \":[0-9]+\"])])",
     "/properties/Role": "Role $OR $join([\"arn:(aws)[-]{0,1}[a-z]{0,3}[-]{0,1}[a-z]{0,3}:iam::[0-9]{12}[:]role/{1}\", Role])"
   },
@@ -80,6 +81,7 @@
     }
   },
   "writeOnlyProperties": [
+    "/properties/GatewayConnectors",
     "/properties/ServiceConnectConfiguration",
     "/properties/VolumeConfigurations",
     "/properties/ForceNewDeployment",
@@ -304,6 +306,18 @@
         "MetricNames",
         "ResolutionSeconds"
       ]
+    },
+    "GatewayConnectorDeregistrationDelay": {
+      "description": "",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "TimeoutSeconds": {
+          "maximum": 3600,
+          "type": "integer",
+          "minimum": 0
+        }
+      }
     },
     "ServiceVolumeConfiguration": {
       "description": "The configuration for a volume specified in the task definition as a volume that is configured at launch time. Currently, the only supported volume type is an Amazon EBS volume.",
@@ -532,17 +546,20 @@
       }
     },
     "VpcLatticeAdvancedConfiguration": {
-      "description": "",
+      "description": "The advanced settings for VPC Lattice used in blue/green deployments. Specify the alternate target group and listener rules required for traffic shifting during blue/green deployments. For more information, see [Required resources for Amazon ECS blue/green deployments](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/blue-green-deployment-implementation.html) in the *Amazon Elastic Container Service Developer Guide*.",
       "additionalProperties": false,
       "type": "object",
       "properties": {
         "TestListenerRule": {
+          "description": "The Amazon Resource Name (ARN) that identifies the test listener rule or listener for routing test traffic.",
           "type": "string"
         },
         "AlternateTargetGroupArn": {
+          "description": "The Amazon Resource Name (ARN) of the alternate target group associated with the VPC Lattice Configuration for Amazon ECS blue/green deployments.",
           "type": "string"
         },
         "ProductionListenerRule": {
+          "description": "The Amazon Resource Name (ARN) that identifies the production listener rule or listener for routing production traffic.",
           "type": "string"
         }
       }
@@ -658,6 +675,15 @@
             "$ref": "#/definitions/ServiceConnectService"
           }
         },
+        "ContainerConfigurations": {
+          "minItems": 0,
+          "maxItems": 10,
+          "description": "",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ServiceConnectContainerConfiguration"
+          }
+        },
         "AccessLogConfiguration": {
           "description": "The configuration for Service Connect access logging. Access logs capture detailed information about requests made to your service, including request patterns, response codes, and timing data. They can be useful for debugging connectivity issues, monitoring service performance, and auditing service-to-service communication for security and compliance purposes.\n  To enable access logs, you must also specify a ``logConfiguration`` in the ``serviceConnectConfiguration``.",
           "$ref": "#/definitions/ServiceConnectAccessLogConfiguration"
@@ -771,6 +797,57 @@
           ]
         }
       }
+    },
+    "GatewayConnectorHealthCheckMatcher": {
+      "description": "",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "GrpcCode": {
+          "type": "string"
+        },
+        "HttpCode": {
+          "type": "string"
+        }
+      }
+    },
+    "ServiceConnectContainerConfiguration": {
+      "description": "",
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "LogLevel": {
+          "type": "string",
+          "enum": [
+            "debug",
+            "info"
+          ]
+        }
+      },
+      "minProperties": 1
+    },
+    "GatewayConnector": {
+      "description": "",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "Filters": {
+          "$ref": "#/definitions/GatewayConnectorFilters"
+        },
+        "DeregistrationDelay": {
+          "$ref": "#/definitions/GatewayConnectorDeregistrationDelay"
+        },
+        "HealthCheck": {
+          "$ref": "#/definitions/GatewayConnectorHealthCheck"
+        },
+        "PortName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "PortName"
+      ]
     },
     "Secret": {
       "description": "An object representing the secret to expose to your container. Secrets can be exposed to a container in the following ways:\n  +  To inject sensitive data into your containers as environment variables, use the ``secrets`` container definition parameter.\n  +  To reference sensitive information in the log configuration of a container, use the ``secretOptions`` container definition parameter.\n  \n For more information, see [Specifying sensitive data](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data.html) in the *Amazon Elastic Container Service Developer Guide*.",
@@ -963,6 +1040,41 @@
         }
       }
     },
+    "GatewayConnectorHealthCheck": {
+      "description": "",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "HealthCheckIntervalSeconds": {
+          "type": "integer"
+        },
+        "Matcher": {
+          "$ref": "#/definitions/GatewayConnectorHealthCheckMatcher"
+        },
+        "HealthyThresholdCount": {
+          "type": "integer"
+        },
+        "HealthCheckPath": {
+          "type": "string"
+        },
+        "HealthCheckProtocol": {
+          "type": "string",
+          "enum": [
+            "HTTP",
+            "HTTPS"
+          ]
+        },
+        "HealthCheckPort": {
+          "type": "integer"
+        },
+        "UnhealthyThresholdCount": {
+          "type": "integer"
+        },
+        "HealthCheckTimeoutSeconds": {
+          "type": "integer"
+        }
+      }
+    },
     "DeploymentConfiguration": {
       "description": "Optional deployment parameters that control how many tasks run during a deployment and the ordering of stopping and starting tasks.",
       "additionalProperties": false,
@@ -1057,6 +1169,24 @@
       "required": [
         "PortName"
       ]
+    },
+    "GatewayConnectorFilters": {
+      "description": "",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "AccessTypes": {
+          "insertionOrder": false,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "PUBLIC",
+              "PRIVATE"
+            ]
+          }
+        }
+      }
     }
   },
   "properties": {
@@ -1079,6 +1209,7 @@
     },
     "PlacementStrategies": {
       "description": "The placement strategy objects to use for tasks in your service. You can specify a maximum of 5 strategy rules for each service.\n  To remove this property from your service resource, specify an empty ``PlacementStrategy`` array.",
+      "insertionOrder": true,
       "type": "array",
       "items": {
         "$ref": "#/definitions/PlacementStrategy"
@@ -1218,6 +1349,13 @@
     "DeploymentConfiguration": {
       "description": "Optional deployment parameters that control how many tasks run during the deployment and the ordering of stopping and starting tasks.",
       "$ref": "#/definitions/DeploymentConfiguration"
+    },
+    "GatewayConnectors": {
+      "description": "",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/GatewayConnector"
+      }
     }
   }
 }

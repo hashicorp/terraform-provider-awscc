@@ -1,0 +1,1 @@
+$ terraform import awscc_amplifygen3_integration_configuration.example "integration_arn"

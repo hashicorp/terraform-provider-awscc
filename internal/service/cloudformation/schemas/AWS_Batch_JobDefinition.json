@@ -602,6 +602,9 @@
         },
         "ShareProcessNamespace": {
           "type": "boolean"
+        },
+        "SecurityContext": {
+          "$ref": "#/definitions/EksPodSecurityContext"
         }
       }
     },
@@ -721,8 +724,72 @@
         },
         "RunAsNonRoot": {
           "type": "boolean"
+        },
+        "Capabilities": {
+          "$ref": "#/definitions/EksContainerLinuxCapabilities"
+        },
+        "SeccompProfile": {
+          "$ref": "#/definitions/EksSeccompProfile"
         }
       }
+    },
+    "EksPodSecurityContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "RunAsUser": {
+          "type": "integer"
+        },
+        "RunAsGroup": {
+          "type": "integer"
+        },
+        "RunAsNonRoot": {
+          "type": "boolean"
+        },
+        "SeccompProfile": {
+          "$ref": "#/definitions/EksSeccompProfile"
+        },
+        "FsGroup": {
+          "type": "integer"
+        }
+      }
+    },
+    "EksContainerLinuxCapabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Add": {
+          "type": "array",
+          "uniqueItems": false,
+          "insertionOrder": false,
+          "items": {
+            "type": "string"
+          }
+        },
+        "Drop": {
+          "type": "array",
+          "uniqueItems": false,
+          "insertionOrder": false,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "EksSeccompProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Type": {
+          "type": "string"
+        },
+        "LocalhostProfile": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "Type"
+      ]
     },
     "EksVolume": {
       "type": "object",

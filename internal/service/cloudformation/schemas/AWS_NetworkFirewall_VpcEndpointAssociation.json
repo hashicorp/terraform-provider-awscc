@@ -145,7 +145,8 @@
         "ec2:DescribeVpcEndpoints",
         "ec2:DescribeSubnets",
         "ec2:DescribeVpcs",
-        "iam:CreateServiceLinkedRole"
+        "iam:CreateServiceLinkedRole",
+        "route53:AssociateVPCWithHostedZone"
       ]
     },
     "read": {

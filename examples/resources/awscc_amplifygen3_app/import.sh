@@ -1,0 +1,1 @@
+$ terraform import awscc_amplifygen3_app.example "app_arn"

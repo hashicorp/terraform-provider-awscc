@@ -146,7 +146,7 @@ func configurationSetEventDestinationResource(ctx context.Context) (resource.Res
 		//	      "uniqueItems": false
 		//	    },
 		//	    "Name": {
-		//	      "description": "The name of the event destination set.",
+		//	      "description": "The name of the event destination set. SES cannot rename an event destination, so changing the name replaces it.",
 		//	      "pattern": "^[a-zA-Z0-9_-]{0,64}$",
 		//	      "type": "string"
 		//	    },
@@ -187,7 +187,7 @@ func configurationSetEventDestinationResource(ctx context.Context) (resource.Res
 										Optional:    true,
 										Computed:    true,
 										Validators: []validator.String{ /*START VALIDATORS*/
-											stringvalidator.LengthBetween(1, 256),
+											stringvalidator.UTF8LengthBetween(1, 256),
 											stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9_-]{1,256}$"), ""),
 											fwvalidators.NotNullString(),
 										}, /*END VALIDATORS*/
@@ -201,7 +201,7 @@ func configurationSetEventDestinationResource(ctx context.Context) (resource.Res
 										Optional:    true,
 										Computed:    true,
 										Validators: []validator.String{ /*START VALIDATORS*/
-											stringvalidator.LengthBetween(1, 256),
+											stringvalidator.UTF8LengthBetween(1, 256),
 											stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9_:-]{1,256}$"), ""),
 											fwvalidators.NotNullString(),
 										}, /*END VALIDATORS*/
@@ -256,7 +256,7 @@ func configurationSetEventDestinationResource(ctx context.Context) (resource.Res
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(36, 1024),
+								stringvalidator.UTF8LengthBetween(36, 1024),
 								stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws[a-z0-9-]*:events:[a-z0-9-]+:\\d{12}:event-bus/[^:]+$"), ""),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
@@ -318,7 +318,7 @@ func configurationSetEventDestinationResource(ctx context.Context) (resource.Res
 				}, /*END ATTRIBUTE*/
 				// Property: Name
 				"name": schema.StringAttribute{ /*START ATTRIBUTE*/
-					Description: "The name of the event destination set.",
+					Description: "The name of the event destination set. SES cannot rename an event destination, so changing the name replaces it.",
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
@@ -336,7 +336,7 @@ func configurationSetEventDestinationResource(ctx context.Context) (resource.Res
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(36, 1024),
+								stringvalidator.UTF8LengthBetween(36, 1024),
 								stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws[a-z0-9-]*:sns:[a-z0-9-]+:\\d{12}:[^:]+$"), ""),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/

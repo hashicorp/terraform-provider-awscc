@@ -32,6 +32,8 @@ Definition of AWS::WellArchitected::Workload Resource Type
 - `industry_type` (String) The industry type for the workload.
 - `non_aws_regions` (List of String) The list of non-Amazon Web Services Regions associated with the workload.
 - `notes` (String) The notes associated with the workload.
+- `pillar_priorities` (List of String) The priorities of the pillars, which are used to order items in the improvement plan. Each pillar is represented by its pillar ID.
+- `profile_arns` (List of String) The list of profile ARNs associated with the workload.
 - `review_owner` (String) The review owner of the workload.
 - `tags` (Attributes List) The tags associated with the workload. (see [below for nested schema](#nestedatt--tags))
 

@@ -1,0 +1,584 @@
+{
+  "typeName": "AWS::CloudExtensions::ProfileEntry",
+  "description": "Resource Type definition for AWS::CloudExtensions::ProfileEntry. A Cloud Extensions profile entry binds an extension to a profile, defining which version to track and how the extension is configured for that deployment context. Each profile can have one entry per extension.",
+  "definitions": {
+    "Authentication": {
+      "description": "Controls how clients identify themselves when interacting with an extension interface. Exactly one member is set.",
+      "type": "object",
+      "properties": {
+        "None": {
+          "description": "Whether clients may interact with the extension interface without authenticating.",
+          "type": "boolean"
+        },
+        "RuntimeCredentials": {
+          "description": "Clients sign their requests with SigV4 using the AWS credentials the runtime holds.",
+          "type": "object",
+          "additionalProperties": false
+        },
+        "ExtensionKey": {
+          "description": "Clients sign their requests with SigV4 using a key the service issues for the interface.",
+          "type": "object",
+          "properties": {
+            "AccessKeyId": {
+              "description": "The service-generated access key id.",
+              "type": "string",
+              "pattern": "^CXEK[A-Z0-9]{16}$"
+            },
+            "SecretKey": {
+              "description": "The secret key, supplied inline or by reference to a Secrets Manager secret. Omit it to have the service generate one.",
+              "type": "object",
+              "properties": {
+                "Literal": {
+                  "description": "The secret key value supplied inline.",
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]{16,36}$"
+                },
+                "Reference": {
+                  "description": "The ARN of a Secrets Manager secret holding the secret key.",
+                  "type": "string",
+                  "minLength": 54,
+                  "maxLength": 566,
+                  "pattern": "^arn:[a-z0-9-]+:secretsmanager:[a-z0-9-]*:[0-9]{0,12}:secret:[a-zA-Z0-9/_+=\\.@-]+$"
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "Literal"
+                  ]
+                },
+                {
+                  "required": [
+                    "Reference"
+                  ]
+                }
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "None"
+          ]
+        },
+        {
+          "required": [
+            "RuntimeCredentials"
+          ]
+        },
+        {
+          "required": [
+            "ExtensionKey"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "CapabilityDefinition": {
+      "description": "The definition for a requested capability. Exactly one member is set, indicating the capability type.",
+      "type": "object",
+      "properties": {
+        "Filesystem": {
+          "description": "Access to the host filesystem.",
+          "type": "object",
+          "properties": {
+            "Directory": {
+              "description": "A base directory path. If provided, grants access to this directory and its contents.",
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 255
+            },
+            "Paths": {
+              "description": "Specific file paths to grant access to.",
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              }
+            },
+            "AccessMode": {
+              "description": "The level of filesystem access requested.",
+              "type": "string",
+              "enum": [
+                "READ_ONLY",
+                "READ_WRITE"
+              ]
+            },
+            "CreateMode": {
+              "description": "Controls the visibility of files created by the extension. Required when AccessMode is READ_WRITE.",
+              "type": "string",
+              "enum": [
+                "PRIVATE",
+                "PUBLIC"
+              ]
+            }
+          },
+          "required": [
+            "AccessMode"
+          ],
+          "additionalProperties": false
+        },
+        "Aws": {
+          "description": "Permission to call AWS service APIs.",
+          "type": "object",
+          "properties": {
+            "Services": {
+              "description": "A map of AWS service names to the list of API operations the extension is allowed to invoke.",
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 20,
+              "patternProperties": {
+                "": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "Services"
+          ],
+          "additionalProperties": false
+        },
+        "Exec": {
+          "description": "Permission to execute a host command.",
+          "type": "object",
+          "properties": {
+            "Command": {
+              "description": "The command to execute.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "Args": {
+              "description": "Arguments passed to the command.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "TimeoutInSeconds": {
+              "description": "Maximum time in seconds the command is allowed to run before being terminated.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "Command"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "Filesystem"
+          ]
+        },
+        {
+          "required": [
+            "Aws"
+          ]
+        },
+        {
+          "required": [
+            "Exec"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "InheritedAuthentication": {
+      "description": "The authentication an entry inherits. Exactly one member is set.",
+      "type": "object",
+      "properties": {
+        "None": {
+          "description": "Whether clients may interact with the extension interface without authenticating.",
+          "type": "boolean"
+        },
+        "RuntimeCredentials": {
+          "description": "Clients sign their requests with SigV4 using the AWS credentials the runtime holds.",
+          "type": "object",
+          "additionalProperties": false
+        },
+        "ExtensionKey": {
+          "description": "Clients sign their requests with SigV4 using a key the service issued for the profile. The secret key is never returned.",
+          "$ref": "#/definitions/InheritedExtensionKey"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "None"
+          ]
+        },
+        {
+          "required": [
+            "RuntimeCredentials"
+          ]
+        },
+        {
+          "required": [
+            "ExtensionKey"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "InheritedExtensionKey": {
+      "description": "Clients sign their requests with SigV4 using a key the service issued for the profile. The secret key is never returned.",
+      "type": "object",
+      "properties": {
+        "AccessKeyId": {
+          "description": "The service-generated access key id.",
+          "type": "string",
+          "pattern": "^CXEK[A-Z0-9]{16}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "InheritedHttp": {
+      "description": "The defaults for HTTP interfaces.",
+      "type": "object",
+      "properties": {
+        "Authentication": {
+          "description": "The authentication inherited for HTTP interfaces.",
+          "$ref": "#/definitions/InheritedAuthentication"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Interface": {
+      "description": "Options for one interface the extension declares.",
+      "type": "object",
+      "properties": {
+        "InterfaceId": {
+          "description": "The id of an interface the extension declares.",
+          "type": "string",
+          "pattern": "^[a-z]([a-zA-Z0-9]{2,31})$"
+        },
+        "Http": {
+          "description": "Options for an HTTP interface.",
+          "type": "object",
+          "properties": {
+            "Authentication": {
+              "description": "How clients authenticate to the interface. When omitted, the interface uses the profile default.",
+              "$ref": "#/definitions/Authentication"
+            },
+            "BasePath": {
+              "description": "The base path the service serves the interface under, one path segment without a slash.",
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 256,
+              "pattern": "^[a-zA-Z0-9~-][a-zA-Z0-9._~-]*$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "InterfaceId",
+        "Http"
+      ],
+      "additionalProperties": false
+    },
+    "Tag": {
+      "description": "A key-value pair to associate with the profile entry.",
+      "type": "object",
+      "properties": {
+        "Key": {
+          "description": "The key of the tag.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "Value": {
+          "description": "The value of the tag.",
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "Arn": {
+      "description": "The Amazon Resource Name (ARN) of the profile entry.",
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 1011,
+      "pattern": "^arn:[a-z0-9-]+:cloudextensions:[a-z0-9-]*:[0-9]{0,12}:[a-z]+/[a-zA-Z0-9/_-]+$"
+    },
+    "Id": {
+      "description": "The service-generated profile entry identifier.",
+      "type": "string",
+      "pattern": "^[a-z0-9]{10,63}$"
+    },
+    "Name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 32,
+      "pattern": "^[a-z][a-z0-9]+([_-][a-z0-9]+)*$",
+      "description": "The name of the entry, unique within its profile. Defaults to the name of the extension."
+    },
+    "Description": {
+      "description": "A description of the entry.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^ \\p{Cc}][^\\p{Cc}]*$"
+    },
+    "ProfileId": {
+      "description": "The identifier of the profile this entry belongs to.",
+      "type": "string",
+      "pattern": "^[a-z0-9]{10,63}$"
+    },
+    "ProfileName": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 32,
+      "pattern": "^[a-z][a-z0-9]+([_-][a-z0-9]+)*$",
+      "description": "The name of the profile this entry belongs to."
+    },
+    "ExtensionId": {
+      "description": "The identifier of the extension this entry references, in the form namespace:name, such as aws:parameterstore.",
+      "type": "string",
+      "minLength": 6,
+      "maxLength": 49,
+      "pattern": "^[a-z0-9]{3,16}:[a-z][a-z0-9]+([_-][a-z0-9]+)*$"
+    },
+    "ExtensionDisplayName": {
+      "description": "The display name of the extension this entry references.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "Interfaces": {
+      "description": "Options for the interfaces the extension declares, one item per interface id.",
+      "type": "array",
+      "maxItems": 10,
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/Interface"
+      }
+    },
+    "ExecutionRole": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 1011,
+      "pattern": "^arn:[a-z0-9-]+:iam:[a-z0-9-]*:[0-9]{0,12}:role/[a-zA-Z0-9/_+=,.@-]+$",
+      "description": "The IAM role the extension assumes when calling AWS services. When omitted, the entry uses the profile default."
+    },
+    "VersionPolicy": {
+      "description": "Controls which extension version this entry tracks and how it adopts new releases.",
+      "type": "object",
+      "properties": {
+        "UpdateStrategy": {
+          "description": "The update strategy to use when a new extension version is available.",
+          "type": "string",
+          "enum": [
+            "AUTOMATIC",
+            "MANUAL"
+          ]
+        },
+        "VersionSelector": {
+          "description": "An optional version selector that constrains which extension versions are eligible.",
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d{0,7})(\\.[xX*](\\.[xX*])?|\\.(0|[1-9]\\d{0,7})(\\.([xX*]|0|[1-9]\\d{0,7}))?)?$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ResolvedVersion": {
+      "description": "The extension version the version policy selects.",
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d{0,7})\\.(0|[1-9]\\d{0,7})\\.(0|[1-9]\\d{0,7})$"
+    },
+    "LatestVersion": {
+      "description": "The latest released version of the extension.",
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d{0,7})\\.(0|[1-9]\\d{0,7})\\.(0|[1-9]\\d{0,7})$"
+    },
+    "Settings": {
+      "description": "The setting values to use for this extension, as free-form JSON. Keys are the extension's setting ids and the values are validated against the extension's settings definitions. Not returned by the service; see EffectiveSettings.",
+      "type": "object"
+    },
+    "EffectiveSettings": {
+      "description": "The setting values in effect for this extension, including any default values applied by the service.",
+      "type": "object"
+    },
+    "Approve": {
+      "description": "The capability paths to approve. Each must name a capability the extension declares, and every required capability must be approved. The list replaces any earlier approvals.",
+      "type": "array",
+      "insertionOrder": false,
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 128,
+        "pattern": "^[a-z][a-zA-Z0-9]{2,31}(\\.([a-z][a-zA-Z0-9]{2,31}|0|[1-9][0-9]?))*$"
+      }
+    },
+    "Approved": {
+      "description": "A map of capability paths to their approved specifications.",
+      "type": "object",
+      "maxProperties": 100,
+      "patternProperties": {
+        "": {
+          "$ref": "#/definitions/CapabilityDefinition"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Inherited": {
+      "description": "The defaults the entry inherits from its profile.",
+      "type": "object",
+      "properties": {
+        "ExecutionRole": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1011,
+          "pattern": "^arn:[a-z0-9-]+:iam:[a-z0-9-]*:[0-9]{0,12}:role/[a-zA-Z0-9/_+=,.@-]+$",
+          "description": "The execution role inherited from the profile."
+        },
+        "InterfaceDefaults": {
+          "description": "The interface defaults inherited from the profile.",
+          "type": "object",
+          "properties": {
+            "Http": {
+              "description": "The defaults for HTTP interfaces.",
+              "$ref": "#/definitions/InheritedHttp"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Tags": {
+      "description": "Tags to assign to the profile entry.",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Tag"
+      },
+      "maxItems": 50,
+      "insertionOrder": false
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "ProfileId",
+    "ExtensionId"
+  ],
+  "readOnlyProperties": [
+    "/properties/Arn",
+    "/properties/Id",
+    "/properties/ProfileName",
+    "/properties/ExtensionDisplayName",
+    "/properties/ResolvedVersion",
+    "/properties/LatestVersion",
+    "/properties/Approved",
+    "/properties/EffectiveSettings",
+    "/properties/Inherited",
+    "/properties/Interfaces/*/Http/BasePath",
+    "/properties/Interfaces/*/Http/Authentication/ExtensionKey/AccessKeyId"
+  ],
+  "writeOnlyProperties": [
+    "/properties/Settings",
+    "/properties/Interfaces/*/Http/Authentication/ExtensionKey/SecretKey/Literal"
+  ],
+  "createOnlyProperties": [
+    "/properties/ProfileId",
+    "/properties/ExtensionId"
+  ],
+  "primaryIdentifier": [
+    "/properties/Arn"
+  ],
+  "additionalIdentifiers": [
+    [
+      "/properties/ProfileId",
+      "/properties/Id"
+    ]
+  ],
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "cloudextensions:TagResource",
+      "cloudextensions:UntagResource",
+      "cloudextensions:ListTagsForResource"
+    ]
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "cloudextensions:CreateProfileEntry",
+        "cloudextensions:TagResource",
+        "iam:PassRole"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "cloudextensions:GetProfileEntry",
+        "cloudextensions:ListTagsForResource"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "cloudextensions:UpdateProfileEntry",
+        "cloudextensions:TagResource",
+        "cloudextensions:UntagResource",
+        "cloudextensions:ListTagsForResource",
+        "iam:PassRole"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "cloudextensions:DeleteProfileEntry"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "cloudextensions:ListProfileEntries"
+      ],
+      "handlerSchema": {
+        "properties": {
+          "ProfileId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{10,63}$"
+          }
+        },
+        "required": [
+          "ProfileId"
+        ]
+      }
+    }
+  }
+}

@@ -520,6 +520,37 @@ func taskDefinitionDataSource(ctx context.Context) (datasource.DataSource, error
 		//	          "additionalProperties": false,
 		//	          "description": "The type and amount of a resource to assign to a container. The supported resource types are GPUs, Neuron devices, and Elastic Inference accelerators. For more information, see [Working with GPUs on Amazon ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-gpu.html) or [Working with Amazon Elastic Inference on Amazon ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-inference.html) in the *Amazon Elastic Container Service Developer Guide*",
 		//	          "properties": {
+		//	            "SharingStrategy": {
+		//	              "additionalProperties": false,
+		//	              "description": "",
+		//	              "properties": {
+		//	                "NvidiaMps": {
+		//	                  "additionalProperties": false,
+		//	                  "description": "",
+		//	                  "properties": {
+		//	                    "MaxComputePercent": {
+		//	                      "description": "The maximum percentage of the GPU's compute capacity that the container can use.",
+		//	                      "maximum": 100,
+		//	                      "minimum": 1,
+		//	                      "type": "integer"
+		//	                    },
+		//	                    "Memory": {
+		//	                      "description": "The amount of GPU memory, in MiB, allocated to the container.",
+		//	                      "minimum": 1,
+		//	                      "type": "integer"
+		//	                    }
+		//	                  },
+		//	                  "required": [
+		//	                    "Memory"
+		//	                  ],
+		//	                  "type": "object"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "NvidiaMps"
+		//	              ],
+		//	              "type": "object"
+		//	            },
 		//	            "Type": {
 		//	              "description": "The type of resource to assign to a container.",
 		//	              "type": "string"
@@ -1141,6 +1172,30 @@ func taskDefinitionDataSource(ctx context.Context) (datasource.DataSource, error
 					"resource_requirements": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
 						NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
 							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: SharingStrategy
+								"sharing_strategy": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: NvidiaMps
+										"nvidia_mps": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+											Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+												// Property: MaxComputePercent
+												"max_compute_percent": schema.Int64Attribute{ /*START ATTRIBUTE*/
+													Description: "The maximum percentage of the GPU's compute capacity that the container can use.",
+													Computed:    true,
+												}, /*END ATTRIBUTE*/
+												// Property: Memory
+												"memory": schema.Int64Attribute{ /*START ATTRIBUTE*/
+													Description: "The amount of GPU memory, in MiB, allocated to the container.",
+													Computed:    true,
+												}, /*END ATTRIBUTE*/
+											}, /*END SCHEMA*/
+											Description: "",
+											Computed:    true,
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "",
+									Computed:    true,
+								}, /*END ATTRIBUTE*/
 								// Property: Type
 								"type": schema.StringAttribute{ /*START ATTRIBUTE*/
 									Description: "The type of resource to assign to a container.",
@@ -1677,6 +1732,48 @@ func taskDefinitionDataSource(ctx context.Context) (datasource.DataSource, error
 			Description: "The short name or full Amazon Resource Name (ARN) of the IAMlong role that grants containers in the task permission to call AWS APIs on your behalf. For more information, see [Amazon ECS Task Role](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html) in the *Amazon Elastic Container Service Developer Guide*.\n IAM roles for tasks on Windows require that the ``-EnableTaskIAMRole`` option is set when you launch the Amazon ECS-optimized Windows AMI. Your containers must also run some configuration code to use the feature. For more information, see [Windows IAM roles for tasks](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/windows_task_IAM_roles.html) in the *Amazon Elastic Container Service Developer Guide*.\n  String validation is done on the ECS side. If an invalid string value is given for ``TaskRoleArn``, it may cause the Cloudformation job to hang.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
+		// Property: TrustedExecutionConfiguration
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "additionalProperties": false,
+		//	  "description": "",
+		//	  "properties": {
+		//	    "AttestationPolicy": {
+		//	      "description": "A base64-encoded attestation policy that verifies the workload before the task runs. Only valid when IsolationMode is CONFIDENTIAL_SANDBOX.",
+		//	      "type": "string"
+		//	    },
+		//	    "IsolationMode": {
+		//	      "description": "The isolation mode for the task. SHARED uses standard shared placement. ISOLATED_SANDBOX runs the task in its own isolated sandbox on a shared instance with hypervisor-level isolation. CONFIDENTIAL_SANDBOX runs the task in an isolated sandbox and supports an attestation policy to verify the workload before it runs.",
+		//	      "enum": [
+		//	        "SHARED",
+		//	        "ISOLATED_SANDBOX",
+		//	        "CONFIDENTIAL_SANDBOX"
+		//	      ],
+		//	      "type": "string"
+		//	    }
+		//	  },
+		//	  "required": [
+		//	    "IsolationMode"
+		//	  ],
+		//	  "type": "object"
+		//	}
+		"trusted_execution_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: AttestationPolicy
+				"attestation_policy": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Description: "A base64-encoded attestation policy that verifies the workload before the task runs. Only valid when IsolationMode is CONFIDENTIAL_SANDBOX.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+				// Property: IsolationMode
+				"isolation_mode": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Description: "The isolation mode for the task. SHARED uses standard shared placement. ISOLATED_SANDBOX runs the task in its own isolated sandbox on a shared instance with hypervisor-level isolation. CONFIDENTIAL_SANDBOX runs the task in an isolated sandbox and supports an attestation policy to verify the workload before it runs.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Description: "",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 		// Property: Volumes
 		// CloudFormation resource type schema:
 		//
@@ -2056,6 +2153,7 @@ func taskDefinitionDataSource(ctx context.Context) (datasource.DataSource, error
 		"access_point_id":             "AccessPointId",
 		"add":                         "Add",
 		"app_protocol":                "AppProtocol",
+		"attestation_policy":          "AttestationPolicy",
 		"authorization_config":        "AuthorizationConfig",
 		"autoprovision":               "Autoprovision",
 		"capabilities":                "Capabilities",
@@ -2102,88 +2200,93 @@ func taskDefinitionDataSource(ctx context.Context) (datasource.DataSource, error
 		"filesystem_id":               "FilesystemId",
 		"firelens_configuration":      "FirelensConfiguration",
 		"fsx_windows_file_server_volume_configuration": "FSxWindowsFileServerVolumeConfiguration",
-		"hard_limit":                     "HardLimit",
-		"health_check":                   "HealthCheck",
-		"host":                           "Host",
-		"host_path":                      "HostPath",
-		"host_port":                      "HostPort",
-		"hostname":                       "Hostname",
-		"iam":                            "IAM",
-		"ignored_exit_codes":             "IgnoredExitCodes",
-		"image":                          "Image",
-		"inference_accelerators":         "InferenceAccelerators",
-		"init_process_enabled":           "InitProcessEnabled",
-		"interactive":                    "Interactive",
-		"interval":                       "Interval",
-		"ip_address":                     "IpAddress",
-		"ipc_mode":                       "IpcMode",
-		"key":                            "Key",
-		"labels":                         "Labels",
-		"links":                          "Links",
-		"linux_parameters":               "LinuxParameters",
-		"log_configuration":              "LogConfiguration",
-		"log_driver":                     "LogDriver",
-		"max_swap":                       "MaxSwap",
-		"memory":                         "Memory",
-		"memory_reservation":             "MemoryReservation",
-		"mount_options":                  "MountOptions",
-		"mount_points":                   "MountPoints",
-		"name":                           "Name",
-		"namespace":                      "Namespace",
-		"network_mode":                   "NetworkMode",
-		"operating_system_family":        "OperatingSystemFamily",
-		"options":                        "Options",
-		"permissions":                    "Permissions",
-		"pid_mode":                       "PidMode",
-		"placement_constraints":          "PlacementConstraints",
-		"port_mappings":                  "PortMappings",
-		"privileged":                     "Privileged",
-		"protocol":                       "Protocol",
-		"proxy_configuration":            "ProxyConfiguration",
-		"proxy_configuration_properties": "ProxyConfigurationProperties",
-		"pseudo_terminal":                "PseudoTerminal",
-		"read_only":                      "ReadOnly",
-		"readonly_root_filesystem":       "ReadonlyRootFilesystem",
-		"repository_credentials":         "RepositoryCredentials",
-		"requires_compatibilities":       "RequiresCompatibilities",
-		"resource_requirements":          "ResourceRequirements",
-		"restart_attempt_period":         "RestartAttemptPeriod",
-		"restart_policy":                 "RestartPolicy",
-		"retries":                        "Retries",
-		"root_directory":                 "RootDirectory",
-		"runtime_platform":               "RuntimePlatform",
-		"s3_files_volume_configuration":  "S3FilesVolumeConfiguration",
-		"scope":                          "Scope",
-		"secret_options":                 "SecretOptions",
-		"secrets":                        "Secrets",
-		"shared_memory_size":             "SharedMemorySize",
-		"size":                           "Size",
-		"size_in_gi_b":                   "SizeInGiB",
-		"soft_limit":                     "SoftLimit",
-		"source_container":               "SourceContainer",
-		"source_path":                    "SourcePath",
-		"source_volume":                  "SourceVolume",
-		"start_period":                   "StartPeriod",
-		"start_timeout":                  "StartTimeout",
-		"stop_timeout":                   "StopTimeout",
-		"swappiness":                     "Swappiness",
-		"system_controls":                "SystemControls",
-		"tags":                           "Tags",
-		"task_definition_arn":            "TaskDefinitionArn",
-		"task_role_arn":                  "TaskRoleArn",
-		"timeout":                        "Timeout",
-		"tmpfs":                          "Tmpfs",
-		"transit_encryption":             "TransitEncryption",
-		"transit_encryption_port":        "TransitEncryptionPort",
-		"type":                           "Type",
-		"ulimits":                        "Ulimits",
-		"user":                           "User",
-		"value":                          "Value",
-		"value_from":                     "ValueFrom",
-		"version_consistency":            "VersionConsistency",
-		"volumes":                        "Volumes",
-		"volumes_from":                   "VolumesFrom",
-		"working_directory":              "WorkingDirectory",
+		"hard_limit":                      "HardLimit",
+		"health_check":                    "HealthCheck",
+		"host":                            "Host",
+		"host_path":                       "HostPath",
+		"host_port":                       "HostPort",
+		"hostname":                        "Hostname",
+		"iam":                             "IAM",
+		"ignored_exit_codes":              "IgnoredExitCodes",
+		"image":                           "Image",
+		"inference_accelerators":          "InferenceAccelerators",
+		"init_process_enabled":            "InitProcessEnabled",
+		"interactive":                     "Interactive",
+		"interval":                        "Interval",
+		"ip_address":                      "IpAddress",
+		"ipc_mode":                        "IpcMode",
+		"isolation_mode":                  "IsolationMode",
+		"key":                             "Key",
+		"labels":                          "Labels",
+		"links":                           "Links",
+		"linux_parameters":                "LinuxParameters",
+		"log_configuration":               "LogConfiguration",
+		"log_driver":                      "LogDriver",
+		"max_compute_percent":             "MaxComputePercent",
+		"max_swap":                        "MaxSwap",
+		"memory":                          "Memory",
+		"memory_reservation":              "MemoryReservation",
+		"mount_options":                   "MountOptions",
+		"mount_points":                    "MountPoints",
+		"name":                            "Name",
+		"namespace":                       "Namespace",
+		"network_mode":                    "NetworkMode",
+		"nvidia_mps":                      "NvidiaMps",
+		"operating_system_family":         "OperatingSystemFamily",
+		"options":                         "Options",
+		"permissions":                     "Permissions",
+		"pid_mode":                        "PidMode",
+		"placement_constraints":           "PlacementConstraints",
+		"port_mappings":                   "PortMappings",
+		"privileged":                      "Privileged",
+		"protocol":                        "Protocol",
+		"proxy_configuration":             "ProxyConfiguration",
+		"proxy_configuration_properties":  "ProxyConfigurationProperties",
+		"pseudo_terminal":                 "PseudoTerminal",
+		"read_only":                       "ReadOnly",
+		"readonly_root_filesystem":        "ReadonlyRootFilesystem",
+		"repository_credentials":          "RepositoryCredentials",
+		"requires_compatibilities":        "RequiresCompatibilities",
+		"resource_requirements":           "ResourceRequirements",
+		"restart_attempt_period":          "RestartAttemptPeriod",
+		"restart_policy":                  "RestartPolicy",
+		"retries":                         "Retries",
+		"root_directory":                  "RootDirectory",
+		"runtime_platform":                "RuntimePlatform",
+		"s3_files_volume_configuration":   "S3FilesVolumeConfiguration",
+		"scope":                           "Scope",
+		"secret_options":                  "SecretOptions",
+		"secrets":                         "Secrets",
+		"shared_memory_size":              "SharedMemorySize",
+		"sharing_strategy":                "SharingStrategy",
+		"size":                            "Size",
+		"size_in_gi_b":                    "SizeInGiB",
+		"soft_limit":                      "SoftLimit",
+		"source_container":                "SourceContainer",
+		"source_path":                     "SourcePath",
+		"source_volume":                   "SourceVolume",
+		"start_period":                    "StartPeriod",
+		"start_timeout":                   "StartTimeout",
+		"stop_timeout":                    "StopTimeout",
+		"swappiness":                      "Swappiness",
+		"system_controls":                 "SystemControls",
+		"tags":                            "Tags",
+		"task_definition_arn":             "TaskDefinitionArn",
+		"task_role_arn":                   "TaskRoleArn",
+		"timeout":                         "Timeout",
+		"tmpfs":                           "Tmpfs",
+		"transit_encryption":              "TransitEncryption",
+		"transit_encryption_port":         "TransitEncryptionPort",
+		"trusted_execution_configuration": "TrustedExecutionConfiguration",
+		"type":                            "Type",
+		"ulimits":                         "Ulimits",
+		"user":                            "User",
+		"value":                           "Value",
+		"value_from":                      "ValueFrom",
+		"version_consistency":             "VersionConsistency",
+		"volumes":                         "Volumes",
+		"volumes_from":                    "VolumesFrom",
+		"working_directory":               "WorkingDirectory",
 	})
 
 	v, err := generic.NewSingularDataSource(ctx, opts...)
