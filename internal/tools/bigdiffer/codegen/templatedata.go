@@ -131,6 +131,12 @@ func GenerateTemplateData(ui cli.Ui, cfTypeSchemaFile, resType, tfResourceType, 
 		templateData.WriteOnlyPropertyPaths = append(templateData.WriteOnlyPropertyPaths, string(path))
 	}
 
+	unrepresentable, err := unrepresentableProperties(cfTypeSchemaFile)
+	if err != nil {
+		return nil, err
+	}
+	templateData.UnrepresentableProperties = unrepresentable
+
 	var identifiers []identity.Identifier
 	for _, path := range resource.CfResource.PrimaryIdentifier {
 		id := strings.TrimPrefix(string(path), "/properties/")
@@ -233,6 +239,7 @@ type TemplateData struct {
 	SchemaVersion                 int64
 	TerraformTypeName             string
 	UpdateTimeoutInMinutes        int
+	UnrepresentableProperties     []string
 	WriteOnlyPropertyPaths        []string
 
 	IsGlobal             bool
@@ -246,7 +253,7 @@ type Resource struct {
 }
 
 // schemaIsDeRecursed reports whether the CloudFormation schema file was
-// depth-limited (de-recursed) by tools/derecurse-schema.py, indicated by the
+// depth-limited (de-recursed) by internal/tools/derecurse-schema, indicated by the
 // presence of the top-level "x-derecursed" key. Only such schemas need the
 // deduplicating emitter (#3270); pristine schemas generate inline as before.
 func schemaIsDeRecursed(cfTypeSchemaFile string) (bool, error) {
@@ -263,6 +270,32 @@ func schemaIsDeRecursed(cfTypeSchemaFile string) (bool, error) {
 	}
 
 	return len(doc.XDerecursed) > 0, nil
+}
+
+// unrepresentableProperties returns the property names recorded under the
+// "x-derecursed" key of a depth-limited (de-recursed) local schema — properties
+// pruned at the depth boundary that the generated Terraform schema therefore cannot
+// represent. internal/tools/derecurse-schema writes the key; pristine schemas lack
+// it and yield nil.
+func unrepresentableProperties(cfTypeSchemaFile string) ([]string, error) {
+	data, err := os.ReadFile(cfTypeSchemaFile)
+	if err != nil {
+		return nil, fmt.Errorf("reading CloudFormation resource schema %s: %w", cfTypeSchemaFile, err)
+	}
+
+	var doc struct {
+		XDerecursed *struct {
+			PrunedProperties []string `json:"prunedProperties"`
+		} `json:"x-derecursed"`
+	}
+	if err := json.Unmarshal(data, &doc); err != nil {
+		return nil, fmt.Errorf("parsing CloudFormation resource schema %s: %w", cfTypeSchemaFile, err)
+	}
+
+	if doc.XDerecursed == nil {
+		return nil, nil
+	}
+	return doc.XDerecursed.PrunedProperties, nil
 }
 
 // NewResource creates a Resource type from the corresponding resource's
