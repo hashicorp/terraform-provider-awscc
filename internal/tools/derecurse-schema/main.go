@@ -52,11 +52,12 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"regexp"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/YakDriver/regexache"
 )
 
 const (
@@ -68,9 +69,11 @@ const (
 	placeholderComment = "x-derecursed-placeholder"
 )
 
-var (
-	refPattern   = regexp.MustCompile(`^#/definitions/([^/]+)$`)
-	levelPattern = regexp.MustCompile(`Level(\d+)$`)
+// Patterns stay constants and compile at the use site: regexache caches the
+// compiled expression, and nothing is compiled at package init.
+const (
+	refPattern   = `^#/definitions/([^/]+)$`
+	levelPattern = `Level(\d+)$`
 )
 
 // object is a JSON object that preserves key order, so that a rewritten
@@ -291,7 +294,7 @@ func collectRefs(node any, acc []string) []string {
 			value := node.values[key]
 			if key == "$ref" {
 				if ref, ok := value.(string); ok {
-					if m := refPattern.FindStringSubmatch(ref); m != nil {
+					if m := regexache.MustCompile(refPattern).FindStringSubmatch(ref); m != nil {
 						acc = append(acc, m[1])
 						continue
 					}
@@ -642,7 +645,7 @@ func (u *unroller) redirect(node any, level int) {
 			value := node.values[key]
 			if key == "$ref" {
 				if ref, ok := value.(string); ok {
-					if m := refPattern.FindStringSubmatch(ref); m != nil && u.members[m[1]] {
+					if m := regexache.MustCompile(refPattern).FindStringSubmatch(ref); m != nil && u.members[m[1]] {
 						target := m[1]
 						node.values[key] = "#/definitions/" + cloneName(target, u.targetLevel(target, level))
 						continue
@@ -704,12 +707,12 @@ func (u *unroller) unroll() (string, error) {
 		clone := u.buildClone(next.member, next.level, constructible)
 		clones[next] = clone
 		for _, target := range collectRefs(clone, nil) {
-			base := levelPattern.ReplaceAllString(target, "")
+			base := regexache.MustCompile(levelPattern).ReplaceAllString(target, "")
 			if !u.members[base] {
 				continue
 			}
 			targetLevel := 1
-			if m := levelPattern.FindStringSubmatch(target); m != nil {
+			if m := regexache.MustCompile(levelPattern).FindStringSubmatch(target); m != nil {
 				targetLevel, _ = strconv.Atoi(m[1])
 			}
 			if _, done := clones[memberLevel{base, targetLevel}]; !done {
@@ -763,7 +766,7 @@ func inlineAliases(schema *object) ([]string, error) {
 			continue
 		}
 		if ref, ok := body.values["$ref"].(string); ok {
-			if m := refPattern.FindStringSubmatch(ref); m != nil {
+			if m := regexache.MustCompile(refPattern).FindStringSubmatch(ref); m != nil {
 				aliases[name] = m[1]
 			}
 		}
@@ -808,7 +811,7 @@ func inlineAliases(schema *object) ([]string, error) {
 				value := node.values[key]
 				if key == "$ref" && !insideAlias {
 					if ref, ok := value.(string); ok {
-						if m := refPattern.FindStringSubmatch(ref); m != nil {
+						if m := regexache.MustCompile(refPattern).FindStringSubmatch(ref); m != nil {
 							if target, isAlias := targets[m[1]]; isAlias {
 								node.values[key] = "#/definitions/" + target
 								inlined[m[1]] = true
