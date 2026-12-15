@@ -5,9 +5,8 @@ package main
 
 // Brick 10 — documentation. bigdiffer owns docs-import (the import-example docs,
 // generated from import_examples_gen.json) and orchestrates the two external
-// steps of `make docs-all` — terraform fmt and tfplugindocs — rather than
-// reimplementing them. Order matches the legacy target: import, fmt, then
-// tfplugindocs.
+// steps — terraform fmt and tfplugindocs — rather than reimplementing them.
+// Order: import, fmt, then tfplugindocs.
 
 import (
 	"bufio"
@@ -121,7 +120,7 @@ func runDocsTail(cfg config, noDocs bool) error {
 }
 
 // runDocs runs the full documentation pipeline: own docs-import, then orchestrate
-// terraform fmt (docs-fmt) and tfplugindocs (docs), matching `make docs-all`.
+// terraform fmt (docs-fmt) and tfplugindocs (docs).
 func runDocs(cfg config) error {
 	stepf("docs-import: generating import-example docs from import_examples_gen.json…")
 	n, err := generateImportExampleDocs(cfg.importExamplesPath, cfg.examplesDir)

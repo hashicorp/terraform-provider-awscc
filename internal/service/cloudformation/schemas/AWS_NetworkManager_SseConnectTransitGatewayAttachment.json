@@ -1,0 +1,186 @@
+{
+  "typeName": "AWS::NetworkManager::SseConnectTransitGatewayAttachment",
+  "description": "Resource Type definition for AWS::NetworkManager::SseConnectTransitGatewayAttachment",
+  "properties": {
+    "SseConnectId": {
+      "type": "string",
+      "pattern": "^sse-connect-[0-9a-f]{8,17}$",
+      "minLength": 1,
+      "maxLength": 50
+    },
+    "TransitGatewayArn": {
+      "type": "string",
+      "pattern": "^[\\s\\S]*$",
+      "minLength": 0,
+      "maxLength": 500
+    },
+    "SseConnectTransitGatewayAttachmentArn": {
+      "type": "string",
+      "pattern": "^arn:aws[a-z-]*:networkmanager::[0-9]{12}:sse-connect-tgw-attachment/sse-connect-tgw-attach-[0-9a-f]{17}$",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "OwnerAccountId": {
+      "type": "string",
+      "pattern": "^[\\s\\S]*$",
+      "minLength": 12,
+      "maxLength": 12
+    },
+    "TransitGatewayAttachmentId": {
+      "type": "string",
+      "pattern": "^[\\s\\S]*$",
+      "minLength": 0,
+      "maxLength": 50
+    },
+    "State": {
+      "type": "string",
+      "enum": [
+        "CREATING",
+        "PENDING_ATTACHMENT_ACCEPTANCE",
+        "AVAILABLE",
+        "UPDATING",
+        "FAILED",
+        "REJECTED",
+        "DELETING",
+        "DELETED"
+      ]
+    },
+    "CreatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "UpdatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "Tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "insertionOrder": false,
+      "description": "An array of key-value pairs to apply to this resource.",
+      "items": {
+        "$ref": "#/definitions/Tag"
+      }
+    },
+    "SseConnectTransitGatewayAttachmentId": {
+      "type": "string",
+      "pattern": "^sse-connect-tgw-attach-[0-9a-f]{17}$",
+      "minLength": 1,
+      "maxLength": 50
+    },
+    "Arn": {
+      "type": "string",
+      "description": "The Amazon Resource Name (ARN) of the resource.",
+      "pattern": "^arn:aws(?:-[a-z]+)*:networkmanager::[0-9]{12}:sse-connect-tgw-attachment/(?:sse-connect-tgw-attach-[0-9a-f]{17})$"
+    }
+  },
+  "definitions": {
+    "Tag": {
+      "type": "object",
+      "description": "A key-value pair to associate with a resource.",
+      "properties": {
+        "Key": {
+          "type": "string",
+          "description": "The key name of the tag.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "Value": {
+          "type": "string",
+          "description": "The value for the tag.",
+          "minLength": 0,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "primaryIdentifier": [
+    "/properties/Arn"
+  ],
+  "additionalIdentifiers": [
+    [
+      "/properties/SseConnectTransitGatewayAttachmentId"
+    ]
+  ],
+  "required": [
+    "SseConnectId",
+    "TransitGatewayArn"
+  ],
+  "readOnlyProperties": [
+    "/properties/SseConnectTransitGatewayAttachmentArn",
+    "/properties/OwnerAccountId",
+    "/properties/TransitGatewayAttachmentId",
+    "/properties/State",
+    "/properties/CreatedAt",
+    "/properties/SseConnectTransitGatewayAttachmentId",
+    "/properties/Arn",
+    "/properties/UpdatedAt"
+  ],
+  "createOnlyProperties": [
+    "/properties/SseConnectId",
+    "/properties/TransitGatewayArn"
+  ],
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "networkmanager:ListTagsForResource",
+      "networkmanager:TagResource",
+      "networkmanager:UntagResource"
+    ]
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "networkmanager:CreateSseConnectTransitGatewayAttachment",
+        "networkmanager:GetSseConnectTransitGatewayAttachment",
+        "networkmanager:TagResource"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "networkmanager:GetSseConnectTransitGatewayAttachment",
+        "networkmanager:ListTagsForResource"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "networkmanager:TagResource",
+        "networkmanager:UntagResource",
+        "networkmanager:GetSseConnectTransitGatewayAttachment",
+        "networkmanager:ListTagsForResource"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "networkmanager:DeleteSseConnectTransitGatewayAttachment",
+        "networkmanager:GetSseConnectTransitGatewayAttachment",
+        "networkmanager:ListTagsForResource"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "networkmanager:ListSseConnectTransitGatewayAttachments"
+      ],
+      "handlerSchema": {
+        "properties": {
+          "SseConnectId": {
+            "type": "string",
+            "pattern": "^sse-connect-[0-9a-f]{8,17}$",
+            "minLength": 1,
+            "maxLength": 50
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

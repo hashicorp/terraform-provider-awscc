@@ -51,6 +51,104 @@
     "Type": {
       "description": "",
       "type": "string"
+    },
+    "JwtConfiguration": {
+      "description": "",
+      "$ref": "#/definitions/JwtConfiguration"
+    }
+  },
+  "definitions": {
+    "JwtConfiguration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Issuers": {
+          "description": "The token issuers the authorizer accepts.",
+          "type": "array",
+          "insertionOrder": false,
+          "items": {
+            "$ref": "#/definitions/JwtIssuer"
+          }
+        },
+        "DefaultAlgorithms": {
+          "description": "The signing algorithms the authorizer accepts: RS256, RS384, RS512, ES256, ES384 or ES512.",
+          "type": "array",
+          "uniqueItems": true,
+          "insertionOrder": false,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "Issuers",
+        "DefaultAlgorithms"
+      ],
+      "description": ""
+    },
+    "JwtIssuer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Issuer": {
+          "description": "The HTTPS URL that the token's iss claim must match.",
+          "type": "string"
+        },
+        "Audiences": {
+          "description": "The values that the token's aud claim must contain at least one of.",
+          "type": "array",
+          "uniqueItems": true,
+          "insertionOrder": false,
+          "items": {
+            "type": "string"
+          }
+        },
+        "AdditionalClaims": {
+          "description": "Other claims the token must carry.",
+          "type": "array",
+          "insertionOrder": false,
+          "items": {
+            "$ref": "#/definitions/JwtAdditionalClaim"
+          }
+        }
+      },
+      "required": [
+        "Issuer",
+        "Audiences"
+      ],
+      "description": ""
+    },
+    "JwtAdditionalClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ClaimName": {
+          "description": "The claim name. Can't be iss, aud, exp, nbf, iat, scope or scp.",
+          "type": "string"
+        },
+        "Format": {
+          "description": "The claim's format. SINGLE_STRING is the only format.",
+          "type": "string"
+        },
+        "Required": {
+          "description": "Whether the token must carry the claim. Defaults to false.",
+          "type": "boolean"
+        },
+        "ExpectedValues": {
+          "description": "The value the claim must have. Leave it out to check only that the claim is present.",
+          "type": "array",
+          "uniqueItems": true,
+          "insertionOrder": false,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "ClaimName",
+        "Format"
+      ],
+      "description": ""
     }
   },
   "tagging": {

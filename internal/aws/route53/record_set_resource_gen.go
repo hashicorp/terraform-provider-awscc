@@ -36,6 +36,79 @@ func init() {
 // This Terraform resource corresponds to the CloudFormation AWS::Route53::RecordSet resource.
 func recordSetResource(ctx context.Context) (resource.Resource, error) {
 	attributes := map[string]schema.Attribute{ /*START SCHEMA*/
+		// Property: AZAffinity
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "additionalProperties": false,
+		//	  "description": "AZ affinity resource record sets only: the source location (Availability Zone, Availability Zone group, Region, partition, or global) of the DNS queries that this record set's answers apply to.",
+		//	  "properties": {
+		//	    "LocationId": {
+		//	      "description": "The ID of the location, for example an Availability Zone ID such as use1-az1, or a Region such as us-east-1.",
+		//	      "maxLength": 64,
+		//	      "minLength": 1,
+		//	      "type": "string"
+		//	    },
+		//	    "LocationType": {
+		//	      "description": "The type of the source location that the record set's answers apply to.",
+		//	      "enum": [
+		//	        "AvailabilityZone",
+		//	        "AvailabilityZoneGroup",
+		//	        "Region",
+		//	        "Partition",
+		//	        "Global"
+		//	      ],
+		//	      "type": "string"
+		//	    }
+		//	  },
+		//	  "required": [
+		//	    "LocationType",
+		//	    "LocationId"
+		//	  ],
+		//	  "type": "object"
+		//	}
+		"az_affinity": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: LocationId
+				"location_id": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Description: "The ID of the location, for example an Availability Zone ID such as use1-az1, or a Region such as us-east-1.",
+					Optional:    true,
+					Computed:    true,
+					Validators: []validator.String{ /*START VALIDATORS*/
+						stringvalidator.UTF8LengthBetween(1, 64),
+						fwvalidators.NotNullString(),
+					}, /*END VALIDATORS*/
+					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+						stringplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+				// Property: LocationType
+				"location_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Description: "The type of the source location that the record set's answers apply to.",
+					Optional:    true,
+					Computed:    true,
+					Validators: []validator.String{ /*START VALIDATORS*/
+						stringvalidator.OneOf(
+							"AvailabilityZone",
+							"AvailabilityZoneGroup",
+							"Region",
+							"Partition",
+							"Global",
+						),
+						fwvalidators.NotNullString(),
+					}, /*END VALIDATORS*/
+					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+						stringplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Description: "AZ affinity resource record sets only: the source location (Availability Zone, Availability Zone group, Region, partition, or global) of the DNS queries that this record set's answers apply to.",
+			Optional:    true,
+			Computed:    true,
+			PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+				objectplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
 		// Property: AliasTarget
 		// CloudFormation resource type schema:
 		//
@@ -73,7 +146,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthAtMost(1024),
+						stringvalidator.UTF8LengthAtMost(1024),
 						fwvalidators.NotNullString(),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -96,7 +169,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthAtMost(44),
+						stringvalidator.UTF8LengthAtMost(44),
 						fwvalidators.NotNullString(),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -158,7 +231,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthBetween(1, 16),
+						stringvalidator.UTF8LengthBetween(1, 16),
 						stringvalidator.RegexMatches(regexp.MustCompile("[0-9A-Za-z_\\-\\*]+"), ""),
 						fwvalidators.NotNullString(),
 					}, /*END VALIDATORS*/
@@ -187,7 +260,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(256),
+				stringvalidator.UTF8LengthAtMost(256),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -267,7 +340,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthBetween(2, 2),
+						stringvalidator.UTF8LengthBetween(2, 2),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 						stringplanmodifier.UseStateForUnknown(),
@@ -279,7 +352,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthBetween(1, 2),
+						stringvalidator.UTF8LengthBetween(1, 2),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 						stringplanmodifier.UseStateForUnknown(),
@@ -291,7 +364,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthBetween(1, 3),
+						stringvalidator.UTF8LengthBetween(1, 3),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 						stringplanmodifier.UseStateForUnknown(),
@@ -318,7 +391,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(64),
+				stringvalidator.UTF8LengthAtMost(64),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -337,7 +410,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(44),
+				stringvalidator.UTF8LengthAtMost(44),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -357,7 +430,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(256),
+				stringvalidator.UTF8LengthAtMost(256),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -392,7 +465,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 			Description: "The name of the record that you want to create, update, or delete.",
 			Required:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(1024),
+				stringvalidator.UTF8LengthAtMost(1024),
 			}, /*END VALIDATORS*/
 		}, /*END ATTRIBUTE*/
 		// Property: Region
@@ -431,7 +504,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.UniqueValues(),
 				listvalidator.ValueStringsAre(
-					stringvalidator.LengthAtMost(4000),
+					stringvalidator.UTF8LengthAtMost(4000),
 				),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -452,7 +525,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(0, 128),
+				stringvalidator.UTF8LengthBetween(0, 128),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -545,6 +618,7 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 	opts = opts.IsGlobalResourceType(true)
 	opts = opts.WithAttributeNameMap(map[string]string{
 		"alias_target":           "AliasTarget",
+		"az_affinity":            "AZAffinity",
 		"cidr_routing_config":    "CidrRoutingConfig",
 		"collection_id":          "CollectionId",
 		"comment":                "Comment",
@@ -557,7 +631,9 @@ func recordSetResource(ctx context.Context) (resource.Resource, error) {
 		"health_check_id":        "HealthCheckId",
 		"hosted_zone_id":         "HostedZoneId",
 		"hosted_zone_name":       "HostedZoneName",
+		"location_id":            "LocationId",
 		"location_name":          "LocationName",
+		"location_type":          "LocationType",
 		"multi_value_answer":     "MultiValueAnswer",
 		"name":                   "Name",
 		"region":                 "Region",

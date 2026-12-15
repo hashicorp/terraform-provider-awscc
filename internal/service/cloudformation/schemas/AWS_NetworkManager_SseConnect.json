@@ -1,0 +1,204 @@
+{
+  "typeName": "AWS::NetworkManager::SseConnect",
+  "description": "Resource Type definition for AWS::NetworkManager::SseConnect",
+  "properties": {
+    "Description": {
+      "type": "string",
+      "pattern": "^[\\s\\S]*$",
+      "minLength": 0,
+      "maxLength": 256
+    },
+    "SseRegions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/SseRegion"
+      },
+      "minItems": 2,
+      "maxItems": 30
+    },
+    "SseVendor": {
+      "type": "string",
+      "enum": [
+        "CISCO",
+        "PALO_ALTO",
+        "NETSKOPE",
+        "VERSA",
+        "MOCK"
+      ]
+    },
+    "SseLicenseModel": {
+      "type": "string",
+      "enum": [
+        "BRING_YOUR_OWN_LICENSE",
+        "AWS_MARKETPLACE"
+      ]
+    },
+    "SseConnectArn": {
+      "type": "string",
+      "pattern": "^arn:aws[a-z-]*:networkmanager::[0-9]{12}:sse-connect/sse-connect-[0-9a-f]{8,17}$",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "State": {
+      "type": "string",
+      "enum": [
+        "CREATING",
+        "AVAILABLE",
+        "UPDATING",
+        "FAILED",
+        "DELETING",
+        "DELETED"
+      ]
+    },
+    "PartnerLinkStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "LINKED",
+        "NOT_LINKED"
+      ]
+    },
+    "CreatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "Tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "insertionOrder": false,
+      "description": "An array of key-value pairs to apply to this resource.",
+      "items": {
+        "$ref": "#/definitions/Tag"
+      }
+    },
+    "SseConnectId": {
+      "type": "string",
+      "pattern": "^sse-connect-[0-9a-f]{8,17}$",
+      "minLength": 1,
+      "maxLength": 50
+    },
+    "Arn": {
+      "type": "string",
+      "description": "The Amazon Resource Name (ARN) of the resource.",
+      "pattern": "^arn:aws(?:-[a-z]+)*:networkmanager::[0-9]{12}:sse-connect/(?:sse-connect-[0-9a-f]{8,17})$"
+    }
+  },
+  "definitions": {
+    "SseRegion": {
+      "type": "object",
+      "description": "A region participating in an SSE connect and its per-region peer health status.",
+      "properties": {
+        "RegionName": {
+          "type": "string",
+          "pattern": "^[\\s\\S]*$",
+          "minLength": 1,
+          "maxLength": 63
+        }
+      },
+      "required": [
+        "RegionName"
+      ],
+      "additionalProperties": false
+    },
+    "Tag": {
+      "type": "object",
+      "description": "A key-value pair to associate with a resource.",
+      "properties": {
+        "Key": {
+          "type": "string",
+          "description": "The key name of the tag.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "Value": {
+          "type": "string",
+          "description": "The value for the tag.",
+          "minLength": 0,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "primaryIdentifier": [
+    "/properties/Arn"
+  ],
+  "additionalIdentifiers": [
+    [
+      "/properties/SseConnectId"
+    ]
+  ],
+  "required": [
+    "SseRegions",
+    "SseVendor"
+  ],
+  "readOnlyProperties": [
+    "/properties/SseConnectArn",
+    "/properties/State",
+    "/properties/PartnerLinkStatus",
+    "/properties/CreatedAt",
+    "/properties/SseConnectId",
+    "/properties/Arn"
+  ],
+  "writeOnlyProperties": [
+    "/properties/SseLicenseModel"
+  ],
+  "createOnlyProperties": [
+    "/properties/SseVendor",
+    "/properties/SseLicenseModel"
+  ],
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "networkmanager:ListTagsForResource",
+      "networkmanager:TagResource",
+      "networkmanager:UntagResource"
+    ]
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "iam:CreateServiceLinkedRole",
+        "networkmanager:CreateSseConnect",
+        "networkmanager:GetSseConnect",
+        "networkmanager:TagResource"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "networkmanager:GetSseConnect",
+        "networkmanager:ListTagsForResource"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "networkmanager:GetSseConnect",
+        "networkmanager:ListTagsForResource",
+        "networkmanager:TagResource",
+        "networkmanager:UntagResource",
+        "networkmanager:UpdateSseConnect"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "networkmanager:DeleteSseConnect",
+        "networkmanager:GetSseConnect",
+        "networkmanager:ListTagsForResource"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "networkmanager:ListSseConnects"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

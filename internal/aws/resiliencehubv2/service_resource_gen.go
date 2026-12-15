@@ -72,7 +72,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 1000),
+							stringvalidator.UTF8LengthBetween(1, 1000),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -226,10 +226,50 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(615),
+				stringvalidator.UTF8LengthAtMost(615),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: DevOpsAgentConfiguration
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "additionalProperties": false,
+		//	  "description": "Links the service to an AWS DevOps Agent Agent Space. Provide AgentSpaceArn to connect the service; omit this property to leave an existing link unchanged. The DevOps Agent integration is governed by the service's resilience policy and operates in analysis-only mode.",
+		//	  "properties": {
+		//	    "AgentSpaceArn": {
+		//	      "description": "The ARN of the DevOps Agent Agent Space to link to this service.",
+		//	      "pattern": "",
+		//	      "type": "string"
+		//	    }
+		//	  },
+		//	  "required": [
+		//	    "AgentSpaceArn"
+		//	  ],
+		//	  "type": "object"
+		//	}
+		"dev_ops_agent_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: AgentSpaceArn
+				"agent_space_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Description: "The ARN of the DevOps Agent Agent Space to link to this service.",
+					Optional:    true,
+					Computed:    true,
+					Validators: []validator.String{ /*START VALIDATORS*/
+						fwvalidators.NotNullString(),
+					}, /*END VALIDATORS*/
+					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+						stringplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Description: "Links the service to an AWS DevOps Agent Agent Space. Provide AgentSpaceArn to connect the service; omit this property to leave an existing link unchanged. The DevOps Agent integration is governed by the service's resilience policy and operates in analysis-only mode.",
+			Optional:    true,
+			Computed:    true,
+			PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+				objectplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
 		// Property: EffectivePolicyValues
@@ -675,7 +715,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 															Optional:    true,
 															Computed:    true,
 															Validators: []validator.String{ /*START VALIDATORS*/
-																stringvalidator.LengthBetween(1, 317),
+																stringvalidator.UTF8LengthBetween(1, 317),
 																stringvalidator.RegexMatches(regexp.MustCompile("^([a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?/)?[a-zA-Z0-9]([-a-zA-Z0-9_.]{0,61}[a-zA-Z0-9])?$"), ""),
 																fwvalidators.NotNullString(),
 															}, /*END VALIDATORS*/
@@ -710,7 +750,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 															Validators: []validator.List{ /*START VALIDATORS*/
 																listvalidator.SizeBetween(1, 20),
 																listvalidator.ValueStringsAre(
-																	stringvalidator.LengthBetween(0, 63),
+																	stringvalidator.UTF8LengthBetween(0, 63),
 																),
 															}, /*END VALIDATORS*/
 															PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -782,7 +822,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.String{ /*START VALIDATORS*/
-												stringvalidator.LengthBetween(1, 128),
+												stringvalidator.UTF8LengthBetween(1, 128),
 												fwvalidators.NotNullString(),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -865,7 +905,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 2048),
+				stringvalidator.UTF8LengthBetween(1, 2048),
 				stringvalidator.RegexMatches(regexp.MustCompile("^((arn:aws(-[^:]+)?:kms:[a-zA-Z0-9-]*:[0-9]{12}:((key/[a-zA-Z0-9-]{36})|(alias/[a-zA-Z0-9-_/]+)))|([a-zA-Z0-9-]{36})|(alias/[a-zA-Z0-9-_/]+))$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -947,7 +987,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthBetween(20, 2048),
+									stringvalidator.UTF8LengthBetween(20, 2048),
 									stringvalidator.RegexMatches(regexp.MustCompile("^arn:(aws|aws-cn|aws-iso|aws-iso-[a-z]{1}|aws-us-gov):iam::[0-9]{12}:role\\/(([^\\/][\\x21-\\x7E]+\\/){1,511})?[A-Za-z0-9_+=,.@-]{1,64}$"), ""),
 									fwvalidators.NotNullString(),
 								}, /*END VALIDATORS*/
@@ -1127,7 +1167,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 										Optional:    true,
 										Computed:    true,
 										Validators: []validator.String{ /*START VALIDATORS*/
-											stringvalidator.LengthBetween(3, 512),
+											stringvalidator.UTF8LengthBetween(3, 512),
 											stringvalidator.RegexMatches(regexp.MustCompile("^(s3://)?[a-z0-9][a-z0-9.-]{1,61}[a-z0-9](/.*)?$"), ""),
 											fwvalidators.NotNullString(),
 										}, /*END VALIDATORS*/
@@ -1221,7 +1261,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1234,7 +1274,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 256),
+							stringvalidator.UTF8LengthBetween(0, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1298,56 +1338,58 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		})
 
 	opts = opts.WithAttributeNameMap(map[string]string{
-		"assertions":               "Assertions",
-		"associated_systems":       "AssociatedSystems",
-		"availability_slo":         "AvailabilitySlo",
-		"bucket_owner":             "BucketOwner",
-		"bucket_path":              "BucketPath",
-		"cfn_stack_arn":            "CfnStackArn",
-		"cluster_arn":              "ClusterArn",
-		"created_at":               "CreatedAt",
-		"cross_account_role_arn":   "CrossAccountRoleArn",
-		"cross_account_role_arns":  "CrossAccountRoleArns",
-		"dependency_discovery":     "DependencyDiscovery",
-		"description":              "Description",
-		"design_file_s3_url":       "DesignFileS3Url",
-		"effective_policy_values":  "EffectivePolicyValues",
-		"eks":                      "Eks",
-		"external_id":              "ExternalId",
-		"input_sources":            "InputSources",
-		"invoker_role_name":        "InvokerRoleName",
-		"key":                      "Key",
-		"kms_key_id":               "KmsKeyId",
-		"label_selector":           "LabelSelector",
-		"match_expressions":        "MatchExpressions",
-		"match_labels":             "MatchLabels",
-		"multi_az_dr_approach":     "MultiAzDrApproach",
-		"multi_az_rpo":             "MultiAzRpo",
-		"multi_az_rto":             "MultiAzRto",
-		"multi_region_dr_approach": "MultiRegionDrApproach",
-		"multi_region_rpo":         "MultiRegionRpo",
-		"multi_region_rto":         "MultiRegionRto",
-		"name":                     "Name",
-		"namespaces":               "Namespaces",
-		"operator":                 "Operator",
-		"permission_model":         "PermissionModel",
-		"policy_arn":               "PolicyArn",
-		"policy_name":              "PolicyName",
-		"regions":                  "Regions",
-		"report_configuration":     "ReportConfiguration",
-		"report_output":            "ReportOutput",
-		"resource_configuration":   "ResourceConfiguration",
-		"resource_tags":            "ResourceTags",
-		"s3":                       "S3",
-		"service_arn":              "ServiceArn",
-		"system_arn":               "SystemArn",
-		"tags":                     "Tags",
-		"text":                     "Text",
-		"tf_state_file_url":        "TfStateFileUrl",
-		"updated_at":               "UpdatedAt",
-		"user_journey_ids":         "UserJourneyIds",
-		"value":                    "Value",
-		"values":                   "Values",
+		"agent_space_arn":             "AgentSpaceArn",
+		"assertions":                  "Assertions",
+		"associated_systems":          "AssociatedSystems",
+		"availability_slo":            "AvailabilitySlo",
+		"bucket_owner":                "BucketOwner",
+		"bucket_path":                 "BucketPath",
+		"cfn_stack_arn":               "CfnStackArn",
+		"cluster_arn":                 "ClusterArn",
+		"created_at":                  "CreatedAt",
+		"cross_account_role_arn":      "CrossAccountRoleArn",
+		"cross_account_role_arns":     "CrossAccountRoleArns",
+		"dependency_discovery":        "DependencyDiscovery",
+		"description":                 "Description",
+		"design_file_s3_url":          "DesignFileS3Url",
+		"dev_ops_agent_configuration": "DevOpsAgentConfiguration",
+		"effective_policy_values":     "EffectivePolicyValues",
+		"eks":                         "Eks",
+		"external_id":                 "ExternalId",
+		"input_sources":               "InputSources",
+		"invoker_role_name":           "InvokerRoleName",
+		"key":                         "Key",
+		"kms_key_id":                  "KmsKeyId",
+		"label_selector":              "LabelSelector",
+		"match_expressions":           "MatchExpressions",
+		"match_labels":                "MatchLabels",
+		"multi_az_dr_approach":        "MultiAzDrApproach",
+		"multi_az_rpo":                "MultiAzRpo",
+		"multi_az_rto":                "MultiAzRto",
+		"multi_region_dr_approach":    "MultiRegionDrApproach",
+		"multi_region_rpo":            "MultiRegionRpo",
+		"multi_region_rto":            "MultiRegionRto",
+		"name":                        "Name",
+		"namespaces":                  "Namespaces",
+		"operator":                    "Operator",
+		"permission_model":            "PermissionModel",
+		"policy_arn":                  "PolicyArn",
+		"policy_name":                 "PolicyName",
+		"regions":                     "Regions",
+		"report_configuration":        "ReportConfiguration",
+		"report_output":               "ReportOutput",
+		"resource_configuration":      "ResourceConfiguration",
+		"resource_tags":               "ResourceTags",
+		"s3":                          "S3",
+		"service_arn":                 "ServiceArn",
+		"system_arn":                  "SystemArn",
+		"tags":                        "Tags",
+		"text":                        "Text",
+		"tf_state_file_url":           "TfStateFileUrl",
+		"updated_at":                  "UpdatedAt",
+		"user_journey_ids":            "UserJourneyIds",
+		"value":                       "Value",
+		"values":                      "Values",
 	})
 
 	opts = opts.WithWriteOnlyPropertyPaths([]string{

@@ -50,7 +50,7 @@ func tLSInspectionConfigurationResource(ctx context.Context) (resource.Resource,
 			Optional: true,
 			Computed: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 512),
+				stringvalidator.UTF8LengthBetween(1, 512),
 				stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -102,6 +102,15 @@ func tLSInspectionConfigurationResource(ctx context.Context) (resource.Resource,
 		//	            "items": {
 		//	              "additionalProperties": false,
 		//	              "properties": {
+		//	                "DeploymentMode": {
+		//	                  "description": "Which firewall traffic the scope applies to. TRANSPARENT_FIREWALL_ONLY applies it to traffic the firewall inspects transparently, EXPLICIT_PROXY_ONLY to traffic sent to a proxy-mode firewall's proxy, and ALL to both. If you don't specify it, the scope applies to both (ALL).",
+		//	                  "enum": [
+		//	                    "TRANSPARENT_FIREWALL_ONLY",
+		//	                    "EXPLICIT_PROXY_ONLY",
+		//	                    "ALL"
+		//	                  ],
+		//	                  "type": "string"
+		//	                },
 		//	                "DestinationPorts": {
 		//	                  "insertionOrder": true,
 		//	                  "items": {
@@ -247,7 +256,7 @@ func tLSInspectionConfigurationResource(ctx context.Context) (resource.Resource,
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthBetween(1, 256),
+									stringvalidator.UTF8LengthBetween(1, 256),
 									stringvalidator.RegexMatches(regexp.MustCompile("^(arn:aws.*)$"), ""),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -298,6 +307,22 @@ func tLSInspectionConfigurationResource(ctx context.Context) (resource.Resource,
 							"scopes": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
 								NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
 									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: DeploymentMode
+										"deployment_mode": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "Which firewall traffic the scope applies to. TRANSPARENT_FIREWALL_ONLY applies it to traffic the firewall inspects transparently, EXPLICIT_PROXY_ONLY to traffic sent to a proxy-mode firewall's proxy, and ALL to both. If you don't specify it, the scope applies to both (ALL).",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												stringvalidator.OneOf(
+													"TRANSPARENT_FIREWALL_ONLY",
+													"EXPLICIT_PROXY_ONLY",
+													"ALL",
+												),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
 										// Property: DestinationPorts
 										"destination_ports": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
 											NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
@@ -343,7 +368,7 @@ func tLSInspectionConfigurationResource(ctx context.Context) (resource.Resource,
 														Optional: true,
 														Computed: true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(1, 255),
+															stringvalidator.UTF8LengthBetween(1, 255),
 															stringvalidator.RegexMatches(regexp.MustCompile("^([a-fA-F\\d:\\.]+/\\d{1,3})$"), ""),
 															fwvalidators.NotNullString(),
 														}, /*END VALIDATORS*/
@@ -418,7 +443,7 @@ func tLSInspectionConfigurationResource(ctx context.Context) (resource.Resource,
 														Optional: true,
 														Computed: true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(1, 255),
+															stringvalidator.UTF8LengthBetween(1, 255),
 															stringvalidator.RegexMatches(regexp.MustCompile("^([a-fA-F\\d:\\.]+/\\d{1,3})$"), ""),
 															fwvalidators.NotNullString(),
 														}, /*END VALIDATORS*/
@@ -452,7 +477,7 @@ func tLSInspectionConfigurationResource(ctx context.Context) (resource.Resource,
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.String{ /*START VALIDATORS*/
-												stringvalidator.LengthBetween(1, 256),
+												stringvalidator.UTF8LengthBetween(1, 256),
 												stringvalidator.RegexMatches(regexp.MustCompile("^(arn:aws.*)$"), ""),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -522,7 +547,7 @@ func tLSInspectionConfigurationResource(ctx context.Context) (resource.Resource,
 		"tls_inspection_configuration_name": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Required: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 128),
+				stringvalidator.UTF8LengthBetween(1, 128),
 				stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9-]+$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -567,7 +592,7 @@ func tLSInspectionConfigurationResource(ctx context.Context) (resource.Resource,
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
@@ -580,7 +605,7 @@ func tLSInspectionConfigurationResource(ctx context.Context) (resource.Resource,
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 255),
+							stringvalidator.UTF8LengthBetween(0, 255),
 							stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
@@ -628,6 +653,7 @@ func tLSInspectionConfigurationResource(ctx context.Context) (resource.Resource,
 		"address_definition":                  "AddressDefinition",
 		"certificate_authority_arn":           "CertificateAuthorityArn",
 		"check_certificate_revocation_status": "CheckCertificateRevocationStatus",
+		"deployment_mode":                     "DeploymentMode",
 		"description":                         "Description",
 		"destination_ports":                   "DestinationPorts",
 		"destinations":                        "Destinations",

@@ -44,7 +44,7 @@ func workerConfigurationResource(ctx context.Context) (resource.Resource, error)
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(1024),
+				stringvalidator.UTF8LengthAtMost(1024),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -64,7 +64,7 @@ func workerConfigurationResource(ctx context.Context) (resource.Resource, error)
 			Description: "The name of the worker configuration.",
 			Required:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 128),
+				stringvalidator.UTF8LengthBetween(1, 128),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.RequiresReplace(),
@@ -135,7 +135,7 @@ func workerConfigurationResource(ctx context.Context) (resource.Resource, error)
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -147,7 +147,7 @@ func workerConfigurationResource(ctx context.Context) (resource.Resource, error)
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthAtMost(256),
+							stringvalidator.UTF8LengthAtMost(256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -168,7 +168,7 @@ func workerConfigurationResource(ctx context.Context) (resource.Resource, error)
 		//
 		//	{
 		//	  "description": "The Amazon Resource Name (ARN) of the custom configuration.",
-		//	  "pattern": "arn:(aws|aws-us-gov|aws-cn):kafkaconnect:.*",
+		//	  "pattern": "arn:(aws|aws-us-gov|aws-cn|aws-eusc):kafkaconnect:.*",
 		//	  "type": "string"
 		//	}
 		"worker_configuration_arn": schema.StringAttribute{ /*START ATTRIBUTE*/

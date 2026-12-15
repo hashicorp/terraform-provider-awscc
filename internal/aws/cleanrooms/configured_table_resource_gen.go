@@ -59,7 +59,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeBetween(1, 100),
 				listvalidator.ValueStringsAre(
-					stringvalidator.LengthAtMost(128),
+					stringvalidator.UTF8LengthAtMost(128),
 					stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
 				),
 			}, /*END VALIDATORS*/
@@ -559,7 +559,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 															Validators: []validator.List{ /*START VALIDATORS*/
 																listvalidator.SizeAtLeast(1),
 																listvalidator.ValueStringsAre(
-																	stringvalidator.LengthBetween(1, 127),
+																	stringvalidator.UTF8LengthBetween(1, 127),
 																	stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
 																),
 																fwvalidators.NotNullList(),
@@ -626,7 +626,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 												Computed:    true,
 												Validators: []validator.List{ /*START VALIDATORS*/
 													listvalidator.ValueStringsAre(
-														stringvalidator.LengthBetween(1, 127),
+														stringvalidator.UTF8LengthBetween(1, 127),
 														stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
 													),
 													fwvalidators.NotNullList(),
@@ -643,7 +643,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 												Computed:    true,
 												Validators: []validator.List{ /*START VALIDATORS*/
 													listvalidator.ValueStringsAre(
-														stringvalidator.LengthBetween(1, 127),
+														stringvalidator.UTF8LengthBetween(1, 127),
 														stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
 													),
 													fwvalidators.NotNullList(),
@@ -675,7 +675,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 															Optional: true,
 															Computed: true,
 															Validators: []validator.String{ /*START VALIDATORS*/
-																stringvalidator.LengthBetween(1, 127),
+																stringvalidator.UTF8LengthBetween(1, 127),
 																stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
 																fwvalidators.NotNullString(),
 															}, /*END VALIDATORS*/
@@ -815,7 +815,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 															Validators: []validator.List{ /*START VALIDATORS*/
 																listvalidator.SizeBetween(1, 1),
 																listvalidator.ValueStringsAre(
-																	stringvalidator.LengthBetween(1, 127),
+																	stringvalidator.UTF8LengthBetween(1, 127),
 																	stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
 																),
 																fwvalidators.NotNullList(),
@@ -858,7 +858,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 																		Optional: true,
 																		Computed: true,
 																		Validators: []validator.String{ /*START VALIDATORS*/
-																			stringvalidator.LengthBetween(1, 127),
+																			stringvalidator.UTF8LengthBetween(1, 127),
 																			stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
 																			fwvalidators.NotNullString(),
 																		}, /*END VALIDATORS*/
@@ -909,7 +909,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 												Validators: []validator.List{ /*START VALIDATORS*/
 													listvalidator.SizeAtLeast(0),
 													listvalidator.ValueStringsAre(
-														stringvalidator.LengthBetween(0, 200),
+														stringvalidator.UTF8LengthBetween(0, 200),
 														stringvalidator.RegexMatches(regexp.MustCompile("(ANY_QUERY|ANY_JOB|arn:[\\w]{3}:cleanrooms:[\\w]{2}-[\\w]{4,9}-[\\d]:[\\d]{12}:membership/[\\d\\w-]+/analysistemplate/[\\d\\w-]+)"), ""),
 													),
 													fwvalidators.NotNullList(),
@@ -927,7 +927,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 												Validators: []validator.List{ /*START VALIDATORS*/
 													listvalidator.SizeAtLeast(0),
 													listvalidator.ValueStringsAre(
-														stringvalidator.LengthBetween(12, 12),
+														stringvalidator.UTF8LengthBetween(12, 12),
 														stringvalidator.RegexMatches(regexp.MustCompile("\\d+"), ""),
 													),
 												}, /*END VALIDATORS*/
@@ -946,7 +946,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 														Computed:    true,
 														Validators: []validator.List{ /*START VALIDATORS*/
 															listvalidator.ValueStringsAre(
-																stringvalidator.LengthBetween(1, 127),
+																stringvalidator.UTF8LengthBetween(1, 127),
 																stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
 															),
 															fwvalidators.NotNullList(),
@@ -963,7 +963,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 														Computed:    true,
 														Validators: []validator.List{ /*START VALIDATORS*/
 															listvalidator.ValueStringsAre(
-																stringvalidator.LengthBetween(1, 127),
+																stringvalidator.UTF8LengthBetween(1, 127),
 																stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
 															),
 															fwvalidators.NotNullList(),
@@ -1026,7 +1026,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 												Validators: []validator.List{ /*START VALIDATORS*/
 													listvalidator.SizeAtLeast(0),
 													listvalidator.ValueStringsAre(
-														stringvalidator.LengthBetween(1, 127),
+														stringvalidator.UTF8LengthBetween(1, 127),
 														stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
 													),
 												}, /*END VALIDATORS*/
@@ -1087,7 +1087,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 												Validators: []validator.List{ /*START VALIDATORS*/
 													listvalidator.SizeAtLeast(1),
 													listvalidator.ValueStringsAre(
-														stringvalidator.LengthBetween(1, 127),
+														stringvalidator.UTF8LengthBetween(1, 127),
 														stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
 													),
 													fwvalidators.NotNullList(),
@@ -1104,7 +1104,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 												Computed:    true,
 												Validators: []validator.List{ /*START VALIDATORS*/
 													listvalidator.ValueStringsAre(
-														stringvalidator.LengthBetween(1, 127),
+														stringvalidator.UTF8LengthBetween(1, 127),
 														stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
 													),
 													fwvalidators.NotNullList(),
@@ -1209,7 +1209,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 			Optional: true,
 			Computed: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(255),
+				stringvalidator.UTF8LengthAtMost(255),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -1227,7 +1227,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 		"name": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Required: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 100),
+				stringvalidator.UTF8LengthBetween(1, 100),
 			}, /*END VALIDATORS*/
 		}, /*END ATTRIBUTE*/
 		// Property: SelectedAnalysisMethods
@@ -1335,6 +1335,63 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 		//	        "DatabaseName",
 		//	        "TableName",
 		//	        "WorkGroup"
+		//	      ],
+		//	      "type": "object"
+		//	    },
+		//	    "Databricks": {
+		//	      "additionalProperties": false,
+		//	      "properties": {
+		//	        "ConnectionType": {
+		//	          "properties": {
+		//	            "DeltaSharing": {
+		//	              "additionalProperties": false,
+		//	              "properties": {
+		//	                "DeltaShareEndpoint": {
+		//	                  "maxLength": 1024,
+		//	                  "minLength": 10,
+		//	                  "pattern": "^https://(?:[a-zA-Z0-9.-]+\\.cloud\\.databricks\\.com/api/2\\.0/delta-sharing|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.opensharing\\.[a-z0-9-]+\\.cloud\\.databricks\\.com/api/2\\.0/opensharing)/metastores/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/recipients/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+		//	                  "type": "string"
+		//	                },
+		//	                "ShareName": {
+		//	                  "maxLength": 255,
+		//	                  "minLength": 1,
+		//	                  "pattern": "^[\\p{L}\\p{M}\\p{N}\\p{Pc}\\p{Pd}]+$",
+		//	                  "type": "string"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "DeltaShareEndpoint",
+		//	                "ShareName"
+		//	              ],
+		//	              "type": "object"
+		//	            }
+		//	          },
+		//	          "type": "object"
+		//	        },
+		//	        "SchemaName": {
+		//	          "maxLength": 255,
+		//	          "minLength": 1,
+		//	          "pattern": "^[\\p{L}\\p{M}\\p{N}\\p{Pc}\\p{Pd}]+$",
+		//	          "type": "string"
+		//	        },
+		//	        "TableName": {
+		//	          "maxLength": 255,
+		//	          "minLength": 1,
+		//	          "pattern": "^[\\p{L}\\p{M}\\p{N}\\p{Pc}\\p{Pd}]+$",
+		//	          "type": "string"
+		//	        },
+		//	        "WorkspaceUrl": {
+		//	          "maxLength": 256,
+		//	          "minLength": 10,
+		//	          "pattern": "^https://[a-zA-Z0-9.-]+\\.cloud\\.databricks\\.com/?$",
+		//	          "type": "string"
+		//	        }
+		//	      },
+		//	      "required": [
+		//	        "ConnectionType",
+		//	        "SchemaName",
+		//	        "TableName",
+		//	        "WorkspaceUrl"
 		//	      ],
 		//	      "type": "object"
 		//	    },
@@ -1475,7 +1532,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(1, 64),
+								stringvalidator.UTF8LengthBetween(1, 64),
 								stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9_-]+$"), ""),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1487,7 +1544,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthAtMost(128),
+								stringvalidator.UTF8LengthAtMost(128),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1499,7 +1556,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(8, 1024),
+								stringvalidator.UTF8LengthBetween(8, 1024),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 								stringplanmodifier.UseStateForUnknown(),
@@ -1554,7 +1611,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthAtMost(128),
+								stringvalidator.UTF8LengthAtMost(128),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1566,7 +1623,105 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(1, 128),
+								stringvalidator.UTF8LengthBetween(1, 128),
+								fwvalidators.NotNullString(),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+								stringplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Optional: true,
+					Computed: true,
+					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+						objectplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+				// Property: Databricks
+				"databricks": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: ConnectionType
+						"connection_type": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: DeltaSharing
+								"delta_sharing": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: DeltaShareEndpoint
+										"delta_share_endpoint": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Optional: true,
+											Computed: true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												stringvalidator.UTF8LengthBetween(10, 1024),
+												stringvalidator.RegexMatches(regexp.MustCompile("^https://(?:[a-zA-Z0-9.-]+\\.cloud\\.databricks\\.com/api/2\\.0/delta-sharing|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.opensharing\\.[a-z0-9-]+\\.cloud\\.databricks\\.com/api/2\\.0/opensharing)/metastores/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/recipients/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"), ""),
+												fwvalidators.NotNullString(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: ShareName
+										"share_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Optional: true,
+											Computed: true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												stringvalidator.UTF8LengthBetween(1, 255),
+												stringvalidator.RegexMatches(regexp.MustCompile("^[\\p{L}\\p{M}\\p{N}\\p{Pc}\\p{Pd}]+$"), ""),
+												fwvalidators.NotNullString(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Optional: true,
+									Computed: true,
+									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+										objectplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Optional: true,
+							Computed: true,
+							Validators: []validator.Object{ /*START VALIDATORS*/
+								fwvalidators.NotNullObject(),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: SchemaName
+						"schema_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Optional: true,
+							Computed: true,
+							Validators: []validator.String{ /*START VALIDATORS*/
+								stringvalidator.UTF8LengthBetween(1, 255),
+								stringvalidator.RegexMatches(regexp.MustCompile("^[\\p{L}\\p{M}\\p{N}\\p{Pc}\\p{Pd}]+$"), ""),
+								fwvalidators.NotNullString(),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+								stringplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: TableName
+						"table_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Optional: true,
+							Computed: true,
+							Validators: []validator.String{ /*START VALIDATORS*/
+								stringvalidator.UTF8LengthBetween(1, 255),
+								stringvalidator.RegexMatches(regexp.MustCompile("^[\\p{L}\\p{M}\\p{N}\\p{Pc}\\p{Pd}]+$"), ""),
+								fwvalidators.NotNullString(),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+								stringplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: WorkspaceUrl
+						"workspace_url": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Optional: true,
+							Computed: true,
+							Validators: []validator.String{ /*START VALIDATORS*/
+								stringvalidator.UTF8LengthBetween(10, 256),
+								stringvalidator.RegexMatches(regexp.MustCompile("^https://[a-zA-Z0-9.-]+\\.cloud\\.databricks\\.com/?$"), ""),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1588,7 +1743,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthAtMost(128),
+								stringvalidator.UTF8LengthAtMost(128),
 								stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9_](([a-zA-Z0-9_ ]+-)*([a-zA-Z0-9_ ]+))?$"), ""),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
@@ -1645,7 +1800,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthAtMost(128),
+								stringvalidator.UTF8LengthAtMost(128),
 								stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9_](([a-zA-Z0-9_ ]+-)*([a-zA-Z0-9_ ]+))?$"), ""),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
@@ -1668,7 +1823,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(3, 256),
+								stringvalidator.UTF8LengthBetween(3, 256),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1680,7 +1835,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(1, 256),
+								stringvalidator.UTF8LengthBetween(1, 256),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1692,7 +1847,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(1, 256),
+								stringvalidator.UTF8LengthBetween(1, 256),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1704,7 +1859,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthAtMost(256),
+								stringvalidator.UTF8LengthAtMost(256),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1716,7 +1871,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(1, 256),
+								stringvalidator.UTF8LengthBetween(1, 256),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1735,7 +1890,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{ /*START VALIDATORS*/
-													stringvalidator.LengthAtMost(128),
+													stringvalidator.UTF8LengthAtMost(128),
 													fwvalidators.NotNullString(),
 												}, /*END VALIDATORS*/
 												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1747,7 +1902,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{ /*START VALIDATORS*/
-													stringvalidator.LengthAtMost(255),
+													stringvalidator.UTF8LengthAtMost(255),
 													fwvalidators.NotNullString(),
 												}, /*END VALIDATORS*/
 												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1823,7 +1978,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1835,7 +1990,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 256),
+							stringvalidator.UTF8LengthBetween(1, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1902,8 +2057,12 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 		"columns":                            "Columns",
 		"comparison_controls":                "ComparisonControls",
 		"configured_table_identifier":        "ConfiguredTableIdentifier",
+		"connection_type":                    "ConnectionType",
 		"custom":                             "Custom",
 		"database_name":                      "DatabaseName",
+		"databricks":                         "Databricks",
+		"delta_share_endpoint":               "DeltaShareEndpoint",
+		"delta_sharing":                      "DeltaSharing",
 		"description":                        "Description",
 		"differential_privacy":               "DifferentialPrivacy",
 		"dimension_columns":                  "DimensionColumns",
@@ -1929,6 +2088,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 		"schema_name":                        "SchemaName",
 		"secret_arn":                         "SecretArn",
 		"selected_analysis_methods":          "SelectedAnalysisMethods",
+		"share_name":                         "ShareName",
 		"snowflake":                          "Snowflake",
 		"table_name":                         "TableName",
 		"table_reference":                    "TableReference",
@@ -1938,6 +2098,7 @@ func configuredTableResource(ctx context.Context) (resource.Resource, error) {
 		"v1":                                 "V1",
 		"value":                              "Value",
 		"work_group":                         "WorkGroup",
+		"workspace_url":                      "WorkspaceUrl",
 	})
 
 	opts = opts.WithCreateTimeoutInMinutes(0).WithDeleteTimeoutInMinutes(0)

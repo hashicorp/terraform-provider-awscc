@@ -57,7 +57,7 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeBetween(0, 100),
 				listvalidator.ValueStringsAre(
-					stringvalidator.LengthBetween(12, 12),
+					stringvalidator.UTF8LengthBetween(12, 12),
 					stringvalidator.RegexMatches(regexp.MustCompile("^[0-9]{12}$"), ""),
 				),
 			}, /*END VALIDATORS*/
@@ -79,7 +79,7 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(2048),
+				stringvalidator.UTF8LengthAtMost(2048),
 				stringvalidator.RegexMatches(regexp.MustCompile("^(|(https?|ftp):\\/\\/[^\\s/$.?#].[^\\s]*)$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -107,7 +107,7 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeBetween(0, 50),
 				listvalidator.ValueStringsAre(
-					stringvalidator.LengthAtMost(100),
+					stringvalidator.UTF8LengthAtMost(100),
 				),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -127,7 +127,7 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 			Description: "The description for the workload.",
 			Required:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(3, 250),
+				stringvalidator.UTF8LengthBetween(3, 250),
 			}, /*END VALIDATORS*/
 		}, /*END ATTRIBUTE*/
 		// Property: DiscoveryConfig
@@ -257,7 +257,7 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(100),
+				stringvalidator.UTF8LengthAtMost(100),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -276,7 +276,7 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(100),
+				stringvalidator.UTF8LengthAtMost(100),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -300,7 +300,7 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 			Required:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.ValueStringsAre(
-					stringvalidator.LengthBetween(1, 128),
+					stringvalidator.UTF8LengthBetween(1, 128),
 				),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -329,7 +329,7 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.SizeBetween(0, 5),
 				listvalidator.ValueStringsAre(
-					stringvalidator.LengthBetween(3, 25),
+					stringvalidator.UTF8LengthBetween(3, 25),
 				),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -349,10 +349,68 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(2084),
+				stringvalidator.UTF8LengthAtMost(2084),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: PillarPriorities
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The priorities of the pillars, which are used to order items in the improvement plan. Each pillar is represented by its pillar ID.",
+		//	  "items": {
+		//	    "maxLength": 64,
+		//	    "minLength": 1,
+		//	    "type": "string"
+		//	  },
+		//	  "type": "array"
+		//	}
+		"pillar_priorities": schema.ListAttribute{ /*START ATTRIBUTE*/
+			ElementType: types.StringType,
+			Description: "The priorities of the pillars, which are used to order items in the improvement plan. Each pillar is represented by its pillar ID.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.List{ /*START VALIDATORS*/
+				listvalidator.ValueStringsAre(
+					stringvalidator.UTF8LengthBetween(1, 64),
+				),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+				listplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: ProfileArns
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The list of profile ARNs associated with the workload.",
+		//	  "items": {
+		//	    "maxLength": 2084,
+		//	    "minLength": 0,
+		//	    "pattern": "^arn:aws[-a-z]*:wellarchitected:[a-z]{2}(-gov)?-[a-z]+-\\d:\\d{12}:profile/[a-z0-9]+$",
+		//	    "type": "string"
+		//	  },
+		//	  "maxItems": 1,
+		//	  "minItems": 0,
+		//	  "type": "array"
+		//	}
+		"profile_arns": schema.ListAttribute{ /*START ATTRIBUTE*/
+			ElementType: types.StringType,
+			Description: "The list of profile ARNs associated with the workload.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.List{ /*START VALIDATORS*/
+				listvalidator.SizeBetween(0, 1),
+				listvalidator.ValueStringsAre(
+					stringvalidator.UTF8LengthBetween(0, 2084),
+					stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws[-a-z]*:wellarchitected:[a-z]{2}(-gov)?-[a-z]+-\\d:\\d{12}:profile/[a-z0-9]+$"), ""),
+				),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+				listplanmodifier.UseStateForUnknown(),
+				listplanmodifier.RequiresReplaceIfConfigured(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
 		// Property: ReviewOwner
@@ -369,7 +427,7 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(3, 255),
+				stringvalidator.UTF8LengthBetween(3, 255),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -411,7 +469,7 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -423,7 +481,7 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 256),
+							stringvalidator.UTF8LengthBetween(0, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -486,7 +544,7 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 			Description: "The name of the workload.",
 			Required:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(3, 100),
+				stringvalidator.UTF8LengthBetween(3, 100),
 			}, /*END VALIDATORS*/
 		}, /*END ATTRIBUTE*/
 	} /*END SCHEMA*/
@@ -531,6 +589,8 @@ func workloadResource(ctx context.Context) (resource.Resource, error) {
 		"lenses":                             "Lenses",
 		"non_aws_regions":                    "NonAwsRegions",
 		"notes":                              "Notes",
+		"pillar_priorities":                  "PillarPriorities",
+		"profile_arns":                       "ProfileArns",
 		"review_owner":                       "ReviewOwner",
 		"tags":                               "Tags",
 		"trusted_advisor_integration_status": "TrustedAdvisorIntegrationStatus",

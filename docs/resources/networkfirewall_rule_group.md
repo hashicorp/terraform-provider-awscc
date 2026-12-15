@@ -116,8 +116,17 @@ Optional:
 
 Optional:
 
+- `context_sets` (Attributes Map) (see [below for nested schema](#nestedatt--rule_group--rule_variables--context_sets))
 - `ip_sets` (Attributes Map) (see [below for nested schema](#nestedatt--rule_group--rule_variables--ip_sets))
 - `port_sets` (Attributes Map) (see [below for nested schema](#nestedatt--rule_group--rule_variables--port_sets))
+
+<a id="nestedatt--rule_group--rule_variables--context_sets"></a>
+### Nested Schema for `rule_group.rule_variables.context_sets`
+
+Optional:
+
+- `definition` (List of String)
+
 
 <a id="nestedatt--rule_group--rule_variables--ip_sets"></a>
 ### Nested Schema for `rule_group.rule_variables.ip_sets`

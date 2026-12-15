@@ -75,8 +75,16 @@ func stackDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	  "additionalProperties": false,
 		//	  "description": "The configuration for agent access on the stack. If specified, agent access is enabled for the stack.",
 		//	  "properties": {
+		//	    "KmsKeyArn": {
+		//	      "description": "The Amazon Resource Name (ARN) of the customer managed symmetric encryption KMS key that encrypts Replay Session artifacts while WorkSpaces Applications processes them. The key must be in the same Region as the stack, and ReplaySessionEnabled must be true. To remove the key, use AttributesToDelete with the AGENT_ACCESS_CONFIG_KMS_KEY_ARN value.",
+		//	      "type": "string"
+		//	    },
+		//	    "ReplaySessionEnabled": {
+		//	      "description": "Indicates whether Replay Session is enabled for agent sessions. WorkSpaces Applications delivers a video combining session screenshots, a transcript, and a report for each session. Requires the COMPUTER_VISION agent action. Setting this attribute to false also removes the KmsKeyArn value from the stack.",
+		//	      "type": "boolean"
+		//	    },
 		//	    "S3BucketArn": {
-		//	      "description": "The Amazon Resource Name (ARN) of the Amazon S3 bucket where agent screenshots are stored. Required when ScreenshotsUploadEnabled is true.",
+		//	      "description": "The Amazon Resource Name (ARN) of the Amazon S3 bucket where agent screenshots and Replay Session artifacts are stored. Required when ScreenshotsUploadEnabled or ReplaySessionEnabled is true.",
 		//	      "type": "string"
 		//	    },
 		//	    "ScreenImageFormat": {
@@ -130,9 +138,19 @@ func stackDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	}
 		"agent_access_config": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: KmsKeyArn
+				"kms_key_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Description: "The Amazon Resource Name (ARN) of the customer managed symmetric encryption KMS key that encrypts Replay Session artifacts while WorkSpaces Applications processes them. The key must be in the same Region as the stack, and ReplaySessionEnabled must be true. To remove the key, use AttributesToDelete with the AGENT_ACCESS_CONFIG_KMS_KEY_ARN value.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+				// Property: ReplaySessionEnabled
+				"replay_session_enabled": schema.BoolAttribute{ /*START ATTRIBUTE*/
+					Description: "Indicates whether Replay Session is enabled for agent sessions. WorkSpaces Applications delivers a video combining session screenshots, a transcript, and a report for each session. Requires the COMPUTER_VISION agent action. Setting this attribute to false also removes the KmsKeyArn value from the stack.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
 				// Property: S3BucketArn
 				"s3_bucket_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
-					Description: "The Amazon Resource Name (ARN) of the Amazon S3 bucket where agent screenshots are stored. Required when ScreenshotsUploadEnabled is true.",
+					Description: "The Amazon Resource Name (ARN) of the Amazon S3 bucket where agent screenshots and Replay Session artifacts are stored. Required when ScreenshotsUploadEnabled or ReplaySessionEnabled is true.",
 					Computed:    true,
 				}, /*END ATTRIBUTE*/
 				// Property: ScreenImageFormat
@@ -383,6 +401,17 @@ func stackDataSource(ctx context.Context) (datasource.DataSource, error) {
 			Description: "The URL that users are redirected to after their streaming session ends.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
+		// Property: StorageConnectorAuthentication
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "Controls whether stored OneDrive and Google Drive authentication is retained between streaming sessions. Valid values: FORCE_REAUTHENTICATION | REUSE_CREDENTIALS.",
+		//	  "type": "string"
+		//	}
+		"storage_connector_authentication": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "Controls whether stored OneDrive and Google Drive authentication is retained between streaming sessions. Valid values: FORCE_REAUTHENTICATION | REUSE_CREDENTIALS.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 		// Property: StorageConnectors
 		// CloudFormation resource type schema:
 		//
@@ -582,45 +611,48 @@ func stackDataSource(ctx context.Context) (datasource.DataSource, error) {
 	opts = opts.WithCloudFormationTypeName("AWS::AppStream::Stack").WithTerraformTypeName("awscc_appstream_stack")
 	opts = opts.WithTerraformSchema(schema)
 	opts = opts.WithAttributeNameMap(map[string]string{
-		"access_endpoints":              "AccessEndpoints",
-		"action":                        "Action",
-		"agent_access_config":           "AgentAccessConfig",
-		"agent_action":                  "AgentAction",
-		"allowed_urls":                  "AllowedUrls",
-		"application_settings":          "ApplicationSettings",
-		"attributes_to_delete":          "AttributesToDelete",
-		"connector_type":                "ConnectorType",
-		"content_redirection":           "ContentRedirection",
-		"delete_storage_connectors":     "DeleteStorageConnectors",
-		"denied_urls":                   "DeniedUrls",
-		"description":                   "Description",
-		"display_name":                  "DisplayName",
-		"domains":                       "Domains",
-		"embed_host_domains":            "EmbedHostDomains",
-		"enabled":                       "Enabled",
-		"endpoint_type":                 "EndpointType",
-		"feedback_url":                  "FeedbackURL",
-		"host_to_client":                "HostToClient",
-		"key":                           "Key",
-		"maximum_length":                "MaximumLength",
-		"name":                          "Name",
-		"permission":                    "Permission",
-		"preferred_protocol":            "PreferredProtocol",
-		"redirect_url":                  "RedirectURL",
-		"resource_identifier":           "ResourceIdentifier",
-		"s3_bucket_arn":                 "S3BucketArn",
-		"screen_image_format":           "ScreenImageFormat",
-		"screen_resolution":             "ScreenResolution",
-		"screenshots_upload_enabled":    "ScreenshotsUploadEnabled",
-		"settings":                      "Settings",
-		"settings_group":                "SettingsGroup",
-		"storage_connectors":            "StorageConnectors",
-		"streaming_experience_settings": "StreamingExperienceSettings",
-		"tags":                          "Tags",
-		"user_control_mode":             "UserControlMode",
-		"user_settings":                 "UserSettings",
-		"value":                         "Value",
-		"vpce_id":                       "VpceId",
+		"access_endpoints":                 "AccessEndpoints",
+		"action":                           "Action",
+		"agent_access_config":              "AgentAccessConfig",
+		"agent_action":                     "AgentAction",
+		"allowed_urls":                     "AllowedUrls",
+		"application_settings":             "ApplicationSettings",
+		"attributes_to_delete":             "AttributesToDelete",
+		"connector_type":                   "ConnectorType",
+		"content_redirection":              "ContentRedirection",
+		"delete_storage_connectors":        "DeleteStorageConnectors",
+		"denied_urls":                      "DeniedUrls",
+		"description":                      "Description",
+		"display_name":                     "DisplayName",
+		"domains":                          "Domains",
+		"embed_host_domains":               "EmbedHostDomains",
+		"enabled":                          "Enabled",
+		"endpoint_type":                    "EndpointType",
+		"feedback_url":                     "FeedbackURL",
+		"host_to_client":                   "HostToClient",
+		"key":                              "Key",
+		"kms_key_arn":                      "KmsKeyArn",
+		"maximum_length":                   "MaximumLength",
+		"name":                             "Name",
+		"permission":                       "Permission",
+		"preferred_protocol":               "PreferredProtocol",
+		"redirect_url":                     "RedirectURL",
+		"replay_session_enabled":           "ReplaySessionEnabled",
+		"resource_identifier":              "ResourceIdentifier",
+		"s3_bucket_arn":                    "S3BucketArn",
+		"screen_image_format":              "ScreenImageFormat",
+		"screen_resolution":                "ScreenResolution",
+		"screenshots_upload_enabled":       "ScreenshotsUploadEnabled",
+		"settings":                         "Settings",
+		"settings_group":                   "SettingsGroup",
+		"storage_connector_authentication": "StorageConnectorAuthentication",
+		"storage_connectors":               "StorageConnectors",
+		"streaming_experience_settings":    "StreamingExperienceSettings",
+		"tags":                             "Tags",
+		"user_control_mode":                "UserControlMode",
+		"user_settings":                    "UserSettings",
+		"value":                            "Value",
+		"vpce_id":                          "VpceId",
 	})
 
 	v, err := generic.NewSingularDataSource(ctx, opts...)

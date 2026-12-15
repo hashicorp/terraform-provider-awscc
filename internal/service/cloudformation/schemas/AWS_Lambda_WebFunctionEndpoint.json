@@ -276,6 +276,9 @@
     "/properties/EndpointType",
     "/properties/Regions"
   ],
+  "propertyTransform": {
+    "/properties/FunctionName": "$substringAfter(FunctionName, \":web-function/\")"
+  },
   "tagging": {
     "taggable": false
   },

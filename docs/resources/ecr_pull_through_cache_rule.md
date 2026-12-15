@@ -32,6 +32,7 @@ resource "awscc_ecr_pull_through_cache_rule" "ecr_pull_through_cache_rule_exampl
 - `upstream_registry` (String) The name of the upstream source registry associated with the pull through cache rule.
 - `upstream_registry_url` (String) The upstream registry URL associated with the pull through cache rule.
 - `upstream_repository_prefix` (String) The upstream repository prefix associated with the pull through cache rule.
+- `upstream_role_arn` (String) The ARN of the IAM role that Amazon ECR assumes through the CustomRoleArn to authenticate to the ECR Public Premium upstream registry. This role can be in a different account from the registry that you are configuring.
 
 ### Read-Only
 

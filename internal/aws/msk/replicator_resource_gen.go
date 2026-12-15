@@ -62,7 +62,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(1024),
+				stringvalidator.UTF8LengthAtMost(1024),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -85,7 +85,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 		//	        "properties": {
 		//	          "MskClusterArn": {
 		//	            "description": "The ARN of an Amazon MSK cluster.",
-		//	            "pattern": "arn:(aws|aws-us-gov|aws-cn):kafka:.*",
+		//	            "pattern": "arn:(aws|aws-us-gov|aws-cn|aws-eusc):kafka:.*",
 		//	            "type": "string"
 		//	          }
 		//	        },
@@ -330,7 +330,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.RegexMatches(regexp.MustCompile("arn:(aws|aws-us-gov|aws-cn):kafka:.*"), ""),
+									stringvalidator.RegexMatches(regexp.MustCompile("arn:(aws|aws-us-gov|aws-cn|aws-eusc):kafka:.*"), ""),
 									fwvalidators.NotNullString(),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -977,7 +977,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 		//	      },
 		//	      "SourceKafkaClusterArn": {
 		//	        "description": "Amazon Resource Name of the source Kafka cluster.",
-		//	        "pattern": "arn:(aws|aws-us-gov|aws-cn):kafka:.*",
+		//	        "pattern": "arn:(aws|aws-us-gov|aws-cn|aws-eusc):kafka:.*",
 		//	        "type": "string"
 		//	      },
 		//	      "SourceKafkaClusterId": {
@@ -997,7 +997,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 		//	      },
 		//	      "TargetKafkaClusterArn": {
 		//	        "description": "Amazon Resource Name of the target Kafka cluster.",
-		//	        "pattern": "arn:(aws|aws-us-gov|aws-cn):kafka:.*",
+		//	        "pattern": "arn:(aws|aws-us-gov|aws-cn|aws-eusc):kafka:.*",
 		//	        "type": "string"
 		//	      },
 		//	      "TargetKafkaClusterId": {
@@ -1123,7 +1123,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 								Validators: []validator.Set{ /*START VALIDATORS*/
 									setvalidator.SizeBetween(1, 100),
 									setvalidator.ValueStringsAre(
-										stringvalidator.LengthAtMost(256),
+										stringvalidator.UTF8LengthAtMost(256),
 									),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.Set{ /*START PLAN MODIFIERS*/
@@ -1138,7 +1138,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 								Validators: []validator.Set{ /*START VALIDATORS*/
 									setvalidator.SizeBetween(0, 100),
 									setvalidator.ValueStringsAre(
-										stringvalidator.LengthAtMost(256),
+										stringvalidator.UTF8LengthAtMost(256),
 									),
 								}, /*END VALIDATORS*/
 							}, /*END ATTRIBUTE*/
@@ -1170,7 +1170,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.RegexMatches(regexp.MustCompile("arn:(aws|aws-us-gov|aws-cn):kafka:.*"), ""),
+							stringvalidator.RegexMatches(regexp.MustCompile("arn:(aws|aws-us-gov|aws-cn|aws-eusc):kafka:.*"), ""),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 							stringplanmodifier.UseStateForUnknown(),
@@ -1205,7 +1205,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.RegexMatches(regexp.MustCompile("arn:(aws|aws-us-gov|aws-cn):kafka:.*"), ""),
+							stringvalidator.RegexMatches(regexp.MustCompile("arn:(aws|aws-us-gov|aws-cn|aws-eusc):kafka:.*"), ""),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 							stringplanmodifier.UseStateForUnknown(),
@@ -1311,7 +1311,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 								Validators: []validator.Set{ /*START VALIDATORS*/
 									setvalidator.SizeBetween(1, 100),
 									setvalidator.ValueStringsAre(
-										stringvalidator.LengthAtMost(249),
+										stringvalidator.UTF8LengthAtMost(249),
 									),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.Set{ /*START PLAN MODIFIERS*/
@@ -1326,7 +1326,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 								Validators: []validator.Set{ /*START VALIDATORS*/
 									setvalidator.SizeBetween(1, 100),
 									setvalidator.ValueStringsAre(
-										stringvalidator.LengthAtMost(249),
+										stringvalidator.UTF8LengthAtMost(249),
 									),
 								}, /*END VALIDATORS*/
 							}, /*END ATTRIBUTE*/
@@ -1347,7 +1347,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 		//
 		//	{
 		//	  "description": "Amazon Resource Name for the created replicator.",
-		//	  "pattern": "arn:(aws|aws-us-gov|aws-cn):kafka:.*",
+		//	  "pattern": "arn:(aws|aws-us-gov|aws-cn|aws-eusc):kafka:.*",
 		//	  "type": "string"
 		//	}
 		"replicator_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
@@ -1371,7 +1371,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 			Description: "The name of the replicator.",
 			Required:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 128),
+				stringvalidator.UTF8LengthBetween(1, 128),
 				stringvalidator.RegexMatches(regexp.MustCompile("^[0-9A-Za-z][0-9A-Za-z-]{0,}$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1383,14 +1383,14 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 		//
 		//	{
 		//	  "description": "The Amazon Resource Name (ARN) of the IAM role used by the replicator to access external resources.",
-		//	  "pattern": "arn:(aws|aws-us-gov|aws-cn):iam:.*",
+		//	  "pattern": "arn:(aws|aws-us-gov|aws-cn|aws-eusc):iam:.*",
 		//	  "type": "string"
 		//	}
 		"service_execution_role_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Description: "The Amazon Resource Name (ARN) of the IAM role used by the replicator to access external resources.",
 			Required:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.RegexMatches(regexp.MustCompile("arn:(aws|aws-us-gov|aws-cn):iam:.*"), ""),
+				stringvalidator.RegexMatches(regexp.MustCompile("arn:(aws|aws-us-gov|aws-cn|aws-eusc):iam:.*"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.RequiresReplace(),
@@ -1432,7 +1432,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1444,7 +1444,7 @@ func replicatorResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthAtMost(256),
+							stringvalidator.UTF8LengthAtMost(256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/

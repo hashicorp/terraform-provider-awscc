@@ -218,7 +218,7 @@ func TestIsIssueWorthy(t *testing.T) {
 // probeArtifact re-execs via os.Executable(), which under `go test` resolves
 // to the test binary — a binary whose CLI is testing.Main, not bigdiffer's
 // real main(), so it can't be probed directly here. This test instead builds
-// a real bigdiffer binary (mirroring parity_test.go's `go run` pattern) and
+// a real bigdiffer binary and
 // runs probeArtifactWithBinary against it, exercising the exact same
 // exec.CommandContext/GOMEMLIMIT/timeout logic probeArtifact uses.
 func TestProbeArtifactIsolatesRecursiveSchema(t *testing.T) {

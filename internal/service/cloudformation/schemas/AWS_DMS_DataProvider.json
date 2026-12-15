@@ -94,7 +94,7 @@
       "maxLength": 255
     },
     "DataProviderIdentifier": {
-      "description": "The property describes an identifier for the data provider. It is used for describing/deleting/modifying can be name/arn",
+      "description": "[DEPRECATED] This property is unused and will be ignored. Identity is managed via the resource ARN (primaryIdentifier) and Name (additionalIdentifier).",
       "type": "string",
       "minLength": 1,
       "maxLength": 255
@@ -235,6 +235,14 @@
             },
             "SecretsManagerSecurityDbEncryptionAccessRoleArn": {
               "type": "string"
+            },
+            "S3Path": {
+              "type": "string",
+              "description": "The path for the Amazon S3 bucket that the application uses for accessing the user-defined schema."
+            },
+            "S3AccessRoleArn": {
+              "type": "string",
+              "description": "The ARN for the role the application uses to access its Amazon S3 bucket."
             }
           },
           "required": [
@@ -567,8 +575,11 @@
     "/properties/DataProviderCreationTime"
   ],
   "writeOnlyProperties": [
-    "/properties/DataProviderIdentifier",
-    "/properties/ExactSettings"
+    "/properties/ExactSettings",
+    "/properties/DataProviderIdentifier"
+  ],
+  "deprecatedProperties": [
+    "/properties/DataProviderIdentifier"
   ],
   "handlers": {
     "create": {

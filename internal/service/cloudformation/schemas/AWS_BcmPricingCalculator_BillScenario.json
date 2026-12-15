@@ -166,7 +166,8 @@
     "delete": {
       "permissions": [
         "bcm-pricing-calculator:DeleteBillScenario",
-        "bcm-pricing-calculator:GetBillScenario"
+        "bcm-pricing-calculator:GetBillScenario",
+        "bcm-pricing-calculator:ListTagsForResource"
       ]
     },
     "list": {

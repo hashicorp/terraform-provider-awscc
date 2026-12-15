@@ -10,7 +10,7 @@ meta_schema {
   path = "../service/cloudformation/meta-schemas/provider.definition.schema.v1.json"
 }
 
-# 1727 CloudFormation resource types schemas are available for use with the Cloud Control API.
+# 1834 CloudFormation resource types schemas are available for use with the Cloud Control API.
 
 resource_schema "aws_acmpca_certificate" {
   cloudformation_type_name               = "AWS::ACMPCA::Certificate"
@@ -36,6 +36,60 @@ resource_schema "aws_acmpca_permission" {
 
 resource_schema "aws_aiops_investigation_group" {
   cloudformation_type_name = "AWS::AIOps::InvestigationGroup"
+}
+
+resource_schema "aws_apiportal_discovery_configuration" {
+  cloudformation_type_name = "AWS::APIPortal::DiscoveryConfiguration"
+}
+
+resource_schema "aws_apiportal_discovery_enablement" {
+  cloudformation_type_name               = "AWS::APIPortal::DiscoveryEnablement"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_apiportal_managed_api" {
+  cloudformation_type_name = "AWS::APIPortal::ManagedApi"
+}
+
+resource_schema "aws_apiportal_organization_discovery_configuration" {
+  cloudformation_type_name = "AWS::APIPortal::OrganizationDiscoveryConfiguration"
+}
+
+resource_schema "aws_apiportal_portal" {
+  cloudformation_type_name = "AWS::APIPortal::Portal"
+}
+
+resource_schema "aws_apiportal_portal_publication" {
+  cloudformation_type_name = "AWS::APIPortal::PortalPublication"
+}
+
+resource_schema "aws_apiportal_product" {
+  cloudformation_type_name = "AWS::APIPortal::Product"
+}
+
+resource_schema "aws_apiportal_product_api_page" {
+  cloudformation_type_name               = "AWS::APIPortal::ProductApiPage"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_apiportal_product_display_order" {
+  cloudformation_type_name = "AWS::APIPortal::ProductDisplayOrder"
+}
+
+resource_schema "aws_apiportal_product_managed_api_association" {
+  cloudformation_type_name = "AWS::APIPortal::ProductManagedApiAssociation"
+}
+
+resource_schema "aws_apiportal_product_page" {
+  cloudformation_type_name               = "AWS::APIPortal::ProductPage"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_apiportal_product_sharing_policy" {
+  cloudformation_type_name = "AWS::APIPortal::ProductSharingPolicy"
 }
 
 resource_schema "aws_aps_anomaly_detector" {
@@ -109,6 +163,10 @@ resource_schema "aws_accountaccess_entitlement" {
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
+resource_schema "aws_agentregistry_publisher" {
+  cloudformation_type_name = "AWS::AgentRegistry::Publisher"
+}
+
 resource_schema "aws_agentregistry_registry" {
   cloudformation_type_name = "AWS::AgentRegistry::Registry"
 }
@@ -151,6 +209,32 @@ resource_schema "aws_amplify_webhook" {
   cloudformation_type_name               = "AWS::Amplify::Webhook"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_amplifygen3_app" {
+  cloudformation_type_name = "AWS::AmplifyGen3::App"
+}
+
+resource_schema "aws_amplifygen3_domain_association" {
+  cloudformation_type_name = "AWS::AmplifyGen3::DomainAssociation"
+}
+
+resource_schema "aws_amplifygen3_environment" {
+  cloudformation_type_name               = "AWS::AmplifyGen3::Environment"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_amplifygen3_integration_configuration" {
+  cloudformation_type_name = "AWS::AmplifyGen3::IntegrationConfiguration"
+}
+
+resource_schema "aws_amplifygen3_integration_connection" {
+  cloudformation_type_name = "AWS::AmplifyGen3::IntegrationConnection"
+}
+
+resource_schema "aws_amplifygen3_network_connector" {
+  cloudformation_type_name = "AWS::AmplifyGen3::NetworkConnector"
 }
 
 resource_schema "aws_amplifyuibuilder_component" {
@@ -440,6 +524,16 @@ resource_schema "aws_appfabric_app_authorization" {
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
+resource_schema "aws_appfabric_app_bundle" {
+  cloudformation_type_name = "AWS::AppFabric::AppBundle"
+}
+
+resource_schema "aws_appfabric_ingestion" {
+  cloudformation_type_name               = "AWS::AppFabric::Ingestion"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
 resource_schema "aws_appfabric_ingestion_destination" {
   cloudformation_type_name               = "AWS::AppFabric::IngestionDestination"
   suppress_plural_data_source_generation = true
@@ -666,6 +760,10 @@ resource_schema "aws_applicationsignals_service_level_objective" {
   cloudformation_type_name = "AWS::ApplicationSignals::ServiceLevelObjective"
 }
 
+resource_schema "aws_assurance_environment" {
+  cloudformation_type_name = "AWS::Assurance::Environment"
+}
+
 resource_schema "aws_athena_capacity_reservation" {
   cloudformation_type_name = "AWS::Athena::CapacityReservation"
 }
@@ -682,6 +780,10 @@ resource_schema "aws_athena_prepared_statement" {
   cloudformation_type_name               = "AWS::Athena::PreparedStatement"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_athena_system_tables" {
+  cloudformation_type_name = "AWS::Athena::SystemTables"
 }
 
 resource_schema "aws_athena_work_group" {
@@ -722,6 +824,10 @@ resource_schema "aws_autoscaling_warm_pool" {
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
+resource_schema "aws_autoscalingplans_scaling_plan" {
+  cloudformation_type_name = "AWS::AutoScalingPlans::ScalingPlan"
+}
+
 resource_schema "aws_b2bi_capability" {
   cloudformation_type_name = "AWS::B2BI::Capability"
 }
@@ -756,6 +862,10 @@ resource_schema "aws_bcm_scheduled_report" {
 
 resource_schema "aws_bcmdataexports_export" {
   cloudformation_type_name = "AWS::BCMDataExports::Export"
+}
+
+resource_schema "aws_backup_backup_access_point" {
+  cloudformation_type_name = "AWS::Backup::BackupAccessPoint"
 }
 
 resource_schema "aws_backup_backup_plan" {
@@ -828,6 +938,10 @@ resource_schema "aws_batch_scheduling_policy" {
 
 resource_schema "aws_batch_service_environment" {
   cloudformation_type_name = "AWS::Batch::ServiceEnvironment"
+}
+
+resource_schema "aws_bcmpricingcalculator_bill_estimate" {
+  cloudformation_type_name = "AWS::BcmPricingCalculator::BillEstimate"
 }
 
 resource_schema "aws_bcmpricingcalculator_bill_scenario" {
@@ -947,6 +1061,10 @@ resource_schema "aws_bedrock_resource_policy" {
   cloudformation_type_name               = "AWS::Bedrock::ResourcePolicy"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_bedrock_retrieval_instruction" {
+  cloudformation_type_name = "AWS::Bedrock::RetrievalInstruction"
 }
 
 resource_schema "aws_bedrock_session" {
@@ -1353,6 +1471,16 @@ resource_schema "aws_cloud9_environment_ec2" {
   cloudformation_type_name = "AWS::Cloud9::EnvironmentEC2"
 }
 
+resource_schema "aws_cloudextensions_profile" {
+  cloudformation_type_name = "AWS::CloudExtensions::Profile"
+}
+
+resource_schema "aws_cloudextensions_profile_entry" {
+  cloudformation_type_name               = "AWS::CloudExtensions::ProfileEntry"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
 resource_schema "aws_cloudformation_change_set" {
   cloudformation_type_name               = "AWS::CloudFormation::ChangeSet"
   suppress_plural_data_source_generation = true
@@ -1465,6 +1593,10 @@ resource_schema "aws_cloudfront_distribution_tenant" {
   cloudformation_type_name = "AWS::CloudFront::DistributionTenant"
 }
 
+resource_schema "aws_cloudfront_field_level_encryption_config" {
+  cloudformation_type_name = "AWS::CloudFront::FieldLevelEncryptionConfig"
+}
+
 resource_schema "aws_cloudfront_field_level_encryption_profile" {
   cloudformation_type_name = "AWS::CloudFront::FieldLevelEncryptionProfile"
 }
@@ -1543,6 +1675,20 @@ resource_schema "aws_cloudtrail_trail" {
   cloudformation_type_name = "AWS::CloudTrail::Trail"
 }
 
+resource_schema "aws_cloudwatch_access_grant" {
+  cloudformation_type_name                 = "AWS::CloudWatch::AccessGrant"
+  suppress_resource_generation             = true
+  suppress_singular_data_source_generation = true
+  suppression_reason_resource              = "generation_failed: emitting schema code: ScopedActions/Resources/RowScopeGroups is of unsupported type: list of array of array"
+  suppression_reason_singular_data_source  = "generation_failed: emitting schema code: ScopedActions/Resources/RowScopeGroups is of unsupported type: list of array of array"
+}
+
+resource_schema "aws_cloudwatch_access_profile" {
+  cloudformation_type_name               = "AWS::CloudWatch::AccessProfile"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
 resource_schema "aws_cloudwatch_alarm" {
   cloudformation_type_name = "AWS::CloudWatch::Alarm"
 }
@@ -1551,9 +1697,16 @@ resource_schema "aws_cloudwatch_alarm_mute_rule" {
   cloudformation_type_name = "AWS::CloudWatch::AlarmMuteRule"
 }
 
+resource_schema "aws_cloudwatch_alert" {
+  cloudformation_type_name               = "AWS::CloudWatch::Alert"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
 resource_schema "aws_cloudwatch_anomaly_detector" {
-  cloudformation_type_name = "AWS::CloudWatch::AnomalyDetector"
-  non_provisionable        = true
+  cloudformation_type_name   = "AWS::CloudWatch::AnomalyDetector"
+  non_provisionable          = true
+  path_aware_attribute_names = true
 }
 
 resource_schema "aws_cloudwatch_composite_alarm" {
@@ -1562,6 +1715,22 @@ resource_schema "aws_cloudwatch_composite_alarm" {
 
 resource_schema "aws_cloudwatch_dashboard" {
   cloudformation_type_name = "AWS::CloudWatch::Dashboard"
+}
+
+resource_schema "aws_cloudwatch_domain" {
+  cloudformation_type_name = "AWS::CloudWatch::Domain"
+}
+
+resource_schema "aws_cloudwatch_domain_access_grant_for_organization" {
+  cloudformation_type_name = "AWS::CloudWatch::DomainAccessGrantForOrganization"
+}
+
+resource_schema "aws_cloudwatch_domain_for_organization" {
+  cloudformation_type_name = "AWS::CloudWatch::DomainForOrganization"
+}
+
+resource_schema "aws_cloudwatch_experiment" {
+  cloudformation_type_name = "AWS::CloudWatch::Experiment"
 }
 
 resource_schema "aws_cloudwatch_insight_rule" {
@@ -1576,6 +1745,10 @@ resource_schema "aws_cloudwatch_log_alarm" {
   cloudformation_type_name = "AWS::CloudWatch::LogAlarm"
 }
 
+resource_schema "aws_cloudwatch_metric_data_query_definition" {
+  cloudformation_type_name = "AWS::CloudWatch::MetricDataQueryDefinition"
+}
+
 resource_schema "aws_cloudwatch_metric_stream" {
   cloudformation_type_name = "AWS::CloudWatch::MetricStream"
 }
@@ -1584,10 +1757,20 @@ resource_schema "aws_cloudwatch_otel_enrichment" {
   cloudformation_type_name = "AWS::CloudWatch::OTelEnrichment"
 }
 
+resource_schema "aws_cloudwatch_omni_dashboard" {
+  cloudformation_type_name               = "AWS::CloudWatch::OmniDashboard"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
 resource_schema "aws_cloudwatch_resource_metrics_configuration" {
   cloudformation_type_name               = "AWS::CloudWatch::ResourceMetricsConfiguration"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_cloudwatch_space" {
+  cloudformation_type_name = "AWS::CloudWatch::Space"
 }
 
 resource_schema "aws_cloudwatch_view" {
@@ -1610,6 +1793,14 @@ resource_schema "aws_codeartifact_repository" {
 
 resource_schema "aws_codebuild_fleet" {
   cloudformation_type_name = "AWS::CodeBuild::Fleet"
+}
+
+resource_schema "aws_codebuild_project" {
+  cloudformation_type_name                 = "AWS::CodeBuild::Project"
+  suppress_resource_generation             = true
+  suppress_singular_data_source_generation = true
+  suppression_reason_resource              = "generation_failed: emitting schema code: Triggers/FilterGroups is of unsupported type: list of array of array"
+  suppression_reason_singular_data_source  = "generation_failed: emitting schema code: Triggers/FilterGroups is of unsupported type: list of array of array"
 }
 
 resource_schema "aws_codebuild_report_group" {
@@ -1683,6 +1874,12 @@ resource_schema "aws_codestarnotifications_notification_rule" {
   cloudformation_type_name = "AWS::CodeStarNotifications::NotificationRule"
 }
 
+resource_schema "aws_cognito_cimd_policy" {
+  cloudformation_type_name               = "AWS::Cognito::CIMDPolicy"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
 resource_schema "aws_cognito_identity_pool" {
   cloudformation_type_name = "AWS::Cognito::IdentityPool"
 }
@@ -1736,6 +1933,12 @@ resource_schema "aws_cognito_user_pool_client" {
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
+resource_schema "aws_cognito_user_pool_client_session_configuration_attachment" {
+  cloudformation_type_name               = "AWS::Cognito::UserPoolClientSessionConfigurationAttachment"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
 resource_schema "aws_cognito_user_pool_domain" {
   cloudformation_type_name               = "AWS::Cognito::UserPoolDomain"
   suppress_plural_data_source_generation = true
@@ -1774,6 +1977,12 @@ resource_schema "aws_cognito_user_pool_resource_server" {
 
 resource_schema "aws_cognito_user_pool_risk_configuration_attachment" {
   cloudformation_type_name               = "AWS::Cognito::UserPoolRiskConfigurationAttachment"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_cognito_user_pool_session_configuration_attachment" {
+  cloudformation_type_name               = "AWS::Cognito::UserPoolSessionConfigurationAttachment"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
@@ -2144,6 +2353,16 @@ resource_schema "aws_controltower_landing_zone" {
   suppress_plural_data_source_generation   = false
 }
 
+resource_schema "aws_credentialbroker_credential_provider" {
+  cloudformation_type_name               = "AWS::CredentialBroker::CredentialProvider"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_credentialbroker_credential_provider_pool" {
+  cloudformation_type_name = "AWS::CredentialBroker::CredentialProviderPool"
+}
+
 resource_schema "aws_customerprofiles_calculated_attribute_definition" {
   cloudformation_type_name               = "AWS::CustomerProfiles::CalculatedAttributeDefinition"
   suppress_plural_data_source_generation = true
@@ -2219,6 +2438,10 @@ resource_schema "aws_customerprofiles_segment_definition" {
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
+resource_schema "aws_dax_cluster" {
+  cloudformation_type_name = "AWS::DAX::Cluster"
+}
+
 resource_schema "aws_dax_parameter_group" {
   cloudformation_type_name = "AWS::DAX::ParameterGroup"
 }
@@ -2262,6 +2485,10 @@ resource_schema "aws_dms_migration_project" {
 
 resource_schema "aws_dms_replication_config" {
   cloudformation_type_name = "AWS::DMS::ReplicationConfig"
+}
+
+resource_schema "aws_dms_replication_instance" {
+  cloudformation_type_name = "AWS::DMS::ReplicationInstance"
 }
 
 resource_schema "aws_dms_replication_subnet_group" {
@@ -2645,6 +2872,10 @@ resource_schema "aws_directconnect_public_virtual_interface" {
   cloudformation_type_name = "AWS::DirectConnect::PublicVirtualInterface"
 }
 
+resource_schema "aws_directconnect_resiliency_group" {
+  cloudformation_type_name = "AWS::DirectConnect::ResiliencyGroup"
+}
+
 resource_schema "aws_directconnect_transit_virtual_interface" {
   cloudformation_type_name = "AWS::DirectConnect::TransitVirtualInterface"
 }
@@ -2659,6 +2890,10 @@ resource_schema "aws_directoryservice_simple_ad" {
 
 resource_schema "aws_docdb_db_cluster_parameter_group" {
   cloudformation_type_name = "AWS::DocDB::DBClusterParameterGroup"
+}
+
+resource_schema "aws_docdb_db_instance" {
+  cloudformation_type_name = "AWS::DocDB::DBInstance"
 }
 
 resource_schema "aws_docdb_db_subnet_group" {
@@ -2721,8 +2956,18 @@ resource_schema "aws_ec2_client_vpn_authorization_rule" {
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
+resource_schema "aws_ec2_client_vpn_endpoint" {
+  cloudformation_type_name = "AWS::EC2::ClientVpnEndpoint"
+}
+
 resource_schema "aws_ec2_client_vpn_route" {
   cloudformation_type_name               = "AWS::EC2::ClientVpnRoute"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_ec2_client_vpn_target_network_association" {
+  cloudformation_type_name               = "AWS::EC2::ClientVpnTargetNetworkAssociation"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
@@ -2753,6 +2998,14 @@ resource_schema "aws_ec2_egress_only_internet_gateway" {
 
 resource_schema "aws_ec2_enclave_certificate_iam_role_association" {
   cloudformation_type_name = "AWS::EC2::EnclaveCertificateIamRoleAssociation"
+}
+
+resource_schema "aws_ec2_fca_policy" {
+  cloudformation_type_name = "AWS::EC2::FcaPolicy"
+}
+
+resource_schema "aws_ec2_fca_policy_association" {
+  cloudformation_type_name = "AWS::EC2::FcaPolicyAssociation"
 }
 
 resource_schema "aws_ec2_flow_log" {
@@ -2839,6 +3092,10 @@ resource_schema "aws_ec2_ip_pool_route_table_association" {
 
 resource_schema "aws_ec2_ipam_external_resource_verification_token" {
   cloudformation_type_name = "AWS::EC2::IpamExternalResourceVerificationToken"
+}
+
+resource_schema "aws_ec2_ipam_internet_registry_association" {
+  cloudformation_type_name = "AWS::EC2::IpamInternetRegistryAssociation"
 }
 
 resource_schema "aws_ec2_key_pair" {
@@ -2981,6 +3238,10 @@ resource_schema "aws_ec2_security_group_vpc_association" {
   cloudformation_type_name = "AWS::EC2::SecurityGroupVpcAssociation"
 }
 
+resource_schema "aws_ec2_snapshot" {
+  cloudformation_type_name = "AWS::EC2::Snapshot"
+}
+
 resource_schema "aws_ec2_snapshot_block_public_access" {
   cloudformation_type_name = "AWS::EC2::SnapshotBlockPublicAccess"
 }
@@ -3039,6 +3300,12 @@ resource_schema "aws_ec2_transit_gateway_attachment" {
   cloudformation_type_name = "AWS::EC2::TransitGatewayAttachment"
 }
 
+resource_schema "aws_ec2_transit_gateway_attachment_nat_configuration" {
+  cloudformation_type_name               = "AWS::EC2::TransitGatewayAttachmentNatConfiguration"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
 resource_schema "aws_ec2_transit_gateway_connect" {
   cloudformation_type_name = "AWS::EC2::TransitGatewayConnect"
 }
@@ -3071,6 +3338,10 @@ resource_schema "aws_ec2_transit_gateway_multicast_group_member" {
 
 resource_schema "aws_ec2_transit_gateway_multicast_group_source" {
   cloudformation_type_name = "AWS::EC2::TransitGatewayMulticastGroupSource"
+}
+
+resource_schema "aws_ec2_transit_gateway_network_function_attachment" {
+  cloudformation_type_name = "AWS::EC2::TransitGatewayNetworkFunctionAttachment"
 }
 
 resource_schema "aws_ec2_transit_gateway_peering_attachment" {
@@ -3176,7 +3447,13 @@ resource_schema "aws_ec2_vpn_concentrator" {
 }
 
 resource_schema "aws_ec2_vpn_connection" {
-  cloudformation_type_name = "AWS::EC2::VPNConnection"
+  cloudformation_type_name                 = "AWS::EC2::VPNConnection"
+  frozen_reason                            = "generation_failed: schema pinned — one JSON backs all three artifacts, cannot partially advance"
+  frozen_since                             = "2026-11-23"
+  suppress_resource_generation             = true
+  suppress_singular_data_source_generation = true
+  suppression_reason_resource              = "generation_failed: emitting schema code: VpnTunnelOptionsSpecifications/Phase1AdditionalKeyExchanges is of unsupported type: list of "
+  suppression_reason_singular_data_source  = "generation_failed: emitting schema code: VpnTunnelOptionsSpecifications/Phase1AdditionalKeyExchanges is of unsupported type: list of "
 }
 
 resource_schema "aws_ec2_vpn_connection_route" {
@@ -3209,6 +3486,10 @@ resource_schema "aws_ec2_volume" {
 
 resource_schema "aws_ec2_volume_attachment" {
   cloudformation_type_name = "AWS::EC2::VolumeAttachment"
+}
+
+resource_schema "aws_ecr_public_premium_repository" {
+  cloudformation_type_name = "AWS::ECR::PublicPremiumRepository"
 }
 
 resource_schema "aws_ecr_public_repository" {
@@ -3271,6 +3552,14 @@ resource_schema "aws_ecs_express_gateway_service" {
   cloudformation_type_name               = "AWS::ECS::ExpressGatewayService"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_ecs_gateway" {
+  cloudformation_type_name = "AWS::ECS::Gateway"
+}
+
+resource_schema "aws_ecs_gateway_cluster_associations" {
+  cloudformation_type_name = "AWS::ECS::GatewayClusterAssociations"
 }
 
 resource_schema "aws_ecs_primary_task_set" {
@@ -3370,6 +3659,16 @@ resource_schema "aws_eks_pod_identity_association" {
   cloudformation_type_name               = "AWS::EKS::PodIdentityAssociation"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_emr_cluster" {
+  cloudformation_type_name                 = "AWS::EMR::Cluster"
+  suppress_plural_data_source_generation   = true
+  suppress_resource_generation             = true
+  suppress_singular_data_source_generation = true
+  suppression_reason_plural_data_source    = "generation_failed: probe timed out after 30s (possible runaway/recursive schema)"
+  suppression_reason_resource              = "generation_failed: probe timed out after 30s (possible runaway/recursive schema)"
+  suppression_reason_singular_data_source  = "generation_failed: probe timed out after 30s (possible runaway/recursive schema)"
 }
 
 resource_schema "aws_emr_instance_fleet_config" {
@@ -3527,6 +3826,16 @@ resource_schema "aws_elasticbeanstalk_environment" {
 
 resource_schema "aws_elasticloadbalancing_load_balancer" {
   cloudformation_type_name = "AWS::ElasticLoadBalancing::LoadBalancer"
+}
+
+resource_schema "aws_elasticloadbalancingproxy_certificate_association" {
+  cloudformation_type_name               = "AWS::ElasticLoadBalancingProxy::CertificateAssociation"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_elasticloadbalancingproxy_proxy" {
+  cloudformation_type_name = "AWS::ElasticLoadBalancingProxy::Proxy"
 }
 
 resource_schema "aws_elasticloadbalancingv2_listener" {
@@ -3723,6 +4032,14 @@ resource_schema "aws_fsx_backup" {
   suppression_reason_singular_data_source  = "generation_failed: emitting schema code: top-level property Lifecycle conflicts with Terraform meta-argument: lifecycle"
 }
 
+resource_schema "aws_fsx_cluster_peer" {
+  cloudformation_type_name                 = "AWS::FSx::ClusterPeer"
+  suppress_resource_generation             = true
+  suppress_singular_data_source_generation = true
+  suppression_reason_resource              = "generation_failed: emitting schema code: top-level property Lifecycle conflicts with Terraform meta-argument: lifecycle"
+  suppression_reason_singular_data_source  = "generation_failed: emitting schema code: top-level property Lifecycle conflicts with Terraform meta-argument: lifecycle"
+}
+
 resource_schema "aws_fsx_data_repository_association" {
   cloudformation_type_name = "AWS::FSx::DataRepositoryAssociation"
 }
@@ -3741,12 +4058,44 @@ resource_schema "aws_fsx_s3_access_point_attachment" {
   frozen_reason            = "manual: schema frozen; newer bytes fail generation — top-level property Lifecycle conflicts with Terraform meta-argument: lifecycle (issue: https://github.com/hashicorp/terraform-provider-awscc/issues/3114)"
 }
 
+resource_schema "aws_fsx_snapmirror_policy" {
+  cloudformation_type_name                 = "AWS::FSx::SnapmirrorPolicy"
+  suppress_resource_generation             = true
+  suppress_singular_data_source_generation = true
+  suppression_reason_resource              = "generation_failed: emitting schema code: top-level property Lifecycle conflicts with Terraform meta-argument: lifecycle"
+  suppression_reason_singular_data_source  = "generation_failed: emitting schema code: top-level property Lifecycle conflicts with Terraform meta-argument: lifecycle"
+}
+
+resource_schema "aws_fsx_snapmirror_relationship" {
+  cloudformation_type_name                 = "AWS::FSx::SnapmirrorRelationship"
+  suppress_resource_generation             = true
+  suppress_singular_data_source_generation = true
+  suppression_reason_resource              = "generation_failed: emitting schema code: top-level property Lifecycle conflicts with Terraform meta-argument: lifecycle"
+  suppression_reason_singular_data_source  = "generation_failed: emitting schema code: top-level property Lifecycle conflicts with Terraform meta-argument: lifecycle"
+}
+
 resource_schema "aws_fsx_snapshot" {
   cloudformation_type_name = "AWS::FSx::Snapshot"
 }
 
+resource_schema "aws_fsx_snapshot_policy" {
+  cloudformation_type_name                 = "AWS::FSx::SnapshotPolicy"
+  suppress_resource_generation             = true
+  suppress_singular_data_source_generation = true
+  suppression_reason_resource              = "generation_failed: emitting schema code: top-level property Lifecycle conflicts with Terraform meta-argument: lifecycle"
+  suppression_reason_singular_data_source  = "generation_failed: emitting schema code: top-level property Lifecycle conflicts with Terraform meta-argument: lifecycle"
+}
+
 resource_schema "aws_fsx_storage_virtual_machine" {
   cloudformation_type_name = "AWS::FSx::StorageVirtualMachine"
+}
+
+resource_schema "aws_fsx_storage_virtual_machine_peer" {
+  cloudformation_type_name                 = "AWS::FSx::StorageVirtualMachinePeer"
+  suppress_resource_generation             = true
+  suppress_singular_data_source_generation = true
+  suppression_reason_resource              = "generation_failed: emitting schema code: top-level property Lifecycle conflicts with Terraform meta-argument: lifecycle"
+  suppression_reason_singular_data_source  = "generation_failed: emitting schema code: top-level property Lifecycle conflicts with Terraform meta-argument: lifecycle"
 }
 
 resource_schema "aws_fsx_volume" {
@@ -4373,6 +4722,10 @@ resource_schema "aws_iot_mitigation_action" {
   cloudformation_type_name = "AWS::IoT::MitigationAction"
 }
 
+resource_schema "aws_iot_ota_update" {
+  cloudformation_type_name = "AWS::IoT::OTAUpdate"
+}
+
 resource_schema "aws_iot_policy" {
   cloudformation_type_name = "AWS::IoT::Policy"
 }
@@ -4463,15 +4816,21 @@ resource_schema "aws_iotcoredeviceadvisor_suite_definition" {
 
 resource_schema "aws_iotevents_alarm_model" {
   cloudformation_type_name = "AWS::IoTEvents::AlarmModel"
+  frozen_reason            = "manual: withdrawn from AWS, pending major-version removal"
+  frozen_since             = "2026-12-03"
   non_provisionable        = true
 }
 
 resource_schema "aws_iotevents_detector_model" {
   cloudformation_type_name = "AWS::IoTEvents::DetectorModel"
+  frozen_reason            = "manual: withdrawn from AWS, pending major-version removal"
+  frozen_since             = "2026-12-03"
 }
 
 resource_schema "aws_iotevents_input" {
   cloudformation_type_name = "AWS::IoTEvents::Input"
+  frozen_reason            = "manual: withdrawn from AWS, pending major-version removal"
+  frozen_since             = "2026-12-03"
 }
 
 resource_schema "aws_iotfleethub_application" {
@@ -4736,6 +5095,10 @@ resource_schema "aws_kinesis_channel" {
   cloudformation_type_name = "AWS::Kinesis::Channel"
 }
 
+resource_schema "aws_kinesis_queue" {
+  cloudformation_type_name = "AWS::Kinesis::Queue"
+}
+
 resource_schema "aws_kinesis_resource_policy" {
   cloudformation_type_name               = "AWS::Kinesis::ResourcePolicy"
   suppress_plural_data_source_generation = true
@@ -4752,6 +5115,10 @@ resource_schema "aws_kinesis_stream_consumer" {
 
 resource_schema "aws_kinesisanalyticsv2_application" {
   cloudformation_type_name = "AWS::KinesisAnalyticsV2::Application"
+}
+
+resource_schema "aws_kinesisanalyticsv2_snapshot" {
+  cloudformation_type_name = "AWS::KinesisAnalyticsV2::Snapshot"
 }
 
 resource_schema "aws_kinesisfirehose_delivery_stream" {
@@ -4778,6 +5145,10 @@ resource_schema "aws_lakeformation_principal_permissions" {
   cloudformation_type_name               = "AWS::LakeFormation::PrincipalPermissions"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_lakeformation_resource" {
+  cloudformation_type_name = "AWS::LakeFormation::Resource"
 }
 
 resource_schema "aws_lakeformation_tag" {
@@ -4849,6 +5220,22 @@ resource_schema "aws_lambda_permission" {
 
 resource_schema "aws_lambda_resource_policy" {
   cloudformation_type_name               = "AWS::Lambda::ResourcePolicy"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_lambda_runtime" {
+  cloudformation_type_name = "AWS::Lambda::Runtime"
+}
+
+resource_schema "aws_lambda_runtime_alias" {
+  cloudformation_type_name               = "AWS::Lambda::RuntimeAlias"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_lambda_runtime_version" {
+  cloudformation_type_name               = "AWS::Lambda::RuntimeVersion"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
@@ -5135,6 +5522,8 @@ resource_schema "aws_lookoutmetrics_anomaly_detector" {
 
 resource_schema "aws_lookoutvision_project" {
   cloudformation_type_name = "AWS::LookoutVision::Project"
+  frozen_reason            = "manual: withdrawn from AWS, pending major-version removal"
+  frozen_since             = "2026-10-28"
 }
 
 resource_schema "aws_m2_application" {
@@ -5151,6 +5540,10 @@ resource_schema "aws_m2_environment" {
   cloudformation_type_name = "AWS::M2::Environment"
 }
 
+resource_schema "aws_mgn_application" {
+  cloudformation_type_name = "AWS::MGN::Application"
+}
+
 resource_schema "aws_mgn_connector" {
   cloudformation_type_name = "AWS::MGN::Connector"
 }
@@ -5165,6 +5558,14 @@ resource_schema "aws_mgn_launch_configuration_template" {
 
 resource_schema "aws_mgn_network_migration_definition" {
   cloudformation_type_name = "AWS::MGN::NetworkMigrationDefinition"
+}
+
+resource_schema "aws_mgn_replication_configuration_template" {
+  cloudformation_type_name = "AWS::MGN::ReplicationConfigurationTemplate"
+}
+
+resource_schema "aws_mgn_wave" {
+  cloudformation_type_name = "AWS::MGN::Wave"
 }
 
 resource_schema "aws_mpa_approval_team" {
@@ -5272,6 +5673,10 @@ resource_schema "aws_mediaconnect_bridge_source" {
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
+resource_schema "aws_mediaconnect_destination_endpoint" {
+  cloudformation_type_name = "AWS::MediaConnect::DestinationEndpoint"
+}
+
 resource_schema "aws_mediaconnect_flow" {
   cloudformation_type_name = "AWS::MediaConnect::Flow"
   frozen_since             = "2025-02-26"
@@ -5318,6 +5723,14 @@ resource_schema "aws_mediaconnect_router_output" {
   cloudformation_type_name = "AWS::MediaConnect::RouterOutput"
 }
 
+resource_schema "aws_mediaconnect_source_endpoint" {
+  cloudformation_type_name = "AWS::MediaConnect::SourceEndpoint"
+}
+
+resource_schema "aws_mediaconvert_certificate_association" {
+  cloudformation_type_name = "AWS::MediaConvert::CertificateAssociation"
+}
+
 resource_schema "aws_mediaconvert_job_template" {
   cloudformation_type_name = "AWS::MediaConvert::JobTemplate"
 }
@@ -5354,6 +5767,15 @@ resource_schema "aws_medialive_event_bridge_rule_template" {
 
 resource_schema "aws_medialive_event_bridge_rule_template_group" {
   cloudformation_type_name = "AWS::MediaLive::EventBridgeRuleTemplateGroup"
+}
+
+resource_schema "aws_medialive_input" {
+  cloudformation_type_name   = "AWS::MediaLive::Input"
+  path_aware_attribute_names = true
+}
+
+resource_schema "aws_medialive_input_security_group" {
+  cloudformation_type_name = "AWS::MediaLive::InputSecurityGroup"
 }
 
 resource_schema "aws_medialive_multiplex" {
@@ -5599,6 +6021,10 @@ resource_schema "aws_networkflowmonitor_monitor" {
   cloudformation_type_name = "AWS::NetworkFlowMonitor::Monitor"
 }
 
+resource_schema "aws_networkflowmonitor_performance_monitor" {
+  cloudformation_type_name = "AWS::NetworkFlowMonitor::PerformanceMonitor"
+}
+
 resource_schema "aws_networkflowmonitor_scope" {
   cloudformation_type_name = "AWS::NetworkFlowMonitor::Scope"
 }
@@ -5609,6 +6035,22 @@ resource_schema "aws_networkmanager_connect_attachment" {
 
 resource_schema "aws_networkmanager_connect_peer" {
   cloudformation_type_name = "AWS::NetworkManager::ConnectPeer"
+}
+
+resource_schema "aws_networkmanager_connection" {
+  cloudformation_type_name               = "AWS::NetworkManager::Connection"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_networkmanager_context_store" {
+  cloudformation_type_name = "AWS::NetworkManager::ContextStore"
+}
+
+resource_schema "aws_networkmanager_context_store_association" {
+  cloudformation_type_name               = "AWS::NetworkManager::ContextStoreAssociation"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
 resource_schema "aws_networkmanager_core_network" {
@@ -5663,6 +6105,14 @@ resource_schema "aws_networkmanager_site_to_site_vpn_attachment" {
   cloudformation_type_name = "AWS::NetworkManager::SiteToSiteVpnAttachment"
 }
 
+resource_schema "aws_networkmanager_sse_connect" {
+  cloudformation_type_name = "AWS::NetworkManager::SseConnect"
+}
+
+resource_schema "aws_networkmanager_sse_connect_transit_gateway_attachment" {
+  cloudformation_type_name = "AWS::NetworkManager::SseConnectTransitGatewayAttachment"
+}
+
 resource_schema "aws_networkmanager_transit_gateway_peering" {
   cloudformation_type_name = "AWS::NetworkManager::TransitGatewayPeering"
 }
@@ -5683,6 +6133,12 @@ resource_schema "aws_networkmanager_vpc_attachment" {
 
 resource_schema "aws_networkmonitor_monitor" {
   cloudformation_type_name = "AWS::NetworkMonitor::Monitor"
+}
+
+resource_schema "aws_networkmonitor_probe" {
+  cloudformation_type_name               = "AWS::NetworkMonitor::Probe"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
 resource_schema "aws_networksecuritymanager_deployment" {
@@ -5827,6 +6283,10 @@ resource_schema "aws_osis_pipeline" {
   cloudformation_type_name = "AWS::OSIS::Pipeline"
 }
 
+resource_schema "aws_osis_pipeline_endpoint" {
+  cloudformation_type_name = "AWS::OSIS::PipelineEndpoint"
+}
+
 resource_schema "aws_oam_link" {
   cloudformation_type_name = "AWS::Oam::Link"
 }
@@ -5915,6 +6375,10 @@ resource_schema "aws_opensearch_data_source" {
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
+resource_schema "aws_opensearchmemory_space" {
+  cloudformation_type_name = "AWS::OpenSearchMemory::Space"
+}
+
 resource_schema "aws_opensearchserverless_access_policy" {
   cloudformation_type_name               = "AWS::OpenSearchServerless::AccessPolicy"
   suppress_plural_data_source_generation = true
@@ -5978,6 +6442,10 @@ resource_schema "aws_opensearchservice_domain" {
   cloudformation_type_name               = "AWS::OpenSearchService::Domain"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_opensearchservice_replication_peer" {
+  cloudformation_type_name = "AWS::OpenSearchService::ReplicationPeer"
 }
 
 resource_schema "aws_opsworkscm_server" {
@@ -6120,6 +6588,10 @@ resource_schema "aws_personalize_filter" {
 
 resource_schema "aws_personalize_metric_attribution" {
   cloudformation_type_name = "AWS::Personalize::MetricAttribution"
+}
+
+resource_schema "aws_personalize_recommender" {
+  cloudformation_type_name = "AWS::Personalize::Recommender"
 }
 
 resource_schema "aws_personalize_schema" {
@@ -6562,6 +7034,10 @@ resource_schema "aws_redshift_usage_limit" {
   cloudformation_type_name = "AWS::Redshift::UsageLimit"
 }
 
+resource_schema "aws_redshiftserverless_express_configuration" {
+  cloudformation_type_name = "AWS::RedshiftServerless::ExpressConfiguration"
+}
+
 resource_schema "aws_redshiftserverless_namespace" {
   cloudformation_type_name = "AWS::RedshiftServerless::Namespace"
 }
@@ -6733,6 +7209,10 @@ resource_schema "aws_route53_health_check" {
   cloudformation_type_name = "AWS::Route53::HealthCheck"
 }
 
+resource_schema "aws_route53_health_check_source" {
+  cloudformation_type_name = "AWS::Route53::HealthCheckSource"
+}
+
 resource_schema "aws_route53_hosted_zone" {
   cloudformation_type_name = "AWS::Route53::HostedZone"
 }
@@ -6747,6 +7227,12 @@ resource_schema "aws_route53_query_logging_config" {
 
 resource_schema "aws_route53_record_set" {
   cloudformation_type_name               = "AWS::Route53::RecordSet"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_route53_record_set_protection" {
+  cloudformation_type_name               = "AWS::Route53::RecordSetProtection"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
@@ -6769,6 +7255,10 @@ resource_schema "aws_route53globalresolver_access_token" {
   cloudformation_type_name               = "AWS::Route53GlobalResolver::AccessToken"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_route53globalresolver_core_network_endpoint" {
+  cloudformation_type_name = "AWS::Route53GlobalResolver::CoreNetworkEndpoint"
 }
 
 resource_schema "aws_route53globalresolver_dns_view" {
@@ -6845,6 +7335,10 @@ resource_schema "aws_route53recoveryreadiness_recovery_group" {
 
 resource_schema "aws_route53recoveryreadiness_resource_set" {
   cloudformation_type_name = "AWS::Route53RecoveryReadiness::ResourceSet"
+}
+
+resource_schema "aws_route53resolver_firewall_config" {
+  cloudformation_type_name = "AWS::Route53Resolver::FirewallConfig"
 }
 
 resource_schema "aws_route53resolver_firewall_domain_list" {
@@ -6998,6 +7492,10 @@ resource_schema "aws_s3tables_namespace" {
   cloudformation_type_name               = "AWS::S3Tables::Namespace"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
+resource_schema "aws_s3tables_storage_lens" {
+  cloudformation_type_name = "AWS::S3Tables::StorageLens"
 }
 
 resource_schema "aws_s3tables_table" {
@@ -7243,6 +7741,10 @@ resource_schema "aws_ssm_cloud_connector" {
   cloudformation_type_name = "AWS::SSM::CloudConnector"
 }
 
+resource_schema "aws_ssm_default_host_management_configuration" {
+  cloudformation_type_name = "AWS::SSM::DefaultHostManagementConfiguration"
+}
+
 resource_schema "aws_ssm_document" {
   cloudformation_type_name = "AWS::SSM::Document"
 }
@@ -7392,6 +7894,10 @@ resource_schema "aws_sagemaker_code_repository" {
   cloudformation_type_name = "AWS::SageMaker::CodeRepository"
 }
 
+resource_schema "aws_sagemaker_compute_quota" {
+  cloudformation_type_name = "AWS::SageMaker::ComputeQuota"
+}
+
 resource_schema "aws_sagemaker_context" {
   cloudformation_type_name = "AWS::SageMaker::Context"
 }
@@ -7424,6 +7930,12 @@ resource_schema "aws_sagemaker_endpoint_config" {
   cloudformation_type_name = "AWS::SageMaker::EndpointConfig"
 }
 
+resource_schema "aws_sagemaker_endpoint_policy" {
+  cloudformation_type_name               = "AWS::SageMaker::EndpointPolicy"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+}
+
 resource_schema "aws_sagemaker_experiment" {
   cloudformation_type_name = "AWS::SageMaker::Experiment"
 }
@@ -7433,6 +7945,12 @@ resource_schema "aws_sagemaker_experiment_trial_component" {
   frozen_since             = "2026-07-22"
   non_provisionable        = true
   frozen_reason            = "manual: withdrawn from AWS (TypeNotFoundException), pending v2.0.0 removal (issue: https://github.com/hashicorp/terraform-provider-awscc/issues/3271)"
+}
+
+resource_schema "aws_sagemaker_extension" {
+  cloudformation_type_name               = "AWS::SageMaker::Extension"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
 resource_schema "aws_sagemaker_feature_group" {
@@ -7463,6 +7981,10 @@ resource_schema "aws_sagemaker_inference_component" {
 
 resource_schema "aws_sagemaker_inference_experiment" {
   cloudformation_type_name = "AWS::SageMaker::InferenceExperiment"
+}
+
+resource_schema "aws_sagemaker_inference_router" {
+  cloudformation_type_name = "AWS::SageMaker::InferenceRouter"
 }
 
 resource_schema "aws_sagemaker_mlflow_app" {
@@ -7611,12 +8133,20 @@ resource_schema "aws_securityagent_pentest" {
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
+resource_schema "aws_securityagent_private_connection" {
+  cloudformation_type_name = "AWS::SecurityAgent::PrivateConnection"
+}
+
 resource_schema "aws_securityagent_security_requirement_pack" {
   cloudformation_type_name = "AWS::SecurityAgent::SecurityRequirementPack"
 }
 
 resource_schema "aws_securityagent_target_domain" {
   cloudformation_type_name = "AWS::SecurityAgent::TargetDomain"
+}
+
+resource_schema "aws_securityhub_action_target" {
+  cloudformation_type_name = "AWS::SecurityHub::ActionTarget"
 }
 
 resource_schema "aws_securityhub_aggregator_v2" {
@@ -8200,15 +8730,15 @@ resource_schema "aws_wafv2_rule_group" {
 
   # Latest schema updates are suppressed.
   # Local schema is de-recursed via
-  # go run internal/provider/generators/derecurse-schema/main.go --depth 4 internal/service/cloudformation/schemas/AWS_WAFv2_RuleGroup.json
+  # go run ./internal/tools/derecurse-schema --depth 4 internal/service/cloudformation/schemas/AWS_WAFv2_RuleGroup.json
   # to 4 levels of Statement nesting = 3 chained logical statements (And/Or/Not) above a
   # match statement - parity with terraform-provider-aws's hand-written WAFv2 schemas.
   # Statements deeper than the schema are omitted from state on import/read (a warning
   # diagnostic lists the dropped paths) and updates touching them are rejected.
-  # Re-apply the script after refreshing the schema.
+  # Re-apply the tool after refreshing the schema.
   # Recursive Attribute Definitions https://github.com/hashicorp/terraform-provider-awscc/issues/95
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
-  frozen_reason                          = "manual: schema de-recursed to depth 4 by internal/provider/generators/derecurse-schema (recursive Statement definitions, issue: https://github.com/hashicorp/terraform-provider-awscc/issues/95); a refresh would restore the recursive bytes - re-run the tool after refreshing"
+  frozen_reason                          = "manual: schema de-recursed to depth 4 by internal/tools/derecurse-schema (recursive Statement definitions, issue: https://github.com/hashicorp/terraform-provider-awscc/issues/95); a refresh would restore the recursive bytes - re-run the tool after refreshing"
 }
 
 resource_schema "aws_wafv2_web_acl" {
@@ -8218,15 +8748,15 @@ resource_schema "aws_wafv2_web_acl" {
 
   # Latest schema updates are suppressed.
   # Local schema is de-recursed via
-  # go run internal/provider/generators/derecurse-schema/main.go --depth 4 internal/service/cloudformation/schemas/AWS_WAFv2_WebACL.json
+  # go run ./internal/tools/derecurse-schema --depth 4 internal/service/cloudformation/schemas/AWS_WAFv2_WebACL.json
   # to 4 levels of Statement nesting = 3 chained logical statements (And/Or/Not) above a
   # match statement - parity with terraform-provider-aws's hand-written WAFv2 schemas.
   # Statements deeper than the schema are omitted from state on import/read (a warning
   # diagnostic lists the dropped paths) and updates touching them are rejected.
-  # Re-apply the script after refreshing the schema.
+  # Re-apply the tool after refreshing the schema.
   # Recursive Attribute Definitions https://github.com/hashicorp/terraform-provider-awscc/issues/95
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
-  frozen_reason                          = "manual: schema de-recursed to depth 4 by internal/provider/generators/derecurse-schema (recursive Statement definitions, issue: https://github.com/hashicorp/terraform-provider-awscc/issues/95); a refresh would restore the recursive bytes - re-run the tool after refreshing"
+  frozen_reason                          = "manual: schema de-recursed to depth 4 by internal/tools/derecurse-schema (recursive Statement definitions, issue: https://github.com/hashicorp/terraform-provider-awscc/issues/95); a refresh would restore the recursive bytes - re-run the tool after refreshing"
 }
 
 resource_schema "aws_wafv2_web_acl_association" {
@@ -8247,8 +8777,18 @@ resource_schema "aws_wellarchitected_agent_goal" {
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
+resource_schema "aws_wellarchitected_agent_organizational_profile" {
+  cloudformation_type_name = "AWS::WellArchitected::AgentOrganizationalProfile"
+}
+
 resource_schema "aws_wellarchitected_agent_profile" {
   cloudformation_type_name = "AWS::WellArchitected::AgentProfile"
+}
+
+resource_schema "aws_wellarchitected_agent_profile_policy" {
+  cloudformation_type_name               = "AWS::WellArchitected::AgentProfilePolicy"
+  suppress_plural_data_source_generation = true
+  suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
 }
 
 resource_schema "aws_wellarchitected_lens" {
@@ -8275,6 +8815,8 @@ resource_schema "aws_wisdom_ai_agent" {
   cloudformation_type_name               = "AWS::Wisdom::AIAgent"
   suppress_plural_data_source_generation = true
   suppression_reason_plural_data_source  = "structural: no list handler with zero required arguments"
+  frozen_reason                          = "generation_failed: resource: emitting schema code: Configuration/OrchestrationAIAgentConfiguration/InputSchemas is of unsupported type: list of undefined schema; singular_data_source: emitting schema code: Configuration/OrchestrationAIAgentConfiguration/InputSchemas is of unsupported type: list of undefined schema"
+  frozen_since                           = "2026-11-11"
 }
 
 resource_schema "aws_wisdom_ai_agent_version" {

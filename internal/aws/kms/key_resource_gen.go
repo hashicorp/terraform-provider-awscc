@@ -82,7 +82,7 @@ func keyResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(0, 8192),
+				stringvalidator.UTF8LengthBetween(0, 8192),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -172,7 +172,10 @@ func keyResource(ctx context.Context) (resource.Resource, error) {
 		//	    "ML_DSA_44",
 		//	    "ML_DSA_65",
 		//	    "ML_DSA_87",
-		//	    "ECC_NIST_EDWARDS25519"
+		//	    "ECC_NIST_EDWARDS25519",
+		//	    "ML_KEM_512",
+		//	    "ML_KEM_768",
+		//	    "ML_KEM_1024"
 		//	  ],
 		//	  "type": "string"
 		//	}
@@ -200,6 +203,9 @@ func keyResource(ctx context.Context) (resource.Resource, error) {
 					"ML_DSA_65",
 					"ML_DSA_87",
 					"ECC_NIST_EDWARDS25519",
+					"ML_KEM_512",
+					"ML_KEM_768",
+					"ML_KEM_1024",
 				),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -216,7 +222,8 @@ func keyResource(ctx context.Context) (resource.Resource, error) {
 		//	    "ENCRYPT_DECRYPT",
 		//	    "SIGN_VERIFY",
 		//	    "GENERATE_VERIFY_MAC",
-		//	    "KEY_AGREEMENT"
+		//	    "KEY_AGREEMENT",
+		//	    "ENCAPSULATE_DECAPSULATE"
 		//	  ],
 		//	  "type": "string"
 		//	}
@@ -231,6 +238,7 @@ func keyResource(ctx context.Context) (resource.Resource, error) {
 					"SIGN_VERIFY",
 					"GENERATE_VERIFY_MAC",
 					"KEY_AGREEMENT",
+					"ENCAPSULATE_DECAPSULATE",
 				),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -366,7 +374,7 @@ func keyResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -379,7 +387,7 @@ func keyResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 256),
+							stringvalidator.UTF8LengthBetween(0, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/

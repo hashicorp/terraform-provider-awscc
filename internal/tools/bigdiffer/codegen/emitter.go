@@ -1189,8 +1189,8 @@ func (e Emitter) emitSchema(tfType string, attributeNameMap map[string]string, p
 }
 
 // derecursedPlaceholderComment marks a property pruned at the depth boundary of a
-// depth-limited (de-recursed) schema. internal/provider/generators/derecurse-schema
-// writes it as the property's "$comment".
+// depth-limited (de-recursed) schema. internal/tools/derecurse-schema writes it
+// as the property's "$comment".
 const derecursedPlaceholderComment = "x-derecursed-placeholder"
 
 func isDerecursedPlaceholder(property *cfschema.Property) bool {
@@ -1655,13 +1655,13 @@ func stringValidators(path []string, property *cfschema.Property) (Features, []s
 	var validators []string
 
 	if property.MinLength != nil && property.MaxLength == nil {
-		validators = append(validators, fmt.Sprintf("stringvalidator.LengthAtLeast(%d)", *property.MinLength))
+		validators = append(validators, fmt.Sprintf("stringvalidator.UTF8LengthAtLeast(%d)", *property.MinLength))
 		features.FrameworkValidatorsPackages = append(features.FrameworkValidatorsPackages, "stringvalidator")
 	} else if property.MinLength == nil && property.MaxLength != nil {
-		validators = append(validators, fmt.Sprintf("stringvalidator.LengthAtMost(%d)", *property.MaxLength))
+		validators = append(validators, fmt.Sprintf("stringvalidator.UTF8LengthAtMost(%d)", *property.MaxLength))
 		features.FrameworkValidatorsPackages = append(features.FrameworkValidatorsPackages, "stringvalidator")
 	} else if property.MinLength != nil && property.MaxLength != nil {
-		validators = append(validators, fmt.Sprintf("stringvalidator.LengthBetween(%d,%d)", *property.MinLength, *property.MaxLength))
+		validators = append(validators, fmt.Sprintf("stringvalidator.UTF8LengthBetween(%d,%d)", *property.MinLength, *property.MaxLength))
 		features.FrameworkValidatorsPackages = append(features.FrameworkValidatorsPackages, "stringvalidator")
 	}
 

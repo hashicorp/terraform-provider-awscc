@@ -1,0 +1,1 @@
+$ terraform import awscc_networkmanager_sse_connect.example "arn"

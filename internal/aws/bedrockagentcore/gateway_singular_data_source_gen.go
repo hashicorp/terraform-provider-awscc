@@ -69,6 +69,46 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	          "minItems": 1,
 		//	          "type": "array"
 		//	        },
+		//	        "CertificateConfigurations": {
+		//	          "items": {
+		//	            "properties": {
+		//	              "S3": {
+		//	                "additionalProperties": false,
+		//	                "properties": {
+		//	                  "BucketOwnerAccountId": {
+		//	                    "pattern": "^[0-9]{12}$",
+		//	                    "type": "string"
+		//	                  },
+		//	                  "Uri": {
+		//	                    "pattern": "",
+		//	                    "type": "string"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "Uri"
+		//	                ],
+		//	                "type": "object"
+		//	              },
+		//	              "SecretsManager": {
+		//	                "additionalProperties": false,
+		//	                "properties": {
+		//	                  "SecretArn": {
+		//	                    "pattern": "^arn:aws(-[^:]+)?:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:.+$",
+		//	                    "type": "string"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "SecretArn"
+		//	                ],
+		//	                "type": "object"
+		//	              }
+		//	            },
+		//	            "type": "object"
+		//	          },
+		//	          "maxItems": 1,
+		//	          "minItems": 1,
+		//	          "type": "array"
+		//	        },
 		//	        "CustomClaims": {
 		//	          "items": {
 		//	            "additionalProperties": false,
@@ -247,6 +287,38 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 							ElementType: types.StringType,
 							Computed:    true,
 						}, /*END ATTRIBUTE*/
+						// Property: CertificateConfigurations
+						"certificate_configurations": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+							NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: S3
+									"s3": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: BucketOwnerAccountId
+											"bucket_owner_account_id": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Computed: true,
+											}, /*END ATTRIBUTE*/
+											// Property: Uri
+											"uri": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Computed: true,
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+										Computed: true,
+									}, /*END ATTRIBUTE*/
+									// Property: SecretsManager
+									"secrets_manager": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: SecretArn
+											"secret_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Computed: true,
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+										Computed: true,
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+							}, /*END NESTED OBJECT*/
+							Computed: true,
+						}, /*END ATTRIBUTE*/
 						// Property: CustomClaims
 						"custom_claims": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
 							NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
@@ -385,6 +457,49 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"description": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Computed: true,
 		}, /*END ATTRIBUTE*/
+		// Property: DomainOverride
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "additionalProperties": false,
+		//	  "properties": {
+		//	    "AlternateDomains": {
+		//	      "items": {
+		//	        "maxLength": 253,
+		//	        "minLength": 1,
+		//	        "pattern": "^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)(?:\\.(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?))+$",
+		//	        "type": "string"
+		//	      },
+		//	      "maxItems": 10,
+		//	      "minItems": 1,
+		//	      "type": "array"
+		//	    },
+		//	    "DefaultDomain": {
+		//	      "maxLength": 253,
+		//	      "minLength": 1,
+		//	      "pattern": "^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)(?:\\.(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?))+$",
+		//	      "type": "string"
+		//	    }
+		//	  },
+		//	  "required": [
+		//	    "DefaultDomain"
+		//	  ],
+		//	  "type": "object"
+		//	}
+		"domain_override": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: AlternateDomains
+				"alternate_domains": schema.ListAttribute{ /*START ATTRIBUTE*/
+					ElementType: types.StringType,
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+				// Property: DefaultDomain
+				"default_domain": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Computed: true,
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Computed: true,
+		}, /*END ATTRIBUTE*/
 		// Property: ExceptionLevel
 		// CloudFormation resource type schema:
 		//
@@ -401,7 +516,7 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		// CloudFormation resource type schema:
 		//
 		//	{
-		//	  "pattern": "^arn:aws(|-cn|-us-gov):bedrock-agentcore:[a-z0-9-]{1,20}:[0-9]{12}:gateway/([0-9a-z][-]?){1,48}-[a-z0-9]{10}$",
+		//	  "pattern": "^arn:(aws(-[a-z]+)*):bedrock-agentcore:[a-z0-9-]{1,20}:[0-9]{12}:gateway/([0-9a-z][-]?){1,48}-[a-z0-9]{10}$",
 		//	  "type": "string"
 		//	}
 		"gateway_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
@@ -492,7 +607,7 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	              "Arn": {
 		//	                "maxLength": 170,
 		//	                "minLength": 1,
-		//	                "pattern": "^arn:(aws[a-zA-Z-]*)?:lambda:([a-z]{2}(-gov)?-[a-z]+-\\d{1}):(\\d{12}):function:([a-zA-Z0-9-_.]+)(:(\\$LATEST|[a-zA-Z0-9-_]+))?$",
+		//	                "pattern": "^arn:(aws[a-zA-Z-]*)?:lambda:([a-z0-9-]+):(\\d{12}):function:([a-zA-Z0-9-_.]+)(:(\\$LATEST|[a-zA-Z0-9-_]+))?$",
 		//	                "type": "string"
 		//	              }
 		//	            },
@@ -500,6 +615,24 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	              "Arn"
 		//	            ],
 		//	            "type": "object"
+		//	          }
+		//	        },
+		//	        "type": "object"
+		//	      },
+		//	      "ResponseInterceptionMode": {
+		//	        "enum": [
+		//	          "BUFFERED",
+		//	          "STREAM"
+		//	        ],
+		//	        "type": "string"
+		//	      },
+		//	      "ResponseStreamingConfiguration": {
+		//	        "additionalProperties": false,
+		//	        "properties": {
+		//	          "MaxEventsPerInvocation": {
+		//	            "maximum": 8192,
+		//	            "minimum": 1,
+		//	            "type": "integer"
 		//	          }
 		//	        },
 		//	        "type": "object"
@@ -567,6 +700,20 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 						}, /*END SCHEMA*/
 						Computed: true,
 					}, /*END ATTRIBUTE*/
+					// Property: ResponseInterceptionMode
+					"response_interception_mode": schema.StringAttribute{ /*START ATTRIBUTE*/
+						Computed: true,
+					}, /*END ATTRIBUTE*/
+					// Property: ResponseStreamingConfiguration
+					"response_streaming_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+							// Property: MaxEventsPerInvocation
+							"max_events_per_invocation": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Computed: true,
+							}, /*END ATTRIBUTE*/
+						}, /*END SCHEMA*/
+						Computed: true,
+					}, /*END ATTRIBUTE*/
 				}, /*END SCHEMA*/
 			}, /*END NESTED OBJECT*/
 			Computed: true,
@@ -577,7 +724,7 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	{
 		//	  "maxLength": 2048,
 		//	  "minLength": 1,
-		//	  "pattern": "^arn:aws(|-cn|-us-gov):kms:[a-zA-Z0-9-]*:[0-9]{12}:key/[a-zA-Z0-9-]{36}$",
+		//	  "pattern": "^arn:(aws(-[a-z]+)*):kms:[a-zA-Z0-9-]*:[0-9]{12}:key/[a-zA-Z0-9-]{36}$",
 		//	  "type": "string"
 		//	}
 		"kms_key_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
@@ -602,7 +749,7 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	    "Arn": {
 		//	      "maxLength": 170,
 		//	      "minLength": 1,
-		//	      "pattern": "^arn:aws:bedrock-agentcore:[a-z0-9-]+:[0-9]{12}:policy-engine\\/[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9_]{10}$",
+		//	      "pattern": "^arn:aws(-[^:]+)?:bedrock-agentcore:[a-z0-9-]+:[0-9]{12}:policy-engine\\/[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9_]{10}$",
 		//	      "type": "string"
 		//	    },
 		//	    "Mode": {
@@ -640,6 +787,9 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	    "Mcp": {
 		//	      "additionalProperties": false,
 		//	      "properties": {
+		//	        "DisableMcpListToolsPagination": {
+		//	          "type": "boolean"
+		//	        },
 		//	        "Instructions": {
 		//	          "maxLength": 2048,
 		//	          "minLength": 1,
@@ -689,6 +839,10 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 				// Property: Mcp
 				"mcp": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: DisableMcpListToolsPagination
+						"disable_mcp_list_tools_pagination": schema.BoolAttribute{ /*START ATTRIBUTE*/
+							Computed: true,
+						}, /*END ATTRIBUTE*/
 						// Property: Instructions
 						"instructions": schema.StringAttribute{ /*START ATTRIBUTE*/
 							Computed: true,
@@ -898,17 +1052,23 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"allowed_audience":                  "AllowedAudience",
 		"allowed_clients":                   "AllowedClients",
 		"allowed_scopes":                    "AllowedScopes",
+		"alternate_domains":                 "AlternateDomains",
 		"arn":                               "Arn",
 		"authorizer_configuration":          "AuthorizerConfiguration",
 		"authorizer_type":                   "AuthorizerType",
 		"authorizing_claim_match_value":     "AuthorizingClaimMatchValue",
+		"bucket_owner_account_id":           "BucketOwnerAccountId",
+		"certificate_configurations":        "CertificateConfigurations",
 		"claim_match_operator":              "ClaimMatchOperator",
 		"claim_match_value":                 "ClaimMatchValue",
 		"created_at":                        "CreatedAt",
 		"custom_claims":                     "CustomClaims",
 		"custom_jwt_authorizer":             "CustomJWTAuthorizer",
+		"default_domain":                    "DefaultDomain",
 		"description":                       "Description",
+		"disable_mcp_list_tools_pagination": "DisableMcpListToolsPagination",
 		"discovery_url":                     "DiscoveryUrl",
+		"domain_override":                   "DomainOverride",
 		"enable_response_streaming":         "EnableResponseStreaming",
 		"endpoint_ip_address_type":          "EndpointIpAddressType",
 		"exception_level":                   "ExceptionLevel",
@@ -930,6 +1090,7 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"managed_vpc_resource":              "ManagedVpcResource",
 		"match_value_string":                "MatchValueString",
 		"match_value_string_list":           "MatchValueStringList",
+		"max_events_per_invocation":         "MaxEventsPerInvocation",
 		"mcp":                               "Mcp",
 		"mode":                              "Mode",
 		"name":                              "Name",
@@ -940,9 +1101,14 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"protocol_configuration":            "ProtocolConfiguration",
 		"protocol_type":                     "ProtocolType",
 		"resource_configuration_identifier": "ResourceConfigurationIdentifier",
+		"response_interception_mode":        "ResponseInterceptionMode",
+		"response_streaming_configuration":  "ResponseStreamingConfiguration",
 		"role_arn":                          "RoleArn",
 		"routing_domain":                    "RoutingDomain",
+		"s3":                                "S3",
 		"search_type":                       "SearchType",
+		"secret_arn":                        "SecretArn",
+		"secrets_manager":                   "SecretsManager",
 		"security_group_ids":                "SecurityGroupIds",
 		"self_managed_lattice_resource":     "SelfManagedLatticeResource",
 		"session_configuration":             "SessionConfiguration",
@@ -954,6 +1120,7 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"supported_versions":                "SupportedVersions",
 		"tags":                              "Tags",
 		"updated_at":                        "UpdatedAt",
+		"uri":                               "Uri",
 		"vpc_identifier":                    "VpcIdentifier",
 		"waf_configuration":                 "WafConfiguration",
 		"web_acl_arn":                       "WebAclArn",

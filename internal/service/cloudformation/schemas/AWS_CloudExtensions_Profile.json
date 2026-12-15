@@ -1,0 +1,246 @@
+{
+  "typeName": "AWS::CloudExtensions::Profile",
+  "description": "Resource Type definition for AWS::CloudExtensions::Profile. A Cloud Extensions profile that supplies defaults for the extensions entered in it.",
+  "properties": {
+    "Arn": {
+      "description": "The Amazon Resource Name (ARN) of the profile.",
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 1011,
+      "pattern": "^arn:[a-z0-9-]+:cloudextensions:[a-z0-9-]*:[0-9]{0,12}:[a-z]+/[a-zA-Z0-9/_-]+$"
+    },
+    "Id": {
+      "description": "The service-generated profile identifier.",
+      "type": "string",
+      "pattern": "^[a-z0-9]{10,63}$"
+    },
+    "Name": {
+      "description": "The profile name, unique in the account and Region.",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 32,
+      "pattern": "^[a-z][a-z0-9]+([_-][a-z0-9]+)*$"
+    },
+    "Description": {
+      "description": "A human-readable description of the profile's purpose or target environment.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^ \\p{Cc}][^\\p{Cc}]*$"
+    },
+    "ExtensionDefaults": {
+      "description": "Defaults for the entries in this profile. An entry inherits each default it does not set.",
+      "type": "object",
+      "properties": {
+        "ExecutionRole": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 1011,
+          "pattern": "^arn:[a-z0-9-]+:iam:[a-z0-9-]*:[0-9]{0,12}:role/[a-zA-Z0-9/_+=,.@-]+$",
+          "description": "The IAM role an extension assumes when calling AWS services."
+        },
+        "InterfaceDefaults": {
+          "description": "Defaults for the interfaces of the profile's entries, by interface type.",
+          "type": "object",
+          "properties": {
+            "Http": {
+              "description": "Defaults for HTTP interfaces.",
+              "type": "object",
+              "properties": {
+                "Authentication": {
+                  "description": "How clients authenticate to HTTP interfaces. When omitted, clients sign with the runtime's AWS credentials (RuntimeCredentials).",
+                  "$ref": "#/definitions/Authentication"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "EntryCount": {
+      "description": "The number of entries in the profile.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "Tags": {
+      "description": "Tags to assign to the profile.",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Tag"
+      },
+      "maxItems": 50,
+      "insertionOrder": false
+    }
+  },
+  "definitions": {
+    "Tag": {
+      "description": "A key-value pair to associate with the profile.",
+      "type": "object",
+      "properties": {
+        "Key": {
+          "description": "The key of the tag.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "Value": {
+          "description": "The value of the tag.",
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "additionalProperties": false
+    },
+    "Authentication": {
+      "description": "Controls how clients identify themselves when interacting with an extension interface. Exactly one member is set.",
+      "type": "object",
+      "properties": {
+        "None": {
+          "description": "Whether clients may interact with the extension interface without authenticating.",
+          "type": "boolean"
+        },
+        "RuntimeCredentials": {
+          "description": "Clients sign their requests with SigV4 using the AWS credentials the runtime holds.",
+          "type": "object",
+          "additionalProperties": false
+        },
+        "ExtensionKey": {
+          "description": "Clients sign their requests with SigV4 using a key the service issues for the interface.",
+          "type": "object",
+          "properties": {
+            "AccessKeyId": {
+              "description": "The service-generated access key id.",
+              "type": "string",
+              "pattern": "^CXEK[A-Z0-9]{16}$"
+            },
+            "SecretKey": {
+              "description": "The secret key, supplied inline or by reference to a Secrets Manager secret. Omit it to have the service generate one.",
+              "type": "object",
+              "properties": {
+                "Literal": {
+                  "description": "The secret key value supplied inline.",
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]{16,36}$"
+                },
+                "Reference": {
+                  "description": "The ARN of a Secrets Manager secret holding the secret key.",
+                  "type": "string",
+                  "minLength": 54,
+                  "maxLength": 566,
+                  "pattern": "^arn:[a-z0-9-]+:secretsmanager:[a-z0-9-]*:[0-9]{0,12}:secret:[a-zA-Z0-9/_+=\\.@-]+$"
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "Literal"
+                  ]
+                },
+                {
+                  "required": [
+                    "Reference"
+                  ]
+                }
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "None"
+          ]
+        },
+        {
+          "required": [
+            "RuntimeCredentials"
+          ]
+        },
+        {
+          "required": [
+            "ExtensionKey"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "Name"
+  ],
+  "readOnlyProperties": [
+    "/properties/Arn",
+    "/properties/Id",
+    "/properties/EntryCount",
+    "/properties/ExtensionDefaults/InterfaceDefaults/Http/Authentication/ExtensionKey/AccessKeyId"
+  ],
+  "writeOnlyProperties": [
+    "/properties/ExtensionDefaults/InterfaceDefaults/Http/Authentication/ExtensionKey/SecretKey/Literal"
+  ],
+  "primaryIdentifier": [
+    "/properties/Arn"
+  ],
+  "additionalIdentifiers": [
+    [
+      "/properties/Id"
+    ]
+  ],
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "cloudextensions:TagResource",
+      "cloudextensions:UntagResource",
+      "cloudextensions:ListTagsForResource"
+    ]
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "cloudextensions:CreateProfile",
+        "cloudextensions:TagResource",
+        "iam:PassRole"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "cloudextensions:GetProfile",
+        "cloudextensions:ListTagsForResource"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "cloudextensions:UpdateProfile",
+        "cloudextensions:TagResource",
+        "cloudextensions:UntagResource",
+        "cloudextensions:ListTagsForResource",
+        "iam:PassRole"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "cloudextensions:DeleteProfile"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "cloudextensions:ListProfiles"
+      ]
+    }
+  }
+}
