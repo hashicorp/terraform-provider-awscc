@@ -24,6 +24,7 @@ type Features struct {
 	HasRequiredRootProperty       bool // At least one root property is required.
 	HasUpdatableProperty          bool // At least one property can be updated.
 	HasValidator                  bool // At least one validator.
+	UsesFrameworkAttr             bool // Uses a type from the terraform-plugin-framework/attr package.
 	UsesFrameworkTypes            bool // Uses a type from the terraform-plugin-framework/types package.
 	UsesFrameworkJSONTypes        bool // Uses a type from the terraform-plugin-framework-jsontypes/jsontypes package.
 	UsesFrameworkTimeTypes        bool // Uses a type from the terraform-plugin-framework-timetypes/timetypes package.
@@ -50,6 +51,7 @@ func (f Features) LogicalOr(features Features) Features {
 	result.HasValidator = f.HasValidator || features.HasValidator
 	result.UsesInternalDefaultsPackage = f.UsesInternalDefaultsPackage || features.UsesInternalDefaultsPackage
 	result.UsesInternalValidatorsPackage = f.UsesInternalValidatorsPackage || features.UsesInternalValidatorsPackage
+	result.UsesFrameworkAttr = f.UsesFrameworkAttr || features.UsesFrameworkAttr
 	result.UsesFrameworkTypes = f.UsesFrameworkTypes || features.UsesFrameworkTypes
 	result.UsesFrameworkJSONTypes = f.UsesFrameworkJSONTypes || features.UsesFrameworkJSONTypes
 	result.UsesFrameworkTimeTypes = f.UsesFrameworkTimeTypes || features.UsesFrameworkTimeTypes
@@ -529,7 +531,12 @@ func (e Emitter) emitAttribute(tfType string, attributeNameMap map[string]string
 					}
 					features.UsesFrameworkTypes = true
 				} else {
-					return features, unsupportedTypeError(path, fmt.Sprintf("list of array of %s", itemType))
+					f, t, err := e.nestedListElementType(attributeNameMap, path, property.Items.Items)
+					if err != nil {
+						return features, err
+					}
+					features = features.LogicalOr(f)
+					elementType = "types.ListType{ElemType:" + t + "}"
 				}
 				features.UsesFrameworkTypes = true
 			case cfschema.PropertyTypeObject:
@@ -1090,8 +1097,9 @@ func (e Emitter) emitSchema(tfType string, attributeNameMap map[string]string, p
 			case len(parent.path) == 0 && tfAttributeName == "provider":
 				tfAttributeName = "provider_name"
 			}
-			mapKey := strings.Join(append(parent.path, tfAttributeName), "/")
-			attributeNameMap[mapKey] = name
+			if err := e.recordAttributeName(attributeNameMap, parent.path, tfAttributeName, name); err != nil {
+				return features, err
+			}
 		} else {
 			switch {
 			case len(parent.path) == 0 && tfAttributeName == "id":
@@ -1118,13 +1126,8 @@ func (e Emitter) emitSchema(tfType string, attributeNameMap map[string]string, p
 				attributeNameMap[tfAttributeName] = name
 
 			default:
-				cfPropertyName, ok := attributeNameMap[tfAttributeName]
-				if ok {
-					if cfPropertyName != name {
-						return features, fmt.Errorf("%s overwrites %s for Terraform attribute %s", name, cfPropertyName, tfAttributeName)
-					}
-				} else {
-					attributeNameMap[tfAttributeName] = name
+				if err := e.recordAttributeName(attributeNameMap, parent.path, tfAttributeName, name); err != nil {
+					return features, err
 				}
 			}
 		}
@@ -1233,6 +1236,80 @@ func aggregateType(property *cfschema.Property) aggregate {
 	}
 
 	return aggregateList
+}
+
+// recordAttributeName records the CloudFormation property name behind a
+// Terraform attribute name. Path-aware mode keys the map by
+// "CfParentPath/tfAttr"; flat mode keys it by the attribute name alone and
+// rejects two different property names for the same attribute name.
+func (e Emitter) recordAttributeName(attributeNameMap map[string]string, parentPath []string, tfAttributeName, cfPropertyName string) error {
+	if e.PathAwareNames {
+		attributeNameMap[strings.Join(append(slices.Clone(parentPath), tfAttributeName), "/")] = cfPropertyName
+		return nil
+	}
+
+	if existing, ok := attributeNameMap[tfAttributeName]; ok {
+		if existing != cfPropertyName {
+			return fmt.Errorf("%s overwrites %s for Terraform attribute %s", cfPropertyName, existing, tfAttributeName)
+		}
+		return nil
+	}
+	attributeNameMap[tfAttributeName] = cfPropertyName
+
+	return nil
+}
+
+// nestedListElementType returns the element type of the inner list of a list
+// of lists: a primitive, or an object whose properties are all primitives. The
+// inner list is emitted as a Terraform object type rather than nested
+// attributes, as the Plugin Framework cannot nest a list directly in a list.
+func (e Emitter) nestedListElementType(attributeNameMap map[string]string, path []string, items *cfschema.Property) (Features, string, error) {
+	var features Features
+
+	if t := primitiveElementType(items); t != "" {
+		return features, t, nil
+	}
+
+	if items.Type.String() != cfschema.PropertyTypeObject || len(items.PatternProperties) > 0 || len(items.Properties) == 0 {
+		return features, "", unsupportedTypeError(path, fmt.Sprintf("list of array of %s", items.Type.String()))
+	}
+
+	w := &strings.Builder{}
+	fprintf(w, "types.ObjectType{AttrTypes:map[string]attr.Type{\n")
+	names := tfmaps.Keys(items.Properties)
+	sort.Strings(names)
+	for _, name := range names {
+		t := primitiveElementType(items.Properties[name])
+		if t == "" {
+			return features, "", unsupportedTypeError(path, fmt.Sprintf("list of array of object with %s property %s", items.Properties[name].Type.String(), name))
+		}
+		tfAttributeName := naming.CloudFormationPropertyToTerraformAttribute(name)
+		if err := e.recordAttributeName(attributeNameMap, path, tfAttributeName, name); err != nil {
+			return features, "", err
+		}
+		fprintf(w, "%q:%s,\n", tfAttributeName, t)
+	}
+	fprintf(w, "}}")
+	features.UsesFrameworkAttr = true
+
+	return features, w.String(), nil
+}
+
+// primitiveElementType returns the Plugin Framework type of a primitive
+// property, or "" if the property is not a primitive.
+func primitiveElementType(property *cfschema.Property) string {
+	switch property.Type.String() {
+	case cfschema.PropertyTypeBoolean:
+		return "types.BoolType"
+	case cfschema.PropertyTypeInteger:
+		return "types.Int64Type"
+	case cfschema.PropertyTypeNumber:
+		return "types.Float64Type"
+	case cfschema.PropertyTypeString:
+		return "types.StringType"
+	default:
+		return ""
+	}
 }
 
 func unsupportedTypeError(path []string, typ string) error {

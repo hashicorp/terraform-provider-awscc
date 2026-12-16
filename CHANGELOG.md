@@ -1,5 +1,11 @@
 ## 1.113.0 (Unreleased)
 
+FEATURES:
+
+* **New Data Source:** `awscc_codebuild_project`
+* **New List Resource:** `awscc_codebuild_project`
+* **New Resource:** `awscc_codebuild_project`
+
 ## 1.112.0 (Unreleased)
 
 FEATURES:
