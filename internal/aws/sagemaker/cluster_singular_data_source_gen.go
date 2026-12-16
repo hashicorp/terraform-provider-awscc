@@ -253,6 +253,33 @@ func clusterDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	            },
 		//	            "type": "object"
 		//	          },
+		//	          "DrainPolicy": {
+		//	            "additionalProperties": false,
+		//	            "description": "Specifies how pods are evicted from an instance before it is patched with the DrainFirst strategy. Valid only when PatchingStrategy is DrainFirst.",
+		//	            "properties": {
+		//	              "DrainTimeoutInSeconds": {
+		//	                "description": "The maximum time, in seconds, to wait for the pods on an instance to drain. The default is 3600 (1 hour).",
+		//	                "maximum": 5400,
+		//	                "minimum": 0,
+		//	                "type": "integer"
+		//	              },
+		//	              "OnDrainTimeout": {
+		//	                "description": "The action to take if the pods on an instance don't drain within DrainTimeoutInSeconds. Skip leaves the instance on the previous AMI version. Force deletes the remaining pods without respecting Pod Disruption Budgets, and then patches the instance. The default is Skip.",
+		//	                "enum": [
+		//	                  "Skip",
+		//	                  "Force"
+		//	                ],
+		//	                "type": "string"
+		//	              }
+		//	            },
+		//	            "type": "object"
+		//	          },
+		//	          "IdleWaitWindowInSeconds": {
+		//	            "description": "The maximum time, in seconds, that automatic patching waits for instances to become idle after a scheduled patch starts. Applies only to the WhenIdle and WhenAllIdle strategies. The default is 86400 (24 hours).",
+		//	            "maximum": 2160000,
+		//	            "minimum": 3600,
+		//	            "type": "integer"
+		//	          },
 		//	          "PatchSchedule": {
 		//	            "additionalProperties": false,
 		//	            "description": "The schedule configuration for automatic patching.",
@@ -265,10 +292,11 @@ func clusterDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	            "type": "object"
 		//	          },
 		//	          "PatchingStrategy": {
-		//	            "description": "The patching strategy that determines when and how instances are patched. WhenIdle patches instances as they become idle. WhenAllIdle patches all instances when they are all idle.",
+		//	            "description": "The patching strategy that determines when and how instances are patched. WhenIdle patches instances as they become idle. WhenAllIdle patches all instances when they are all idle. DrainFirst evicts the running pods and then patches instances in batches; it requires MaximumBatchSize in DeploymentConfig and is available only for clusters that use Amazon EKS as the orchestrator.",
 		//	            "enum": [
 		//	              "WhenIdle",
-		//	              "WhenAllIdle"
+		//	              "WhenAllIdle",
+		//	              "DrainFirst"
 		//	            ],
 		//	            "type": "string"
 		//	          }
@@ -299,6 +327,93 @@ func clusterDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	        "description": "The number of instances that are currently in the instance group of a SageMaker HyperPod cluster.",
 		//	        "minimum": 0,
 		//	        "type": "integer"
+		//	      },
+		//	      "DeploymentConfig": {
+		//	        "additionalProperties": false,
+		//	        "description": "The deployment configuration that SageMaker uses to update the instance group when its ImageId or ImageReleaseVersion changes in a stack update. It is passed to the UpdateClusterSoftware call, which then updates instances in batches and can roll back on CloudWatch alarms. Without it, all instances in the group are updated at once. Instance groups whose AMI changes in the same stack update must use the same DeploymentConfig. Not applied when the cluster or instance group is created.",
+		//	        "properties": {
+		//	          "AutoRollbackConfiguration": {
+		//	            "description": "An array that contains the alarms that SageMaker monitors to know whether to roll back the AMI update.",
+		//	            "insertionOrder": false,
+		//	            "items": {
+		//	              "additionalProperties": false,
+		//	              "description": "The details of the alarm to monitor during the AMI update.",
+		//	              "properties": {
+		//	                "AlarmName": {
+		//	                  "description": "The name of the alarm.",
+		//	                  "maxLength": 256,
+		//	                  "minLength": 1,
+		//	                  "pattern": "",
+		//	                  "type": "string"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "AlarmName"
+		//	              ],
+		//	              "type": "object"
+		//	            },
+		//	            "type": "array"
+		//	          },
+		//	          "RollingUpdatePolicy": {
+		//	            "additionalProperties": false,
+		//	            "description": "The policy that SageMaker uses when updating the AMI versions of the cluster.",
+		//	            "properties": {
+		//	              "MaximumBatchSize": {
+		//	                "additionalProperties": false,
+		//	                "description": "The configuration of the size measurements of the AMI update. Using this configuration, you can specify whether SageMaker should update your instance group by an amount or percentage of instances.",
+		//	                "properties": {
+		//	                  "Type": {
+		//	                    "description": "Specifies whether SageMaker should process the update by amount or percentage of instances.",
+		//	                    "pattern": "INSTANCE_COUNT|CAPACITY_PERCENTAGE",
+		//	                    "type": "string"
+		//	                  },
+		//	                  "Value": {
+		//	                    "description": "Specifies the amount or percentage of instances SageMaker updates at a time.",
+		//	                    "minimum": 1,
+		//	                    "type": "integer"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "Type",
+		//	                  "Value"
+		//	                ],
+		//	                "type": "object"
+		//	              },
+		//	              "RollbackMaximumBatchSize": {
+		//	                "additionalProperties": false,
+		//	                "description": "The configuration of the size measurements of the AMI update. Using this configuration, you can specify whether SageMaker should update your instance group by an amount or percentage of instances.",
+		//	                "properties": {
+		//	                  "Type": {
+		//	                    "description": "Specifies whether SageMaker should process the update by amount or percentage of instances.",
+		//	                    "pattern": "INSTANCE_COUNT|CAPACITY_PERCENTAGE",
+		//	                    "type": "string"
+		//	                  },
+		//	                  "Value": {
+		//	                    "description": "Specifies the amount or percentage of instances SageMaker updates at a time.",
+		//	                    "minimum": 1,
+		//	                    "type": "integer"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "Type",
+		//	                  "Value"
+		//	                ],
+		//	                "type": "object"
+		//	              }
+		//	            },
+		//	            "required": [
+		//	              "MaximumBatchSize"
+		//	            ],
+		//	            "type": "object"
+		//	          },
+		//	          "WaitIntervalInSeconds": {
+		//	            "description": "The duration in seconds that SageMaker waits before updating more instances in the cluster.",
+		//	            "maximum": 3600,
+		//	            "minimum": 0,
+		//	            "type": "integer"
+		//	          }
+		//	        },
+		//	        "type": "object"
 		//	      },
 		//	      "ExecutionRole": {
 		//	        "description": "The execution role for the instance group to assume.",
@@ -832,6 +947,28 @@ func clusterDataSource(ctx context.Context) (datasource.DataSource, error) {
 								Description: "The configuration to use when updating the AMI versions.",
 								Computed:    true,
 							}, /*END ATTRIBUTE*/
+							// Property: DrainPolicy
+							"drain_policy": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: DrainTimeoutInSeconds
+									"drain_timeout_in_seconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
+										Description: "The maximum time, in seconds, to wait for the pods on an instance to drain. The default is 3600 (1 hour).",
+										Computed:    true,
+									}, /*END ATTRIBUTE*/
+									// Property: OnDrainTimeout
+									"on_drain_timeout": schema.StringAttribute{ /*START ATTRIBUTE*/
+										Description: "The action to take if the pods on an instance don't drain within DrainTimeoutInSeconds. Skip leaves the instance on the previous AMI version. Force deletes the remaining pods without respecting Pod Disruption Budgets, and then patches the instance. The default is Skip.",
+										Computed:    true,
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+								Description: "Specifies how pods are evicted from an instance before it is patched with the DrainFirst strategy. Valid only when PatchingStrategy is DrainFirst.",
+								Computed:    true,
+							}, /*END ATTRIBUTE*/
+							// Property: IdleWaitWindowInSeconds
+							"idle_wait_window_in_seconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Description: "The maximum time, in seconds, that automatic patching waits for instances to become idle after a scheduled patch starts. Applies only to the WhenIdle and WhenAllIdle strategies. The default is 86400 (24 hours).",
+								Computed:    true,
+							}, /*END ATTRIBUTE*/
 							// Property: PatchSchedule
 							"patch_schedule": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
@@ -846,7 +983,7 @@ func clusterDataSource(ctx context.Context) (datasource.DataSource, error) {
 							}, /*END ATTRIBUTE*/
 							// Property: PatchingStrategy
 							"patching_strategy": schema.StringAttribute{ /*START ATTRIBUTE*/
-								Description: "The patching strategy that determines when and how instances are patched. WhenIdle patches instances as they become idle. WhenAllIdle patches all instances when they are all idle.",
+								Description: "The patching strategy that determines when and how instances are patched. WhenIdle patches instances as they become idle. WhenAllIdle patches all instances when they are all idle. DrainFirst evicts the running pods and then patches instances in batches; it requires MaximumBatchSize in DeploymentConfig and is available only for clusters that use Amazon EKS as the orchestrator.",
 								Computed:    true,
 							}, /*END ATTRIBUTE*/
 						}, /*END SCHEMA*/
@@ -875,6 +1012,73 @@ func clusterDataSource(ctx context.Context) (datasource.DataSource, error) {
 					// Property: CurrentCount
 					"current_count": schema.Int64Attribute{ /*START ATTRIBUTE*/
 						Description: "The number of instances that are currently in the instance group of a SageMaker HyperPod cluster.",
+						Computed:    true,
+					}, /*END ATTRIBUTE*/
+					// Property: DeploymentConfig
+					"deployment_config": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+							// Property: AutoRollbackConfiguration
+							"auto_rollback_configuration": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+								NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: AlarmName
+										"alarm_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "The name of the alarm.",
+											Computed:    true,
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+								}, /*END NESTED OBJECT*/
+								Description: "An array that contains the alarms that SageMaker monitors to know whether to roll back the AMI update.",
+								Computed:    true,
+							}, /*END ATTRIBUTE*/
+							// Property: RollingUpdatePolicy
+							"rolling_update_policy": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: MaximumBatchSize
+									"maximum_batch_size": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: Type
+											"type": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Description: "Specifies whether SageMaker should process the update by amount or percentage of instances.",
+												Computed:    true,
+											}, /*END ATTRIBUTE*/
+											// Property: Value
+											"value": schema.Int64Attribute{ /*START ATTRIBUTE*/
+												Description: "Specifies the amount or percentage of instances SageMaker updates at a time.",
+												Computed:    true,
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+										Description: "The configuration of the size measurements of the AMI update. Using this configuration, you can specify whether SageMaker should update your instance group by an amount or percentage of instances.",
+										Computed:    true,
+									}, /*END ATTRIBUTE*/
+									// Property: RollbackMaximumBatchSize
+									"rollback_maximum_batch_size": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: Type
+											"type": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Description: "Specifies whether SageMaker should process the update by amount or percentage of instances.",
+												Computed:    true,
+											}, /*END ATTRIBUTE*/
+											// Property: Value
+											"value": schema.Int64Attribute{ /*START ATTRIBUTE*/
+												Description: "Specifies the amount or percentage of instances SageMaker updates at a time.",
+												Computed:    true,
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+										Description: "The configuration of the size measurements of the AMI update. Using this configuration, you can specify whether SageMaker should update your instance group by an amount or percentage of instances.",
+										Computed:    true,
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+								Description: "The policy that SageMaker uses when updating the AMI versions of the cluster.",
+								Computed:    true,
+							}, /*END ATTRIBUTE*/
+							// Property: WaitIntervalInSeconds
+							"wait_interval_in_seconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Description: "The duration in seconds that SageMaker waits before updating more instances in the cluster.",
+								Computed:    true,
+							}, /*END ATTRIBUTE*/
+						}, /*END SCHEMA*/
+						Description: "The deployment configuration that SageMaker uses to update the instance group when its ImageId or ImageReleaseVersion changes in a stack update. It is passed to the UpdateClusterSoftware call, which then updates instances in batches and can roll back on CloudWatch alarms. Without it, all instances in the group are updated at once. Instance groups whose AMI changes in the same stack update must use the same DeploymentConfig. Not applied when the cluster or instance group is created.",
 						Computed:    true,
 					}, /*END ATTRIBUTE*/
 					// Property: ExecutionRole
@@ -2026,12 +2230,26 @@ func clusterDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"InstanceGroups/AutoPatchConfig/DeploymentConfig/auto_rollback_configuration":                              "AutoRollbackConfiguration",
 		"InstanceGroups/AutoPatchConfig/DeploymentConfig/rolling_update_policy":                                    "RollingUpdatePolicy",
 		"InstanceGroups/AutoPatchConfig/DeploymentConfig/wait_interval_in_seconds":                                 "WaitIntervalInSeconds",
+		"InstanceGroups/AutoPatchConfig/DrainPolicy/drain_timeout_in_seconds":                                      "DrainTimeoutInSeconds",
+		"InstanceGroups/AutoPatchConfig/DrainPolicy/on_drain_timeout":                                              "OnDrainTimeout",
 		"InstanceGroups/AutoPatchConfig/PatchSchedule/next_patch_date":                                             "NextPatchDate",
 		"InstanceGroups/AutoPatchConfig/deployment_config":                                                         "DeploymentConfig",
+		"InstanceGroups/AutoPatchConfig/drain_policy":                                                              "DrainPolicy",
+		"InstanceGroups/AutoPatchConfig/idle_wait_window_in_seconds":                                               "IdleWaitWindowInSeconds",
 		"InstanceGroups/AutoPatchConfig/patch_schedule":                                                            "PatchSchedule",
 		"InstanceGroups/AutoPatchConfig/patching_strategy":                                                         "PatchingStrategy",
 		"InstanceGroups/CapacityRequirements/on_demand":                                                            "OnDemand",
 		"InstanceGroups/CapacityRequirements/spot":                                                                 "Spot",
+		"InstanceGroups/DeploymentConfig/AutoRollbackConfiguration/alarm_name":                                     "AlarmName",
+		"InstanceGroups/DeploymentConfig/RollingUpdatePolicy/MaximumBatchSize/type":                                "Type",
+		"InstanceGroups/DeploymentConfig/RollingUpdatePolicy/MaximumBatchSize/value":                               "Value",
+		"InstanceGroups/DeploymentConfig/RollingUpdatePolicy/RollbackMaximumBatchSize/type":                        "Type",
+		"InstanceGroups/DeploymentConfig/RollingUpdatePolicy/RollbackMaximumBatchSize/value":                       "Value",
+		"InstanceGroups/DeploymentConfig/RollingUpdatePolicy/maximum_batch_size":                                   "MaximumBatchSize",
+		"InstanceGroups/DeploymentConfig/RollingUpdatePolicy/rollback_maximum_batch_size":                          "RollbackMaximumBatchSize",
+		"InstanceGroups/DeploymentConfig/auto_rollback_configuration":                                              "AutoRollbackConfiguration",
+		"InstanceGroups/DeploymentConfig/rolling_update_policy":                                                    "RollingUpdatePolicy",
+		"InstanceGroups/DeploymentConfig/wait_interval_in_seconds":                                                 "WaitIntervalInSeconds",
 		"InstanceGroups/InstanceRequirements/instance_types":                                                       "InstanceTypes",
 		"InstanceGroups/InstanceStorageConfigs/EbsVolumeConfig/root_volume":                                        "RootVolume",
 		"InstanceGroups/InstanceStorageConfigs/EbsVolumeConfig/volume_kms_key_id":                                  "VolumeKmsKeyId",
@@ -2072,6 +2290,7 @@ func clusterDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"InstanceGroups/auto_patch_config":                                                                         "AutoPatchConfig",
 		"InstanceGroups/capacity_requirements":                                                                     "CapacityRequirements",
 		"InstanceGroups/current_count":                                                                             "CurrentCount",
+		"InstanceGroups/deployment_config":                                                                         "DeploymentConfig",
 		"InstanceGroups/execution_role":                                                                            "ExecutionRole",
 		"InstanceGroups/image_id":                                                                                  "ImageId",
 		"InstanceGroups/image_release_version":                                                                     "ImageReleaseVersion",
