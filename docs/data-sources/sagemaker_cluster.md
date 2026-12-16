@@ -55,6 +55,7 @@ Read-Only:
 - `auto_patch_config` (Attributes) The configuration for automatic patching of the instance group. Enables workload-aware, patch-level AMI updates. (see [below for nested schema](#nestedatt--instance_groups--auto_patch_config))
 - `capacity_requirements` (Attributes) Specifies the capacity requirements configuration for an instance group (see [below for nested schema](#nestedatt--instance_groups--capacity_requirements))
 - `current_count` (Number) The number of instances that are currently in the instance group of a SageMaker HyperPod cluster.
+- `deployment_config` (Attributes) The deployment configuration that SageMaker uses to update the instance group when its ImageId or ImageReleaseVersion changes in a stack update. It is passed to the UpdateClusterSoftware call, which then updates instances in batches and can roll back on CloudWatch alarms. Without it, all instances in the group are updated at once. Instance groups whose AMI changes in the same stack update must use the same DeploymentConfig. Not applied when the cluster or instance group is created. (see [below for nested schema](#nestedatt--instance_groups--deployment_config))
 - `execution_role` (String) The execution role for the instance group to assume.
 - `image_id` (String) AMI Id to be used for launching EC2 instances - HyperPodPublicAmiId or CustomAmiId
 - `image_release_version` (String) The version of the HyperPod-managed AMI for the instance group, in semantic version format MAJOR.MINOR.PATCH (for example, 1.2.3). Supported only for EKS-orchestrated clusters. If omitted at creation, the latest available version is used (or the version of an existing same-architecture instance group when adding a group). Changing this value on an existing instance group triggers a software update via UpdateClusterSoftware. Automatic patching (AutoPatchConfig) and out-of-band software updates can advance the running version past this value; CloudFormation does not revert such changes and may report the property as drifted. Only an explicit change to this value in the template triggers an update.
@@ -80,8 +81,10 @@ Read-Only:
 Read-Only:
 
 - `deployment_config` (Attributes) The configuration to use when updating the AMI versions. (see [below for nested schema](#nestedatt--instance_groups--auto_patch_config--deployment_config))
+- `drain_policy` (Attributes) Specifies how pods are evicted from an instance before it is patched with the DrainFirst strategy. Valid only when PatchingStrategy is DrainFirst. (see [below for nested schema](#nestedatt--instance_groups--auto_patch_config--drain_policy))
+- `idle_wait_window_in_seconds` (Number) The maximum time, in seconds, that automatic patching waits for instances to become idle after a scheduled patch starts. Applies only to the WhenIdle and WhenAllIdle strategies. The default is 86400 (24 hours).
 - `patch_schedule` (Attributes) The schedule configuration for automatic patching. (see [below for nested schema](#nestedatt--instance_groups--auto_patch_config--patch_schedule))
-- `patching_strategy` (String) The patching strategy that determines when and how instances are patched. WhenIdle patches instances as they become idle. WhenAllIdle patches all instances when they are all idle.
+- `patching_strategy` (String) The patching strategy that determines when and how instances are patched. WhenIdle patches instances as they become idle. WhenAllIdle patches all instances when they are all idle. DrainFirst evicts the running pods and then patches instances in batches; it requires MaximumBatchSize in DeploymentConfig and is available only for clusters that use Amazon EKS as the orchestrator.
 
 <a id="nestedatt--instance_groups--auto_patch_config--deployment_config"></a>
 ### Nested Schema for `instance_groups.auto_patch_config.deployment_config`
@@ -128,6 +131,15 @@ Read-Only:
 
 
 
+<a id="nestedatt--instance_groups--auto_patch_config--drain_policy"></a>
+### Nested Schema for `instance_groups.auto_patch_config.drain_policy`
+
+Read-Only:
+
+- `drain_timeout_in_seconds` (Number) The maximum time, in seconds, to wait for the pods on an instance to drain. The default is 3600 (1 hour).
+- `on_drain_timeout` (String) The action to take if the pods on an instance don't drain within DrainTimeoutInSeconds. Skip leaves the instance on the previous AMI version. Force deletes the remaining pods without respecting Pod Disruption Budgets, and then patches the instance. The default is Skip.
+
+
 <a id="nestedatt--instance_groups--auto_patch_config--patch_schedule"></a>
 ### Nested Schema for `instance_groups.auto_patch_config.patch_schedule`
 
@@ -144,6 +156,51 @@ Read-Only:
 
 - `on_demand` (String) Options for OnDemand capacity
 - `spot` (String) Options for Spot capacity
+
+
+<a id="nestedatt--instance_groups--deployment_config"></a>
+### Nested Schema for `instance_groups.deployment_config`
+
+Read-Only:
+
+- `auto_rollback_configuration` (Attributes List) An array that contains the alarms that SageMaker monitors to know whether to roll back the AMI update. (see [below for nested schema](#nestedatt--instance_groups--deployment_config--auto_rollback_configuration))
+- `rolling_update_policy` (Attributes) The policy that SageMaker uses when updating the AMI versions of the cluster. (see [below for nested schema](#nestedatt--instance_groups--deployment_config--rolling_update_policy))
+- `wait_interval_in_seconds` (Number) The duration in seconds that SageMaker waits before updating more instances in the cluster.
+
+<a id="nestedatt--instance_groups--deployment_config--auto_rollback_configuration"></a>
+### Nested Schema for `instance_groups.deployment_config.auto_rollback_configuration`
+
+Read-Only:
+
+- `alarm_name` (String) The name of the alarm.
+
+
+<a id="nestedatt--instance_groups--deployment_config--rolling_update_policy"></a>
+### Nested Schema for `instance_groups.deployment_config.rolling_update_policy`
+
+Read-Only:
+
+- `maximum_batch_size` (Attributes) The configuration of the size measurements of the AMI update. Using this configuration, you can specify whether SageMaker should update your instance group by an amount or percentage of instances. (see [below for nested schema](#nestedatt--instance_groups--deployment_config--rolling_update_policy--maximum_batch_size))
+- `rollback_maximum_batch_size` (Attributes) The configuration of the size measurements of the AMI update. Using this configuration, you can specify whether SageMaker should update your instance group by an amount or percentage of instances. (see [below for nested schema](#nestedatt--instance_groups--deployment_config--rolling_update_policy--rollback_maximum_batch_size))
+
+<a id="nestedatt--instance_groups--deployment_config--rolling_update_policy--maximum_batch_size"></a>
+### Nested Schema for `instance_groups.deployment_config.rolling_update_policy.maximum_batch_size`
+
+Read-Only:
+
+- `type` (String) Specifies whether SageMaker should process the update by amount or percentage of instances.
+- `value` (Number) Specifies the amount or percentage of instances SageMaker updates at a time.
+
+
+<a id="nestedatt--instance_groups--deployment_config--rolling_update_policy--rollback_maximum_batch_size"></a>
+### Nested Schema for `instance_groups.deployment_config.rolling_update_policy.rollback_maximum_batch_size`
+
+Read-Only:
+
+- `type` (String) Specifies whether SageMaker should process the update by amount or percentage of instances.
+- `value` (Number) Specifies the amount or percentage of instances SageMaker updates at a time.
+
+
 
 
 <a id="nestedatt--instance_groups--instance_requirements"></a>
