@@ -753,6 +753,12 @@ func (r *genericResource) Update(ctx context.Context, request resource.UpdateReq
 		return
 	}
 
+	patchDocument, diags := r.removeUndeclaredReadModelProperties(ctx, conn, id, patchDocument)
+	response.Diagnostics.Append(diags...)
+	if response.Diagnostics.HasError() {
+		return
+	}
+
 	tflog.Debug(ctx, "Cloud Control API PatchDocument", map[string]any{
 		"value": patchDocument,
 	})

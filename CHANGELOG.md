@@ -1,5 +1,9 @@
 ## 1.113.0 (Unreleased)
 
+BUG FIXES:
+
+* resource/awscc_autoscaling_auto_scaling_group: Fix in-place updates failing with `Setting SuspendedProcesses is currently not available` by removing the empty, undeclared `SuspendedProcesses` property returned by Cloud Control from the update ([#3440](https://github.com/hashicorp/terraform-provider-awscc/issues/3440))
+
 ## 1.112.0 (Unreleased)
 
 FEATURES:
