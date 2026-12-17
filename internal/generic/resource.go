@@ -621,7 +621,7 @@ func (r *genericResource) Read(ctx context.Context, request resource.ReadRequest
 	// so plan shows no diff regardless of user config order.
 	var priorMap map[string]any
 	if !currentState.Raw.IsNull() && currentState.Raw.IsKnown() {
-		toCC := toCloudControl{tfToCfNameMap: r.tfToCfNameMap, pathAwareNames: r.pathAwareNames, pathTfToCfNameMap: r.pathTfToCfNameMap}
+		toCC := toCloudControl{tfToCfNameMap: r.tfToCfNameMap, pathAwareNames: r.pathAwareNames, pathTfToCfNameMap: r.pathTfToCfNameMap, keepJSONStrings: true}
 		var err error
 		priorMap, err = toCC.AsRaw(ctx, schema, currentState.Raw)
 		if err != nil {

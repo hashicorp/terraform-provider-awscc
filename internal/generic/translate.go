@@ -23,6 +23,10 @@ type toCloudControl struct {
 	tfToCfNameMap     map[string]string
 	pathAwareNames    bool
 	pathTfToCfNameMap map[string]string // "CfParentPath/tfAttr" → CF property name
+	// keepJSONStrings leaves Normalized JSON values as strings instead of
+	// decoding them, so the prior state given to reorderKeyValueSlicesToMatchPrior
+	// marks JSON documents as opaque.
+	keepJSONStrings bool
 }
 
 // AsRaw returns the raw map[string]interface{} representing Cloud Control DesiredState from a Terraform Value.
@@ -100,7 +104,7 @@ func (t toCloudControl) rawFromValue(ctx context.Context, schema typeAtTerraform
 		if err := val.As(&s); err != nil {
 			return nil, err
 		}
-		if t := new(jsontypes.NormalizedType); t.Equal(attributeType) {
+		if !t.keepJSONStrings && new(jsontypes.NormalizedType).Equal(attributeType) {
 			var v any
 			diags := jsontypes.NewNormalizedValue(s).Unmarshal(&v)
 			if diags.HasError() {
@@ -244,8 +248,13 @@ func (t toTerraform) FromString(ctx context.Context, schema typeAtTerraformPathe
 // reorderKeyValueSlicesToMatchPrior reorders list values in m to match prior (key-value
 // lists by key, primitive lists by value). Recurses into nested objects (e.g. VpcConfig).
 // Preserves the user's order from the last apply so plan shows no diff.
+// A key whose prior value is a string is a JSON document attribute and is left
+// as Cloud Control returned it: its arrays are data, not sets (#509).
 func reorderKeyValueSlicesToMatchPrior(m, prior map[string]any) {
 	for key, val := range m {
+		if _, ok := prior[key].(string); ok {
+			continue
+		}
 		switch v := val.(type) {
 		case map[string]any:
 			priorMap, _ := prior[key].(map[string]any)
