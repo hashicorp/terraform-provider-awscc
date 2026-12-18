@@ -1014,13 +1014,13 @@ func (r *genericResource) populateUnknownValues(ctx context.Context, id string, 
 	return nil
 }
 
-// bootstrapContext injects the CloudFormation type name into logger contexts
 // toTerraformTranslator returns the Cloud Control -> Terraform translator for the resource,
 // carrying the path-aware attribute name map when the resource uses one.
 func (r *genericResource) toTerraformTranslator() toTerraform {
 	return toTerraform{cfToTfNameMap: r.cfToTfNameMap, pathAwareNames: r.pathAwareNames, pathCfToTfNameMap: r.pathCfToTfNameMap}
 }
 
+// bootstrapContext injects the CloudFormation type name into logger contexts
 func (r *genericResource) bootstrapContext(ctx context.Context) context.Context {
 	ctx = tflog.SetField(ctx, LoggingKeyCFNType, r.cfTypeName)
 	return r.provider.RegisterLogger(ctx)
