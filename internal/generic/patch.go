@@ -6,6 +6,9 @@ package generic
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
+	"reflect"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -28,10 +31,12 @@ func patchDocument(old, new string, unorderedArrayPaths map[string]bool) (string
 
 	patch = replaceKeyValueArrayPatchesWithFullReplace(patch, new, unorderedArrayPaths)
 
-	patch = resolveMutuallyExclusiveProperties(patch, old)
-
 	// Sort the patch operations to ensure remove operations are applied in reverse order
 	sortedPatch := sortPatchOperations(patch)
+
+	// Resolve mutually exclusive property pairs last: the removals address the document
+	// the patch produces (`new`), so they must be applied after every other operation.
+	sortedPatch = resolveMutuallyExclusiveProperties(sortedPatch, old, new)
 
 	// Ensure we always have a valid JSON array, even if empty
 	if len(sortedPatch) == 0 {
@@ -61,53 +66,71 @@ var mutuallyExclusivePropertyPairs = [][2]string{
 }
 
 // resolveMutuallyExclusiveProperties appends remove operations for known mutually
-// exclusive property pairs when the current resource model contains both members of a
-// pair in the same object. Cloud Control API's GetResource can return both (e.g. a WAFv2
-// ByteMatchStatement created with SearchStringBase64 is returned with SearchString too),
-// and the service then fails ANY update whose resulting model still carries both — even
-// an update that doesn't touch them. If the patch already modifies one member of the
-// pair, the other member is the one removed.
-func resolveMutuallyExclusiveProperties(patch []jsonpatch.JsonPatchOperation, oldState string) []jsonpatch.JsonPatchOperation {
-	var oldDoc map[string]any
-	if err := json.Unmarshal([]byte(oldState), &oldDoc); err != nil {
+// exclusive property pairs when the resource model the patch produces (newState) contains
+// both members of a pair in the same object. Cloud Control API's GetResource can return
+// both (e.g. a WAFv2 ByteMatchStatement created with SearchStringBase64 is returned with
+// SearchString too), they then round-trip through state into the planned model, and the
+// service fails ANY update whose resulting model still carries both — even an update that
+// doesn't touch them.
+//
+// The derived member is removed, unless only the derived member's value differs from the
+// value at the same location in oldState (the configuration changed it), in which case the
+// other member is removed. If both differ, the pair is left for the service to report.
+// Values are compared, not patch paths, so a change is seen even when an earlier step
+// replaced an enclosing array as a whole.
+//
+// The removals address paths in newState, not in oldState: when the patch removes or
+// reorders array elements (e.g. deleting the first of two rules), an object changes its
+// index. The returned operations must therefore be applied after all others, so callers
+// append them to an already sorted patch.
+func resolveMutuallyExclusiveProperties(patch []jsonpatch.JsonPatchOperation, oldState, newState string) []jsonpatch.JsonPatchOperation {
+	var oldDoc, newDoc map[string]any
+	if err := json.Unmarshal([]byte(newState), &newDoc); err != nil {
 		return patch
 	}
-
-	patchedPaths := make(map[string]bool, len(patch))
-	for _, op := range patch {
-		patchedPaths[op.Path] = true
+	if err := json.Unmarshal([]byte(oldState), &oldDoc); err != nil {
+		oldDoc = nil
 	}
 
-	var walk func(node any, path string)
-	walk = func(node any, path string) {
-		switch v := node.(type) {
+	// walk visits newNode and, alongside it, the node at the same location in oldState
+	// (nil when there is none).
+	var walk func(newNode, oldNode any, path string)
+	walk = func(newNode, oldNode any, path string) {
+		switch v := newNode.(type) {
 		case map[string]any:
+			o, _ := oldNode.(map[string]any)
 			for _, pair := range mutuallyExclusivePropertyPairs {
 				derived, canonical := pair[0], pair[1]
 				if v[derived] == nil || v[canonical] == nil {
 					continue
 				}
-				derivedPath := path + "/" + derived
-				canonicalPath := path + "/" + canonical
+				derivedChanged := !reflect.DeepEqual(v[derived], o[derived])
+				canonicalChanged := !reflect.DeepEqual(v[canonical], o[canonical])
 				switch {
-				case patchedPaths[derivedPath] && patchedPaths[canonicalPath]:
-					// Both explicitly changed; leave the conflict to the service.
-				case patchedPaths[derivedPath]:
-					patch = append(patch, jsonpatch.NewPatch("remove", canonicalPath, nil))
+				case derivedChanged && canonicalChanged:
+					// Both changed; leave the conflict to the service.
+				case derivedChanged:
+					patch = append(patch, jsonpatch.NewPatch("remove", path+"/"+escapeJSONPointerToken(canonical), nil))
 				default:
-					patch = append(patch, jsonpatch.NewPatch("remove", derivedPath, nil))
+					patch = append(patch, jsonpatch.NewPatch("remove", path+"/"+escapeJSONPointerToken(derived), nil))
 				}
 			}
-			for key, val := range v {
-				walk(val, path+"/"+escapeJSONPointerToken(key))
+			// Visit keys in a fixed order so the appended operations are deterministic.
+			for _, key := range slices.Sorted(maps.Keys(v)) {
+				walk(v[key], o[key], path+"/"+escapeJSONPointerToken(key))
 			}
 		case []any:
+			o, _ := oldNode.([]any)
 			for idx, val := range v {
-				walk(val, path+"/"+strconv.Itoa(idx))
+				var oldVal any
+				if idx < len(o) {
+					oldVal = o[idx]
+				}
+				walk(val, oldVal, path+"/"+strconv.Itoa(idx))
 			}
 		}
 	}
-	walk(oldDoc, "")
+	walk(newDoc, oldDoc, "")
 
 	return patch
 }
