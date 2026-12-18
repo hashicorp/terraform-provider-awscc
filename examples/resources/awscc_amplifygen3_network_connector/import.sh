@@ -1,0 +1,1 @@
+$ terraform import awscc_amplifygen3_network_connector.example "network_connector_arn"

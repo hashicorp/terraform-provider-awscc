@@ -90,7 +90,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//
 		//	{
 		//	  "description": "Duration in days until memory events expire",
-		//	  "maximum": 365,
+		//	  "maximum": 3650,
 		//	  "minimum": 3,
 		//	  "type": "integer"
 		//	}
@@ -98,7 +98,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 			Description: "Duration in days until memory events expire",
 			Required:    true,
 			Validators: []validator.Int64{ /*START VALIDATORS*/
-				int64validator.Between(3, 365),
+				int64validator.Between(3, 3650),
 			}, /*END VALIDATORS*/
 		}, /*END ATTRIBUTE*/
 		// Property: FailureReason
@@ -158,7 +158,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\s._:/=+@-]*$"), ""),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
@@ -400,6 +400,14 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	                                  },
 		//	                                  "type": "object"
 		//	                                },
+		//	                                "ExtractionType": {
+		//	                                  "description": "Specifies whether the metadata value is extracted by the LLM or passed through deterministically from the event",
+		//	                                  "enum": [
+		//	                                    "LLM_INFERRED",
+		//	                                    "STRICTLY_CONSISTENT"
+		//	                                  ],
+		//	                                  "type": "string"
+		//	                                },
 		//	                                "Key": {
 		//	                                  "description": "Key name for metadata fields",
 		//	                                  "maxLength": 128,
@@ -437,7 +445,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	                        "insertionOrder": false,
 		//	                        "items": {
 		//	                          "description": "Namespace for the memory strategy",
-		//	                          "pattern": "^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$",
+		//	                          "pattern": "^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$",
 		//	                          "type": "string"
 		//	                        },
 		//	                        "minItems": 1,
@@ -448,7 +456,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	                        "insertionOrder": false,
 		//	                        "items": {
 		//	                          "description": "Namespace for the memory strategy",
-		//	                          "pattern": "^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$",
+		//	                          "pattern": "^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$",
 		//	                          "type": "string"
 		//	                        },
 		//	                        "minItems": 1,
@@ -752,6 +760,14 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	                      },
 		//	                      "type": "object"
 		//	                    },
+		//	                    "ExtractionType": {
+		//	                      "description": "Specifies whether the metadata value is extracted by the LLM or passed through deterministically from the event",
+		//	                      "enum": [
+		//	                        "LLM_INFERRED",
+		//	                        "STRICTLY_CONSISTENT"
+		//	                      ],
+		//	                      "type": "string"
+		//	                    },
 		//	                    "Key": {
 		//	                      "description": "Key name for metadata fields",
 		//	                      "maxLength": 128,
@@ -791,7 +807,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	            "insertionOrder": false,
 		//	            "items": {
 		//	              "description": "Namespace for the memory strategy",
-		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$",
+		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$",
 		//	              "type": "string"
 		//	            },
 		//	            "minItems": 1,
@@ -802,11 +818,27 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	            "insertionOrder": false,
 		//	            "items": {
 		//	              "description": "Namespace for the memory strategy",
-		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$",
+		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$",
 		//	              "type": "string"
 		//	            },
 		//	            "minItems": 1,
 		//	            "type": "array"
+		//	          },
+		//	          "RecordExpiryDurationDays": {
+		//	            "description": "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+		//	            "minimum": 31,
+		//	            "type": "integer"
+		//	          },
+		//	          "RecordExpirySpecification": {
+		//	            "description": "Specifies the record expiry (LTM TTL) for a strategy. Provide RecordExpiryDurationDays to configure the duration after which records expire. Omit the specification entirely to leave records without an expiry on create, or to clear a previously configured expiry on update (the handler derives the removal from the previous and desired state).",
+		//	            "properties": {
+		//	              "RecordExpiryDurationDays": {
+		//	                "description": "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+		//	                "minimum": 31,
+		//	                "type": "integer"
+		//	              }
+		//	            },
+		//	            "type": "object"
 		//	          },
 		//	          "Status": {
 		//	            "description": "Status of the memory strategy",
@@ -950,6 +982,14 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	                      },
 		//	                      "type": "object"
 		//	                    },
+		//	                    "ExtractionType": {
+		//	                      "description": "Specifies whether the metadata value is extracted by the LLM or passed through deterministically from the event",
+		//	                      "enum": [
+		//	                        "LLM_INFERRED",
+		//	                        "STRICTLY_CONSISTENT"
+		//	                      ],
+		//	                      "type": "string"
+		//	                    },
 		//	                    "Key": {
 		//	                      "description": "Key name for metadata fields",
 		//	                      "maxLength": 128,
@@ -989,7 +1029,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	            "insertionOrder": false,
 		//	            "items": {
 		//	              "description": "Namespace for the memory strategy",
-		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$",
+		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$",
 		//	              "type": "string"
 		//	            },
 		//	            "minItems": 1,
@@ -1000,11 +1040,27 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	            "insertionOrder": false,
 		//	            "items": {
 		//	              "description": "Namespace for the memory strategy",
-		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$",
+		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$",
 		//	              "type": "string"
 		//	            },
 		//	            "minItems": 1,
 		//	            "type": "array"
+		//	          },
+		//	          "RecordExpiryDurationDays": {
+		//	            "description": "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+		//	            "minimum": 31,
+		//	            "type": "integer"
+		//	          },
+		//	          "RecordExpirySpecification": {
+		//	            "description": "Specifies the record expiry (LTM TTL) for a strategy. Provide RecordExpiryDurationDays to configure the duration after which records expire. Omit the specification entirely to leave records without an expiry on create, or to clear a previously configured expiry on update (the handler derives the removal from the previous and desired state).",
+		//	            "properties": {
+		//	              "RecordExpiryDurationDays": {
+		//	                "description": "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+		//	                "minimum": 31,
+		//	                "type": "integer"
+		//	              }
+		//	            },
+		//	            "type": "object"
 		//	          },
 		//	          "ReflectionConfiguration": {
 		//	            "additionalProperties": false,
@@ -1101,6 +1157,14 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	                          },
 		//	                          "type": "object"
 		//	                        },
+		//	                        "ExtractionType": {
+		//	                          "description": "Specifies whether the metadata value is extracted by the LLM or passed through deterministically from the event",
+		//	                          "enum": [
+		//	                            "LLM_INFERRED",
+		//	                            "STRICTLY_CONSISTENT"
+		//	                          ],
+		//	                          "type": "string"
+		//	                        },
 		//	                        "Key": {
 		//	                          "description": "Key name for metadata fields",
 		//	                          "maxLength": 128,
@@ -1135,7 +1199,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	                "insertionOrder": false,
 		//	                "items": {
 		//	                  "description": "Namespace for the memory strategy",
-		//	                  "pattern": "^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$",
+		//	                  "pattern": "^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$",
 		//	                  "type": "string"
 		//	                },
 		//	                "minItems": 1,
@@ -1146,7 +1210,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	                "insertionOrder": false,
 		//	                "items": {
 		//	                  "description": "Namespace for the memory strategy",
-		//	                  "pattern": "^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$",
+		//	                  "pattern": "^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$",
 		//	                  "type": "string"
 		//	                },
 		//	                "minItems": 1,
@@ -1297,6 +1361,14 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	                      },
 		//	                      "type": "object"
 		//	                    },
+		//	                    "ExtractionType": {
+		//	                      "description": "Specifies whether the metadata value is extracted by the LLM or passed through deterministically from the event",
+		//	                      "enum": [
+		//	                        "LLM_INFERRED",
+		//	                        "STRICTLY_CONSISTENT"
+		//	                      ],
+		//	                      "type": "string"
+		//	                    },
 		//	                    "Key": {
 		//	                      "description": "Key name for metadata fields",
 		//	                      "maxLength": 128,
@@ -1336,7 +1408,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	            "insertionOrder": false,
 		//	            "items": {
 		//	              "description": "Namespace for the memory strategy",
-		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$",
+		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$",
 		//	              "type": "string"
 		//	            },
 		//	            "minItems": 1,
@@ -1347,11 +1419,27 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	            "insertionOrder": false,
 		//	            "items": {
 		//	              "description": "Namespace for the memory strategy",
-		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$",
+		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$",
 		//	              "type": "string"
 		//	            },
 		//	            "minItems": 1,
 		//	            "type": "array"
+		//	          },
+		//	          "RecordExpiryDurationDays": {
+		//	            "description": "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+		//	            "minimum": 31,
+		//	            "type": "integer"
+		//	          },
+		//	          "RecordExpirySpecification": {
+		//	            "description": "Specifies the record expiry (LTM TTL) for a strategy. Provide RecordExpiryDurationDays to configure the duration after which records expire. Omit the specification entirely to leave records without an expiry on create, or to clear a previously configured expiry on update (the handler derives the removal from the previous and desired state).",
+		//	            "properties": {
+		//	              "RecordExpiryDurationDays": {
+		//	                "description": "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+		//	                "minimum": 31,
+		//	                "type": "integer"
+		//	              }
+		//	            },
+		//	            "type": "object"
 		//	          },
 		//	          "Status": {
 		//	            "description": "Status of the memory strategy",
@@ -1495,6 +1583,14 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	                      },
 		//	                      "type": "object"
 		//	                    },
+		//	                    "ExtractionType": {
+		//	                      "description": "Specifies whether the metadata value is extracted by the LLM or passed through deterministically from the event",
+		//	                      "enum": [
+		//	                        "LLM_INFERRED",
+		//	                        "STRICTLY_CONSISTENT"
+		//	                      ],
+		//	                      "type": "string"
+		//	                    },
 		//	                    "Key": {
 		//	                      "description": "Key name for metadata fields",
 		//	                      "maxLength": 128,
@@ -1534,7 +1630,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	            "insertionOrder": false,
 		//	            "items": {
 		//	              "description": "Namespace for the memory strategy",
-		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$",
+		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$",
 		//	              "type": "string"
 		//	            },
 		//	            "minItems": 1,
@@ -1545,11 +1641,27 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	            "insertionOrder": false,
 		//	            "items": {
 		//	              "description": "Namespace for the memory strategy",
-		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$",
+		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$",
 		//	              "type": "string"
 		//	            },
 		//	            "minItems": 1,
 		//	            "type": "array"
+		//	          },
+		//	          "RecordExpiryDurationDays": {
+		//	            "description": "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+		//	            "minimum": 31,
+		//	            "type": "integer"
+		//	          },
+		//	          "RecordExpirySpecification": {
+		//	            "description": "Specifies the record expiry (LTM TTL) for a strategy. Provide RecordExpiryDurationDays to configure the duration after which records expire. Omit the specification entirely to leave records without an expiry on create, or to clear a previously configured expiry on update (the handler derives the removal from the previous and desired state).",
+		//	            "properties": {
+		//	              "RecordExpiryDurationDays": {
+		//	                "description": "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+		//	                "minimum": 31,
+		//	                "type": "integer"
+		//	              }
+		//	            },
+		//	            "type": "object"
 		//	          },
 		//	          "Status": {
 		//	            "description": "Status of the memory strategy",
@@ -1693,6 +1805,14 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	                      },
 		//	                      "type": "object"
 		//	                    },
+		//	                    "ExtractionType": {
+		//	                      "description": "Specifies whether the metadata value is extracted by the LLM or passed through deterministically from the event",
+		//	                      "enum": [
+		//	                        "LLM_INFERRED",
+		//	                        "STRICTLY_CONSISTENT"
+		//	                      ],
+		//	                      "type": "string"
+		//	                    },
 		//	                    "Key": {
 		//	                      "description": "Key name for metadata fields",
 		//	                      "maxLength": 128,
@@ -1732,7 +1852,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	            "insertionOrder": false,
 		//	            "items": {
 		//	              "description": "Namespace for the memory strategy",
-		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$",
+		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$",
 		//	              "type": "string"
 		//	            },
 		//	            "minItems": 1,
@@ -1743,11 +1863,27 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		//	            "insertionOrder": false,
 		//	            "items": {
 		//	              "description": "Namespace for the memory strategy",
-		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$",
+		//	              "pattern": "^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$",
 		//	              "type": "string"
 		//	            },
 		//	            "minItems": 1,
 		//	            "type": "array"
+		//	          },
+		//	          "RecordExpiryDurationDays": {
+		//	            "description": "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+		//	            "minimum": 31,
+		//	            "type": "integer"
+		//	          },
+		//	          "RecordExpirySpecification": {
+		//	            "description": "Specifies the record expiry (LTM TTL) for a strategy. Provide RecordExpiryDurationDays to configure the duration after which records expire. Omit the specification entirely to leave records without an expiry on create, or to clear a previously configured expiry on update (the handler derives the removal from the previous and desired state).",
+		//	            "properties": {
+		//	              "RecordExpiryDurationDays": {
+		//	                "description": "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+		//	                "minimum": 31,
+		//	                "type": "integer"
+		//	              }
+		//	            },
+		//	            "type": "object"
 		//	          },
 		//	          "Status": {
 		//	            "description": "Status of the memory strategy",
@@ -1813,7 +1949,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														Optional:    true,
 														Computed:    true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(1, 30000),
+															stringvalidator.UTF8LengthBetween(1, 30000),
 															fwvalidators.NotNullString(),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1847,7 +1983,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														Optional:    true,
 														Computed:    true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(1, 30000),
+															stringvalidator.UTF8LengthBetween(1, 30000),
 															fwvalidators.NotNullString(),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1881,7 +2017,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														Optional:    true,
 														Computed:    true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(1, 30000),
+															stringvalidator.UTF8LengthBetween(1, 30000),
 															fwvalidators.NotNullString(),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1907,7 +2043,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																							Optional:    true,
 																							Computed:    true,
 																							Validators: []validator.String{ /*START VALIDATORS*/
-																								stringvalidator.LengthBetween(1, 1000),
+																								stringvalidator.UTF8LengthBetween(1, 1000),
 																								fwvalidators.NotNullString(),
 																							}, /*END VALIDATORS*/
 																							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1920,7 +2056,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																							Optional:    true,
 																							Computed:    true,
 																							Validators: []validator.String{ /*START VALIDATORS*/
-																								stringvalidator.LengthBetween(1, 1000),
+																								stringvalidator.UTF8LengthBetween(1, 1000),
 																							}, /*END VALIDATORS*/
 																							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 																								stringplanmodifier.UseStateForUnknown(),
@@ -2034,13 +2170,28 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																				objectplanmodifier.UseStateForUnknown(),
 																			}, /*END PLAN MODIFIERS*/
 																		}, /*END ATTRIBUTE*/
+																		// Property: ExtractionType
+																		"extraction_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+																			Description: "Specifies whether the metadata value is extracted by the LLM or passed through deterministically from the event",
+																			Optional:    true,
+																			Computed:    true,
+																			Validators: []validator.String{ /*START VALIDATORS*/
+																				stringvalidator.OneOf(
+																					"LLM_INFERRED",
+																					"STRICTLY_CONSISTENT",
+																				),
+																			}, /*END VALIDATORS*/
+																			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+																				stringplanmodifier.UseStateForUnknown(),
+																			}, /*END PLAN MODIFIERS*/
+																		}, /*END ATTRIBUTE*/
 																		// Property: Key
 																		"key": schema.StringAttribute{ /*START ATTRIBUTE*/
 																			Description: "Key name for metadata fields",
 																			Optional:    true,
 																			Computed:    true,
 																			Validators: []validator.String{ /*START VALIDATORS*/
-																				stringvalidator.LengthBetween(1, 128),
+																				stringvalidator.UTF8LengthBetween(1, 128),
 																				stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\s._:/=+@-]*$"), ""),
 																				fwvalidators.NotNullString(),
 																			}, /*END VALIDATORS*/
@@ -2104,7 +2255,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														Validators: []validator.List{ /*START VALIDATORS*/
 															listvalidator.SizeAtLeast(1),
 															listvalidator.ValueStringsAre(
-																stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
+																stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
 															),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -2121,7 +2272,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														Validators: []validator.List{ /*START VALIDATORS*/
 															listvalidator.SizeAtLeast(1),
 															listvalidator.ValueStringsAre(
-																stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
+																stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
 															),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -2285,7 +2436,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														Optional:    true,
 														Computed:    true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(1, 30000),
+															stringvalidator.UTF8LengthBetween(1, 30000),
 															fwvalidators.NotNullString(),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -2319,7 +2470,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														Optional:    true,
 														Computed:    true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(1, 30000),
+															stringvalidator.UTF8LengthBetween(1, 30000),
 															fwvalidators.NotNullString(),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -2363,7 +2514,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														Optional:    true,
 														Computed:    true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(1, 30000),
+															stringvalidator.UTF8LengthBetween(1, 30000),
 															fwvalidators.NotNullString(),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -2407,7 +2558,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														Optional:    true,
 														Computed:    true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(1, 30000),
+															stringvalidator.UTF8LengthBetween(1, 30000),
 															fwvalidators.NotNullString(),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -2441,7 +2592,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														Optional:    true,
 														Computed:    true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(1, 30000),
+															stringvalidator.UTF8LengthBetween(1, 30000),
 															fwvalidators.NotNullString(),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -2518,7 +2669,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																	Optional:    true,
 																	Computed:    true,
 																	Validators: []validator.String{ /*START VALIDATORS*/
-																		stringvalidator.LengthBetween(1, 1000),
+																		stringvalidator.UTF8LengthBetween(1, 1000),
 																		fwvalidators.NotNullString(),
 																	}, /*END VALIDATORS*/
 																	PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -2531,7 +2682,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																	Optional:    true,
 																	Computed:    true,
 																	Validators: []validator.String{ /*START VALIDATORS*/
-																		stringvalidator.LengthBetween(1, 1000),
+																		stringvalidator.UTF8LengthBetween(1, 1000),
 																	}, /*END VALIDATORS*/
 																	PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 																		stringplanmodifier.UseStateForUnknown(),
@@ -2645,13 +2796,28 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														objectplanmodifier.UseStateForUnknown(),
 													}, /*END PLAN MODIFIERS*/
 												}, /*END ATTRIBUTE*/
+												// Property: ExtractionType
+												"extraction_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+													Description: "Specifies whether the metadata value is extracted by the LLM or passed through deterministically from the event",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.String{ /*START VALIDATORS*/
+														stringvalidator.OneOf(
+															"LLM_INFERRED",
+															"STRICTLY_CONSISTENT",
+														),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+														stringplanmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
 												// Property: Key
 												"key": schema.StringAttribute{ /*START ATTRIBUTE*/
 													Description: "Key name for metadata fields",
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.String{ /*START VALIDATORS*/
-														stringvalidator.LengthBetween(1, 128),
+														stringvalidator.UTF8LengthBetween(1, 128),
 														stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\s._:/=+@-]*$"), ""),
 														fwvalidators.NotNullString(),
 													}, /*END VALIDATORS*/
@@ -2717,7 +2883,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Validators: []validator.List{ /*START VALIDATORS*/
 									listvalidator.SizeAtLeast(1),
 									listvalidator.ValueStringsAre(
-										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
 									),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -2734,12 +2900,47 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Validators: []validator.List{ /*START VALIDATORS*/
 									listvalidator.SizeAtLeast(1),
 									listvalidator.ValueStringsAre(
-										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
 									),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 									generic.Multiset(),
 									listplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: RecordExpiryDurationDays
+							"record_expiry_duration_days": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Description: "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.Int64{ /*START VALIDATORS*/
+									int64validator.AtLeast(31),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+									int64planmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: RecordExpirySpecification
+							"record_expiry_specification": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: RecordExpiryDurationDays
+									"record_expiry_duration_days": schema.Int64Attribute{ /*START ATTRIBUTE*/
+										Description: "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.Int64{ /*START VALIDATORS*/
+											int64validator.AtLeast(31),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+											int64planmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+								Description: "Specifies the record expiry (LTM TTL) for a strategy. Provide RecordExpiryDurationDays to configure the duration after which records expire. Omit the specification entirely to leave records without an expiry on create, or to clear a previously configured expiry on update (the handler derives the removal from the previous and desired state).",
+								Optional:    true,
+								Computed:    true,
+								PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+									objectplanmodifier.UseStateForUnknown(),
 								}, /*END PLAN MODIFIERS*/
 							}, /*END ATTRIBUTE*/
 							// Property: Status
@@ -2765,7 +2966,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthAtLeast(12),
+									stringvalidator.UTF8LengthAtLeast(12),
 									stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9]{10}$"), ""),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -2848,7 +3049,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																	Optional:    true,
 																	Computed:    true,
 																	Validators: []validator.String{ /*START VALIDATORS*/
-																		stringvalidator.LengthBetween(1, 1000),
+																		stringvalidator.UTF8LengthBetween(1, 1000),
 																		fwvalidators.NotNullString(),
 																	}, /*END VALIDATORS*/
 																	PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -2861,7 +3062,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																	Optional:    true,
 																	Computed:    true,
 																	Validators: []validator.String{ /*START VALIDATORS*/
-																		stringvalidator.LengthBetween(1, 1000),
+																		stringvalidator.UTF8LengthBetween(1, 1000),
 																	}, /*END VALIDATORS*/
 																	PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 																		stringplanmodifier.UseStateForUnknown(),
@@ -2975,13 +3176,28 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														objectplanmodifier.UseStateForUnknown(),
 													}, /*END PLAN MODIFIERS*/
 												}, /*END ATTRIBUTE*/
+												// Property: ExtractionType
+												"extraction_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+													Description: "Specifies whether the metadata value is extracted by the LLM or passed through deterministically from the event",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.String{ /*START VALIDATORS*/
+														stringvalidator.OneOf(
+															"LLM_INFERRED",
+															"STRICTLY_CONSISTENT",
+														),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+														stringplanmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
 												// Property: Key
 												"key": schema.StringAttribute{ /*START ATTRIBUTE*/
 													Description: "Key name for metadata fields",
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.String{ /*START VALIDATORS*/
-														stringvalidator.LengthBetween(1, 128),
+														stringvalidator.UTF8LengthBetween(1, 128),
 														stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\s._:/=+@-]*$"), ""),
 														fwvalidators.NotNullString(),
 													}, /*END VALIDATORS*/
@@ -3047,7 +3263,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Validators: []validator.List{ /*START VALIDATORS*/
 									listvalidator.SizeAtLeast(1),
 									listvalidator.ValueStringsAre(
-										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
 									),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -3064,12 +3280,47 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Validators: []validator.List{ /*START VALIDATORS*/
 									listvalidator.SizeAtLeast(1),
 									listvalidator.ValueStringsAre(
-										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
 									),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 									generic.Multiset(),
 									listplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: RecordExpiryDurationDays
+							"record_expiry_duration_days": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Description: "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.Int64{ /*START VALIDATORS*/
+									int64validator.AtLeast(31),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+									int64planmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: RecordExpirySpecification
+							"record_expiry_specification": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: RecordExpiryDurationDays
+									"record_expiry_duration_days": schema.Int64Attribute{ /*START ATTRIBUTE*/
+										Description: "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.Int64{ /*START VALIDATORS*/
+											int64validator.AtLeast(31),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+											int64planmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+								Description: "Specifies the record expiry (LTM TTL) for a strategy. Provide RecordExpiryDurationDays to configure the duration after which records expire. Omit the specification entirely to leave records without an expiry on create, or to clear a previously configured expiry on update (the handler derives the removal from the previous and desired state).",
+								Optional:    true,
+								Computed:    true,
+								PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+									objectplanmodifier.UseStateForUnknown(),
 								}, /*END PLAN MODIFIERS*/
 							}, /*END ATTRIBUTE*/
 							// Property: ReflectionConfiguration
@@ -3094,7 +3345,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																			Optional:    true,
 																			Computed:    true,
 																			Validators: []validator.String{ /*START VALIDATORS*/
-																				stringvalidator.LengthBetween(1, 1000),
+																				stringvalidator.UTF8LengthBetween(1, 1000),
 																				fwvalidators.NotNullString(),
 																			}, /*END VALIDATORS*/
 																			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -3107,7 +3358,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																			Optional:    true,
 																			Computed:    true,
 																			Validators: []validator.String{ /*START VALIDATORS*/
-																				stringvalidator.LengthBetween(1, 1000),
+																				stringvalidator.UTF8LengthBetween(1, 1000),
 																			}, /*END VALIDATORS*/
 																			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 																				stringplanmodifier.UseStateForUnknown(),
@@ -3221,13 +3472,28 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																objectplanmodifier.UseStateForUnknown(),
 															}, /*END PLAN MODIFIERS*/
 														}, /*END ATTRIBUTE*/
+														// Property: ExtractionType
+														"extraction_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+															Description: "Specifies whether the metadata value is extracted by the LLM or passed through deterministically from the event",
+															Optional:    true,
+															Computed:    true,
+															Validators: []validator.String{ /*START VALIDATORS*/
+																stringvalidator.OneOf(
+																	"LLM_INFERRED",
+																	"STRICTLY_CONSISTENT",
+																),
+															}, /*END VALIDATORS*/
+															PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+																stringplanmodifier.UseStateForUnknown(),
+															}, /*END PLAN MODIFIERS*/
+														}, /*END ATTRIBUTE*/
 														// Property: Key
 														"key": schema.StringAttribute{ /*START ATTRIBUTE*/
 															Description: "Key name for metadata fields",
 															Optional:    true,
 															Computed:    true,
 															Validators: []validator.String{ /*START VALIDATORS*/
-																stringvalidator.LengthBetween(1, 128),
+																stringvalidator.UTF8LengthBetween(1, 128),
 																stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\s._:/=+@-]*$"), ""),
 																fwvalidators.NotNullString(),
 															}, /*END VALIDATORS*/
@@ -3280,7 +3546,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 										Validators: []validator.List{ /*START VALIDATORS*/
 											listvalidator.SizeAtLeast(1),
 											listvalidator.ValueStringsAre(
-												stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
+												stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
 											),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -3297,7 +3563,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 										Validators: []validator.List{ /*START VALIDATORS*/
 											listvalidator.SizeAtLeast(1),
 											listvalidator.ValueStringsAre(
-												stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
+												stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
 											),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -3335,7 +3601,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthAtLeast(12),
+									stringvalidator.UTF8LengthAtLeast(12),
 									stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9]{10}$"), ""),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -3418,7 +3684,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																	Optional:    true,
 																	Computed:    true,
 																	Validators: []validator.String{ /*START VALIDATORS*/
-																		stringvalidator.LengthBetween(1, 1000),
+																		stringvalidator.UTF8LengthBetween(1, 1000),
 																		fwvalidators.NotNullString(),
 																	}, /*END VALIDATORS*/
 																	PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -3431,7 +3697,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																	Optional:    true,
 																	Computed:    true,
 																	Validators: []validator.String{ /*START VALIDATORS*/
-																		stringvalidator.LengthBetween(1, 1000),
+																		stringvalidator.UTF8LengthBetween(1, 1000),
 																	}, /*END VALIDATORS*/
 																	PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 																		stringplanmodifier.UseStateForUnknown(),
@@ -3545,13 +3811,28 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														objectplanmodifier.UseStateForUnknown(),
 													}, /*END PLAN MODIFIERS*/
 												}, /*END ATTRIBUTE*/
+												// Property: ExtractionType
+												"extraction_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+													Description: "Specifies whether the metadata value is extracted by the LLM or passed through deterministically from the event",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.String{ /*START VALIDATORS*/
+														stringvalidator.OneOf(
+															"LLM_INFERRED",
+															"STRICTLY_CONSISTENT",
+														),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+														stringplanmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
 												// Property: Key
 												"key": schema.StringAttribute{ /*START ATTRIBUTE*/
 													Description: "Key name for metadata fields",
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.String{ /*START VALIDATORS*/
-														stringvalidator.LengthBetween(1, 128),
+														stringvalidator.UTF8LengthBetween(1, 128),
 														stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\s._:/=+@-]*$"), ""),
 														fwvalidators.NotNullString(),
 													}, /*END VALIDATORS*/
@@ -3617,7 +3898,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Validators: []validator.List{ /*START VALIDATORS*/
 									listvalidator.SizeAtLeast(1),
 									listvalidator.ValueStringsAre(
-										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
 									),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -3634,12 +3915,47 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Validators: []validator.List{ /*START VALIDATORS*/
 									listvalidator.SizeAtLeast(1),
 									listvalidator.ValueStringsAre(
-										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
 									),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 									generic.Multiset(),
 									listplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: RecordExpiryDurationDays
+							"record_expiry_duration_days": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Description: "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.Int64{ /*START VALIDATORS*/
+									int64validator.AtLeast(31),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+									int64planmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: RecordExpirySpecification
+							"record_expiry_specification": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: RecordExpiryDurationDays
+									"record_expiry_duration_days": schema.Int64Attribute{ /*START ATTRIBUTE*/
+										Description: "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.Int64{ /*START VALIDATORS*/
+											int64validator.AtLeast(31),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+											int64planmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+								Description: "Specifies the record expiry (LTM TTL) for a strategy. Provide RecordExpiryDurationDays to configure the duration after which records expire. Omit the specification entirely to leave records without an expiry on create, or to clear a previously configured expiry on update (the handler derives the removal from the previous and desired state).",
+								Optional:    true,
+								Computed:    true,
+								PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+									objectplanmodifier.UseStateForUnknown(),
 								}, /*END PLAN MODIFIERS*/
 							}, /*END ATTRIBUTE*/
 							// Property: Status
@@ -3665,7 +3981,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthAtLeast(12),
+									stringvalidator.UTF8LengthAtLeast(12),
 									stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9]{10}$"), ""),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -3748,7 +4064,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																	Optional:    true,
 																	Computed:    true,
 																	Validators: []validator.String{ /*START VALIDATORS*/
-																		stringvalidator.LengthBetween(1, 1000),
+																		stringvalidator.UTF8LengthBetween(1, 1000),
 																		fwvalidators.NotNullString(),
 																	}, /*END VALIDATORS*/
 																	PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -3761,7 +4077,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																	Optional:    true,
 																	Computed:    true,
 																	Validators: []validator.String{ /*START VALIDATORS*/
-																		stringvalidator.LengthBetween(1, 1000),
+																		stringvalidator.UTF8LengthBetween(1, 1000),
 																	}, /*END VALIDATORS*/
 																	PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 																		stringplanmodifier.UseStateForUnknown(),
@@ -3875,13 +4191,28 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														objectplanmodifier.UseStateForUnknown(),
 													}, /*END PLAN MODIFIERS*/
 												}, /*END ATTRIBUTE*/
+												// Property: ExtractionType
+												"extraction_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+													Description: "Specifies whether the metadata value is extracted by the LLM or passed through deterministically from the event",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.String{ /*START VALIDATORS*/
+														stringvalidator.OneOf(
+															"LLM_INFERRED",
+															"STRICTLY_CONSISTENT",
+														),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+														stringplanmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
 												// Property: Key
 												"key": schema.StringAttribute{ /*START ATTRIBUTE*/
 													Description: "Key name for metadata fields",
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.String{ /*START VALIDATORS*/
-														stringvalidator.LengthBetween(1, 128),
+														stringvalidator.UTF8LengthBetween(1, 128),
 														stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\s._:/=+@-]*$"), ""),
 														fwvalidators.NotNullString(),
 													}, /*END VALIDATORS*/
@@ -3947,7 +4278,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Validators: []validator.List{ /*START VALIDATORS*/
 									listvalidator.SizeAtLeast(1),
 									listvalidator.ValueStringsAre(
-										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
 									),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -3964,12 +4295,47 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Validators: []validator.List{ /*START VALIDATORS*/
 									listvalidator.SizeAtLeast(1),
 									listvalidator.ValueStringsAre(
-										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
 									),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 									generic.Multiset(),
 									listplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: RecordExpiryDurationDays
+							"record_expiry_duration_days": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Description: "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.Int64{ /*START VALIDATORS*/
+									int64validator.AtLeast(31),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+									int64planmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: RecordExpirySpecification
+							"record_expiry_specification": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: RecordExpiryDurationDays
+									"record_expiry_duration_days": schema.Int64Attribute{ /*START ATTRIBUTE*/
+										Description: "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.Int64{ /*START VALIDATORS*/
+											int64validator.AtLeast(31),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+											int64planmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+								Description: "Specifies the record expiry (LTM TTL) for a strategy. Provide RecordExpiryDurationDays to configure the duration after which records expire. Omit the specification entirely to leave records without an expiry on create, or to clear a previously configured expiry on update (the handler derives the removal from the previous and desired state).",
+								Optional:    true,
+								Computed:    true,
+								PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+									objectplanmodifier.UseStateForUnknown(),
 								}, /*END PLAN MODIFIERS*/
 							}, /*END ATTRIBUTE*/
 							// Property: Status
@@ -3995,7 +4361,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthAtLeast(12),
+									stringvalidator.UTF8LengthAtLeast(12),
 									stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9]{10}$"), ""),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -4078,7 +4444,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																	Optional:    true,
 																	Computed:    true,
 																	Validators: []validator.String{ /*START VALIDATORS*/
-																		stringvalidator.LengthBetween(1, 1000),
+																		stringvalidator.UTF8LengthBetween(1, 1000),
 																		fwvalidators.NotNullString(),
 																	}, /*END VALIDATORS*/
 																	PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -4091,7 +4457,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 																	Optional:    true,
 																	Computed:    true,
 																	Validators: []validator.String{ /*START VALIDATORS*/
-																		stringvalidator.LengthBetween(1, 1000),
+																		stringvalidator.UTF8LengthBetween(1, 1000),
 																	}, /*END VALIDATORS*/
 																	PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 																		stringplanmodifier.UseStateForUnknown(),
@@ -4205,13 +4571,28 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 														objectplanmodifier.UseStateForUnknown(),
 													}, /*END PLAN MODIFIERS*/
 												}, /*END ATTRIBUTE*/
+												// Property: ExtractionType
+												"extraction_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+													Description: "Specifies whether the metadata value is extracted by the LLM or passed through deterministically from the event",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.String{ /*START VALIDATORS*/
+														stringvalidator.OneOf(
+															"LLM_INFERRED",
+															"STRICTLY_CONSISTENT",
+														),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+														stringplanmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
 												// Property: Key
 												"key": schema.StringAttribute{ /*START ATTRIBUTE*/
 													Description: "Key name for metadata fields",
 													Optional:    true,
 													Computed:    true,
 													Validators: []validator.String{ /*START VALIDATORS*/
-														stringvalidator.LengthBetween(1, 128),
+														stringvalidator.UTF8LengthBetween(1, 128),
 														stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\s._:/=+@-]*$"), ""),
 														fwvalidators.NotNullString(),
 													}, /*END VALIDATORS*/
@@ -4277,7 +4658,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Validators: []validator.List{ /*START VALIDATORS*/
 									listvalidator.SizeAtLeast(1),
 									listvalidator.ValueStringsAre(
-										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
 									),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -4294,12 +4675,47 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Validators: []validator.List{ /*START VALIDATORS*/
 									listvalidator.SizeAtLeast(1),
 									listvalidator.ValueStringsAre(
-										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{(actorId|sessionId|memoryStrategyId)\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9\\-_/]*(\\{[a-zA-Z][a-zA-Z0-9]*\\}[a-zA-Z0-9\\-_/]*)*$"), ""),
 									),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 									generic.Multiset(),
 									listplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: RecordExpiryDurationDays
+							"record_expiry_duration_days": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Description: "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.Int64{ /*START VALIDATORS*/
+									int64validator.AtLeast(31),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+									int64planmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: RecordExpirySpecification
+							"record_expiry_specification": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: RecordExpiryDurationDays
+									"record_expiry_duration_days": schema.Int64Attribute{ /*START ATTRIBUTE*/
+										Description: "The duration, in days, after which long-term memory records generated by this strategy expire (LTM TTL). Minimum 31 days.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.Int64{ /*START VALIDATORS*/
+											int64validator.AtLeast(31),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+											int64planmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+								Description: "Specifies the record expiry (LTM TTL) for a strategy. Provide RecordExpiryDurationDays to configure the duration after which records expire. Omit the specification entirely to leave records without an expiry on create, or to clear a previously configured expiry on update (the handler derives the removal from the previous and desired state).",
+								Optional:    true,
+								Computed:    true,
+								PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+									objectplanmodifier.UseStateForUnknown(),
 								}, /*END PLAN MODIFIERS*/
 							}, /*END ATTRIBUTE*/
 							// Property: Status
@@ -4325,7 +4741,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthAtLeast(12),
+									stringvalidator.UTF8LengthAtLeast(12),
 									stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9]{10}$"), ""),
 								}, /*END VALIDATORS*/
 								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -4393,6 +4809,130 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.RequiresReplace(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: NamespaceKeys
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "List of namespace variable key definitions for a memory resource",
+		//	  "insertionOrder": false,
+		//	  "items": {
+		//	    "additionalProperties": false,
+		//	    "description": "A namespace variable key definition with optional validation rules",
+		//	    "properties": {
+		//	      "Key": {
+		//	        "description": "A namespace variable key name. Must start with a lowercase letter and contain only lowercase alphanumeric characters. Cannot be a built-in variable (memoryStrategyId, sessionId, actorId).",
+		//	        "maxLength": 32,
+		//	        "minLength": 1,
+		//	        "pattern": "",
+		//	        "type": "string"
+		//	      },
+		//	      "Validation": {
+		//	        "additionalProperties": false,
+		//	        "description": "Validation rules for namespace variable values. Multiple rules can be specified and all must pass.",
+		//	        "properties": {
+		//	          "AllowedValues": {
+		//	            "description": "List of allowed values for this namespace variable",
+		//	            "insertionOrder": false,
+		//	            "items": {
+		//	              "description": "A single allowed value for a namespace variable",
+		//	              "maxLength": 64,
+		//	              "minLength": 1,
+		//	              "pattern": "^[a-z0-9][a-z0-9-_]*$",
+		//	              "type": "string"
+		//	            },
+		//	            "maxItems": 10,
+		//	            "minItems": 1,
+		//	            "type": "array"
+		//	          },
+		//	          "RegexPattern": {
+		//	            "description": "A regex pattern that a namespace variable value must match",
+		//	            "maxLength": 64,
+		//	            "minLength": 1,
+		//	            "type": "string"
+		//	          }
+		//	        },
+		//	        "type": "object"
+		//	      }
+		//	    },
+		//	    "required": [
+		//	      "Key"
+		//	    ],
+		//	    "type": "object"
+		//	  },
+		//	  "maxItems": 5,
+		//	  "minItems": 1,
+		//	  "type": "array"
+		//	}
+		"namespace_keys": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+			NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+				Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+					// Property: Key
+					"key": schema.StringAttribute{ /*START ATTRIBUTE*/
+						Description: "A namespace variable key name. Must start with a lowercase letter and contain only lowercase alphanumeric characters. Cannot be a built-in variable (memoryStrategyId, sessionId, actorId).",
+						Optional:    true,
+						Computed:    true,
+						Validators: []validator.String{ /*START VALIDATORS*/
+							stringvalidator.UTF8LengthBetween(1, 32),
+							fwvalidators.NotNullString(),
+						}, /*END VALIDATORS*/
+						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+							stringplanmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
+					// Property: Validation
+					"validation": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+							// Property: AllowedValues
+							"allowed_values": schema.ListAttribute{ /*START ATTRIBUTE*/
+								ElementType: types.StringType,
+								Description: "List of allowed values for this namespace variable",
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.List{ /*START VALIDATORS*/
+									listvalidator.SizeBetween(1, 10),
+									listvalidator.ValueStringsAre(
+										stringvalidator.UTF8LengthBetween(1, 64),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9][a-z0-9-_]*$"), ""),
+									),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+									generic.Multiset(),
+									listplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: RegexPattern
+							"regex_pattern": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "A regex pattern that a namespace variable value must match",
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.String{ /*START VALIDATORS*/
+									stringvalidator.UTF8LengthBetween(1, 64),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+									stringplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+						}, /*END SCHEMA*/
+						Description: "Validation rules for namespace variable values. Multiple rules can be specified and all must pass.",
+						Optional:    true,
+						Computed:    true,
+						PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+							objectplanmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
+				}, /*END SCHEMA*/
+			}, /*END NESTED OBJECT*/
+			Description: "List of namespace variable key definitions for a memory resource",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.List{ /*START VALIDATORS*/
+				listvalidator.SizeBetween(1, 5),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+				generic.Multiset(),
+				listplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
 		// Property: Status
@@ -4664,6 +5204,7 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		"event_expiry_duration":           "EventExpiryDuration",
 		"extraction":                      "Extraction",
 		"extraction_config":               "ExtractionConfig",
+		"extraction_type":                 "ExtractionType",
 		"failure_reason":                  "FailureReason",
 		"historical_context_window_size":  "HistoricalContextWindowSize",
 		"idle_session_timeout":            "IdleSessionTimeout",
@@ -4687,12 +5228,16 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		"min_value":                       "MinValue",
 		"model_id":                        "ModelId",
 		"name":                            "Name",
+		"namespace_keys":                  "NamespaceKeys",
 		"namespace_templates":             "NamespaceTemplates",
 		"namespaces":                      "Namespaces",
 		"number_validation":               "NumberValidation",
 		"payload_delivery_bucket_name":    "PayloadDeliveryBucketName",
+		"record_expiry_duration_days":     "RecordExpiryDurationDays",
+		"record_expiry_specification":     "RecordExpirySpecification",
 		"reflection":                      "Reflection",
 		"reflection_configuration":        "ReflectionConfiguration",
+		"regex_pattern":                   "RegexPattern",
 		"resources":                       "Resources",
 		"self_managed_configuration":      "SelfManagedConfiguration",
 		"semantic_memory_strategy":        "SemanticMemoryStrategy",
@@ -4717,6 +5262,13 @@ func memoryResource(ctx context.Context) (resource.Resource, error) {
 		"validation":                      "Validation",
 	})
 
+	opts = opts.WithWriteOnlyPropertyPaths([]string{
+		"/properties/MemoryStrategies/*/SemanticMemoryStrategy/RecordExpirySpecification",
+		"/properties/MemoryStrategies/*/SummaryMemoryStrategy/RecordExpirySpecification",
+		"/properties/MemoryStrategies/*/UserPreferenceMemoryStrategy/RecordExpirySpecification",
+		"/properties/MemoryStrategies/*/CustomMemoryStrategy/RecordExpirySpecification",
+		"/properties/MemoryStrategies/*/EpisodicMemoryStrategy/RecordExpirySpecification",
+	})
 	opts = opts.WithCreateTimeoutInMinutes(45).WithDeleteTimeoutInMinutes(0)
 
 	opts = opts.WithUpdateTimeoutInMinutes(0)

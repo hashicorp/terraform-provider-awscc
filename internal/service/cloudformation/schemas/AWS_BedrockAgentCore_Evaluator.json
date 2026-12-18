@@ -1,6 +1,6 @@
 {
   "typeName": "AWS::BedrockAgentCore::Evaluator",
-  "description": "Resource Type definition for AWS::BedrockAgentCore::Evaluator - Creates a custom evaluator for agent quality assessment using LLM-as-a-Judge configurations.",
+  "description": "Resource Type definition for AWS::BedrockAgentCore::Evaluator - Creates a custom evaluator for agent quality assessment using LLM-as-a-Judge, code-based, or derived evaluator configurations. Derived evaluators run an existing built-in or third-party evaluator's logic on a model that you supply.",
   "definitions": {
     "EvaluatorStatus": {
       "type": "string",
@@ -11,6 +11,27 @@
         "UPDATING",
         "UPDATE_FAILED",
         "DELETING"
+      ]
+    },
+    "EvaluatorType": {
+      "type": "string",
+      "description": "The kind of evaluator resource. Builtin and ThirdParty are AWS-managed global evaluators that you reference but don't create; Custom, CustomCode, and CustomDerived are evaluators that you create.",
+      "enum": [
+        "Builtin",
+        "ThirdParty",
+        "Custom",
+        "CustomCode",
+        "CustomDerived"
+      ]
+    },
+    "Provider": {
+      "type": "string",
+      "description": "Where the evaluator's logic comes from: AWS for AWS-authored evaluators, DeepEval or AutoEval for the corresponding third-party libraries, or Custom for an evaluator that you authored.",
+      "enum": [
+        "AWS",
+        "DeepEval",
+        "AutoEval",
+        "Custom"
       ]
     },
     "EvaluatorLevel": {
@@ -30,6 +51,9 @@
         },
         "CodeBased": {
           "$ref": "#/definitions/CodeBasedEvaluatorConfig"
+        },
+        "Derived": {
+          "$ref": "#/definitions/DerivedEvaluatorConfig"
         }
       },
       "oneOf": [
@@ -42,7 +66,31 @@
           "required": [
             "CodeBased"
           ]
+        },
+        {
+          "required": [
+            "Derived"
+          ]
         }
+      ],
+      "additionalProperties": false
+    },
+    "DerivedEvaluatorConfig": {
+      "type": "object",
+      "description": "The configuration for an evaluator derived from an existing base evaluator (a built-in or third-party evaluator), run on your own model. The base evaluator supplies the prompt and scoring logic.",
+      "properties": {
+        "BaseEvaluatorId": {
+          "type": "string",
+          "description": "The identifier of the base evaluator whose logic to run (a Builtin.* or ThirdParty.* evaluator).",
+          "pattern": "^(Builtin\\.[a-zA-Z0-9._-]+|ThirdParty\\.[a-zA-Z0-9._-]+|[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9]{10})$"
+        },
+        "ModelConfig": {
+          "$ref": "#/definitions/EvaluatorModelConfig"
+        }
+      },
+      "required": [
+        "BaseEvaluatorId",
+        "ModelConfig"
       ],
       "additionalProperties": false
     },
@@ -119,6 +167,82 @@
           "items": {
             "$ref": "#/definitions/CategoricalScaleDefinition"
           }
+        },
+        "MultiDimensional": {
+          "type": "array",
+          "description": "The dimensions an LLM-as-a-Judge evaluator scores in a single judge call. Each dimension has its own instruction and rating scale.",
+          "insertionOrder": true,
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/definitions/EvaluationDimension"
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "Numerical"
+          ]
+        },
+        {
+          "required": [
+            "Categorical"
+          ]
+        },
+        {
+          "required": [
+            "MultiDimensional"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "EvaluationDimension": {
+      "type": "object",
+      "description": "One dimension of an LLM-as-a-Judge evaluator.",
+      "properties": {
+        "DimensionName": {
+          "type": "string",
+          "description": "The name of the dimension. Must be unique within the evaluator.",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,47}$"
+        },
+        "DimensionInstruction": {
+          "type": "string",
+          "description": "The instruction to the evaluator model describing what to judge for this dimension.",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "DimensionRatingScale": {
+          "$ref": "#/definitions/DimensionRatingScale"
+        }
+      },
+      "required": [
+        "DimensionName",
+        "DimensionInstruction",
+        "DimensionRatingScale"
+      ],
+      "additionalProperties": false
+    },
+    "DimensionRatingScale": {
+      "type": "object",
+      "description": "The rating scale for one dimension of an LLM-as-a-Judge evaluator.",
+      "properties": {
+        "Numerical": {
+          "type": "array",
+          "description": "The numerical rating scale for this dimension.",
+          "insertionOrder": false,
+          "items": {
+            "$ref": "#/definitions/NumericalScaleDefinition"
+          }
+        },
+        "Categorical": {
+          "type": "array",
+          "description": "The categorical rating scale for this dimension.",
+          "insertionOrder": false,
+          "items": {
+            "$ref": "#/definitions/CategoricalScaleDefinition"
+          }
         }
       },
       "oneOf": [
@@ -189,11 +313,70 @@
       "properties": {
         "BedrockEvaluatorModelConfig": {
           "$ref": "#/definitions/BedrockEvaluatorModelConfig"
+        },
+        "ResponsesEvaluatorModelConfig": {
+          "$ref": "#/definitions/OpenResponsesEvaluatorModelConfig"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "BedrockEvaluatorModelConfig"
+          ]
+        },
+        {
+          "required": [
+            "ResponsesEvaluatorModelConfig"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "OpenResponsesEvaluatorModelConfig": {
+      "type": "object",
+      "description": "The configuration for using OpenResponses-compatible models in evaluator assessments.",
+      "properties": {
+        "ModelId": {
+          "type": "string",
+          "description": "The identifier of the model to use for evaluation."
+        },
+        "MaxOutputTokens": {
+          "type": "integer",
+          "description": "The maximum number of output tokens to generate, including visible output and reasoning tokens.",
+          "minimum": 1
+        },
+        "Temperature": {
+          "type": "number",
+          "description": "The sampling temperature between 0 and 2.",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "TopP": {
+          "type": "number",
+          "description": "The nucleus sampling probability mass between 0 and 1.",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Reasoning": {
+          "$ref": "#/definitions/ReasoningConfiguration"
         }
       },
       "required": [
-        "BedrockEvaluatorModelConfig"
+        "ModelId"
       ],
+      "additionalProperties": false
+    },
+    "ReasoningConfiguration": {
+      "type": "object",
+      "description": "The reasoning configuration for reasoning models.",
+      "properties": {
+        "Effort": {
+          "type": "string",
+          "description": "The level of reasoning effort the model applies.",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
       "additionalProperties": false
     },
     "BedrockEvaluatorModelConfig": {
@@ -237,6 +420,16 @@
           "description": "The top-p sampling parameter that controls the diversity of the model's responses.",
           "minimum": 0,
           "maximum": 1
+        },
+        "StopSequences": {
+          "type": "array",
+          "description": "The sequences that make the model stop generating further tokens.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 2500,
+          "insertionOrder": false
         }
       },
       "additionalProperties": false
@@ -286,11 +479,19 @@
     },
     "EvaluatorConfig": {
       "$ref": "#/definitions/EvaluatorConfig",
-      "description": "The configuration for the evaluator."
+      "description": "The configuration for the evaluator, including LLM-as-a-Judge, code-based, or derived settings."
     },
     "Level": {
       "$ref": "#/definitions/EvaluatorLevel",
-      "description": "The evaluation level that determines the scope of evaluation."
+      "description": "The evaluation level that determines the scope of evaluation. Required for all evaluator configuration types. For Derived evaluators it must match the level of the base evaluator identified by BaseEvaluatorId."
+    },
+    "EvaluatorType": {
+      "$ref": "#/definitions/EvaluatorType",
+      "description": "The kind of evaluator resource. Builtin and ThirdParty are AWS-managed global evaluators that you reference but don't create; Custom, CustomCode, and CustomDerived are evaluators that you create."
+    },
+    "Provider": {
+      "$ref": "#/definitions/Provider",
+      "description": "Where the evaluator's logic comes from: AWS, a third-party library (DeepEval or AutoEval), or you. Derived evaluators inherit the provider of their base evaluator."
     },
     "Status": {
       "$ref": "#/definitions/EvaluatorStatus",
@@ -332,12 +533,15 @@
   "readOnlyProperties": [
     "/properties/EvaluatorId",
     "/properties/EvaluatorArn",
+    "/properties/EvaluatorType",
+    "/properties/Provider",
     "/properties/Status",
     "/properties/CreatedAt",
     "/properties/UpdatedAt"
   ],
   "createOnlyProperties": [
-    "/properties/EvaluatorName"
+    "/properties/EvaluatorName",
+    "/properties/EvaluatorConfig/Derived/BaseEvaluatorId"
   ],
   "primaryIdentifier": [
     "/properties/EvaluatorArn"
@@ -366,6 +570,8 @@
         "bedrock-agentcore:GetEvaluator",
         "bedrock-agentcore:TagResource",
         "bedrock:InvokeModel",
+        "bedrock-mantle:CreateInference",
+        "bedrock-mantle:CallWithBearerToken",
         "lambda:GetFunction",
         "lambda:InvokeFunction",
         "kms:DescribeKey",
@@ -388,6 +594,8 @@
         "bedrock-agentcore:UntagResource",
         "bedrock-agentcore:ListTagsForResource",
         "bedrock:InvokeModel",
+        "bedrock-mantle:CreateInference",
+        "bedrock-mantle:CallWithBearerToken",
         "lambda:GetFunction",
         "lambda:InvokeFunction",
         "kms:DescribeKey",

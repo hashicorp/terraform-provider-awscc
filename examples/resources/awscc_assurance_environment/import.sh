@@ -1,0 +1,1 @@
+$ terraform import awscc_assurance_environment.example "environment_arn"

@@ -98,6 +98,7 @@ resource "awscc_mediaconnect_router_input" "example" {
 ### Read-Only
 
 - `arn` (String)
+- `associated_destination_endpoint_arns` (List of String) The Amazon Resource Names (ARNs) of one or more destination endpoints that are associated with this router input.
 - `content_quality_analysis_type` (String)
 - `created_at` (String) The timestamp when the router input was created.
 - `id` (String) Uniquely identifies the resource.
@@ -107,6 +108,7 @@ resource "awscc_mediaconnect_router_input" "example" {
 - `routed_outputs` (Number) The number of router outputs associated with the router input.
 - `router_input_id` (String) The unique identifier of the router input.
 - `state` (String)
+- `stream_details` (Attributes) Configuration details for the router input stream. (see [below for nested schema](#nestedatt--stream_details))
 - `updated_at` (String) The timestamp when the router input was last updated.
 
 <a id="nestedatt--configuration"></a>
@@ -114,11 +116,48 @@ resource "awscc_mediaconnect_router_input" "example" {
 
 Optional:
 
+- `destination_endpoint` (Attributes) Configuration settings for a router input that is represented by a destination endpoint. (see [below for nested schema](#nestedatt--configuration--destination_endpoint))
 - `failover` (Attributes) Configuration settings for a failover router input that allows switching between two input sources. (see [below for nested schema](#nestedatt--configuration--failover))
-- `media_connect_flow` (Attributes) Configuration settings for connecting a router input to a flow output. (see [below for nested schema](#nestedatt--configuration--media_connect_flow))
-- `media_live_channel` (Attributes) Configuration settings for connecting a router input to a MediaLive channel output. (see [below for nested schema](#nestedatt--configuration--media_live_channel))
+- `media_connect_flow` (Attributes) Configuration settings for connecting a router input to a flow output. To connect the router input to the flow output, provide both flowArn and flowOutputArn. To disconnect it, call the update operation and omit both fields while keeping this configuration object. You can't change sourceTransitDecryption while the router input is connected to a flow output. To change it, first disconnect the router input, then update the decryption. (see [below for nested schema](#nestedatt--configuration--media_connect_flow))
+- `media_live_channel` (Attributes) Configuration settings for connecting a router input to a MediaLive channel output. To connect the router input to the MediaLive channel output, provide all three of mediaLiveChannelArn, mediaLivePipelineId, and mediaLiveChannelOutputName. To disconnect it, call the update operation and omit all three fields while keeping this configuration object. You can't change sourceTransitDecryption while the router input is connected to a MediaLive channel output. To change it, first disconnect the router input, then update the decryption. (see [below for nested schema](#nestedatt--configuration--media_live_channel))
 - `merge` (Attributes) Configuration settings for a merge router input that combines two input sources. (see [below for nested schema](#nestedatt--configuration--merge))
 - `standard` (Attributes) The configuration settings for a standard router input, including the protocol, protocol-specific configuration, network interface, and availability zone. (see [below for nested schema](#nestedatt--configuration--standard))
+
+<a id="nestedatt--configuration--destination_endpoint"></a>
+### Nested Schema for `configuration.destination_endpoint`
+
+Optional:
+
+- `endpoint_lifecycle_management` (String)
+- `source_transit_decryption` (Attributes) The encryption settings for an endpoint connection. This is a union type, so exactly one of its members is set: secretsManager when you store the encryption key or passphrase in Secrets Manager, or automatic when you let MediaConnect determine the encryption key when the endpoint connects. (see [below for nested schema](#nestedatt--configuration--destination_endpoint--source_transit_decryption))
+- `source_transit_decryption_type` (String)
+
+<a id="nestedatt--configuration--destination_endpoint--source_transit_decryption"></a>
+### Nested Schema for `configuration.destination_endpoint.source_transit_decryption`
+
+Optional:
+
+- `automatic` (String) The configuration for automatic endpoint encryption. In this mode, MediaConnect determines the encryption key when the endpoint connects. This type does not require any additional settings.
+- `secrets_manager` (Attributes) The endpoint encryption configuration for connections that use a key or passphrase that you store in Secrets Manager. (see [below for nested schema](#nestedatt--configuration--destination_endpoint--source_transit_decryption--secrets_manager))
+
+<a id="nestedatt--configuration--destination_endpoint--source_transit_decryption--secrets_manager"></a>
+### Nested Schema for `configuration.destination_endpoint.source_transit_decryption.secrets_manager`
+
+Optional:
+
+- `encryption_secret` (Attributes) The configuration for the Secrets Manager secret that holds the key or passphrase used to encrypt an endpoint connection. (see [below for nested schema](#nestedatt--configuration--destination_endpoint--source_transit_decryption--secrets_manager--encryption_secret))
+- `encryption_secret_type` (String)
+
+<a id="nestedatt--configuration--destination_endpoint--source_transit_decryption--secrets_manager--encryption_secret"></a>
+### Nested Schema for `configuration.destination_endpoint.source_transit_decryption.secrets_manager.encryption_secret`
+
+Optional:
+
+- `secret_arn` (String) The ARN of the Secrets Manager secret that holds the key or passphrase. The secret must be encrypted with a customer managed Amazon Web Services KMS key that is enabled and symmetric; it cannot use the Amazon Web Services managed key aws/secretsmanager. The secret must be in the same Amazon Web Services account and Region as the endpoint.
+
+
+
+
 
 <a id="nestedatt--configuration--failover"></a>
 ### Nested Schema for `configuration.failover`
@@ -136,6 +175,7 @@ Optional:
 Optional:
 
 - `rist` (Attributes) The configuration settings for a router input using the RIST (Reliable Internet Stream Transport) protocol, including the port and recovery latency. (see [below for nested schema](#nestedatt--configuration--failover--protocol_configurations--rist))
+- `rtmp_push` (Attributes) The configuration settings for a router input using the RTMP (Real-Time Messaging Protocol) protocol. (see [below for nested schema](#nestedatt--configuration--failover--protocol_configurations--rtmp_push))
 - `rtp` (Attributes) The configuration settings for a Router Input using the RTP (Real-Time Transport Protocol) protocol, including the port and forward error correction state. (see [below for nested schema](#nestedatt--configuration--failover--protocol_configurations--rtp))
 - `srt_caller` (Attributes) The configuration settings for a router input using the SRT (Secure Reliable Transport) protocol in caller mode, including the source address and port, minimum latency, stream ID, and decryption key configuration. (see [below for nested schema](#nestedatt--configuration--failover--protocol_configurations--srt_caller))
 - `srt_listener` (Attributes) The configuration settings for a router input using the SRT (Secure Reliable Transport) protocol in listener mode, including the port, minimum latency, and decryption key configuration. (see [below for nested schema](#nestedatt--configuration--failover--protocol_configurations--srt_listener))
@@ -147,6 +187,34 @@ Optional:
 
 - `port` (Number) The port number used for the RIST protocol in the router input configuration.
 - `recovery_latency_milliseconds` (Number) The recovery latency in milliseconds for the RIST protocol in the router input configuration.
+
+
+<a id="nestedatt--configuration--failover--protocol_configurations--rtmp_push"></a>
+### Nested Schema for `configuration.failover.protocol_configurations.rtmp_push`
+
+Optional:
+
+- `naming_configuration` (Attributes) The configuration settings for the RTMP (Real-Time Messaging Protocol) application and stream names. (see [below for nested schema](#nestedatt--configuration--failover--protocol_configurations--rtmp_push--naming_configuration))
+- `naming_type` (String)
+- `port` (Number) The port number for the RTMP protocol. The only valid value is 1935.
+
+<a id="nestedatt--configuration--failover--protocol_configurations--rtmp_push--naming_configuration"></a>
+### Nested Schema for `configuration.failover.protocol_configurations.rtmp_push.naming_configuration`
+
+Optional:
+
+- `automatic` (String) The automatic RTMP naming configuration, where MediaConnect generates the application and stream names. This type does not require any additional settings.
+- `manual` (Attributes) The manual RTMP naming configuration, where you specify the application and stream names. (see [below for nested schema](#nestedatt--configuration--failover--protocol_configurations--rtmp_push--naming_configuration--manual))
+
+<a id="nestedatt--configuration--failover--protocol_configurations--rtmp_push--naming_configuration--manual"></a>
+### Nested Schema for `configuration.failover.protocol_configurations.rtmp_push.naming_configuration.manual`
+
+Optional:
+
+- `application_name` (String) The name of the RTMP application. Together with the stream name, the application name forms the RTMP URL path, in the pattern rtmp://ingestAddress/applicationName/streamName.
+- `stream_name` (String) The name of the RTMP stream. The stream name forms the final segment of the RTMP URL path.
+
+
 
 
 <a id="nestedatt--configuration--failover--protocol_configurations--rtp"></a>
@@ -307,6 +375,8 @@ Optional:
 
 - `rist` (Attributes) The configuration settings for a router input using the RIST (Reliable Internet Stream Transport) protocol, including the port and recovery latency. (see [below for nested schema](#nestedatt--configuration--merge--protocol_configurations--rist))
 - `rtp` (Attributes) The configuration settings for a Router Input using the RTP (Real-Time Transport Protocol) protocol, including the port and forward error correction state. (see [below for nested schema](#nestedatt--configuration--merge--protocol_configurations--rtp))
+- `srt_caller` (Attributes) The configuration settings for a router input using the SRT (Secure Reliable Transport) protocol in caller mode, including the source address and port, minimum latency, stream ID, and decryption key configuration. (see [below for nested schema](#nestedatt--configuration--merge--protocol_configurations--srt_caller))
+- `srt_listener` (Attributes) The configuration settings for a router input using the SRT (Secure Reliable Transport) protocol in listener mode, including the port, minimum latency, and decryption key configuration. (see [below for nested schema](#nestedatt--configuration--merge--protocol_configurations--srt_listener))
 
 <a id="nestedatt--configuration--merge--protocol_configurations--rist"></a>
 ### Nested Schema for `configuration.merge.protocol_configurations.rist`
@@ -326,6 +396,62 @@ Optional:
 - `port` (Number) The port number used for the RTP protocol in the router input configuration.
 
 
+<a id="nestedatt--configuration--merge--protocol_configurations--srt_caller"></a>
+### Nested Schema for `configuration.merge.protocol_configurations.srt_caller`
+
+Optional:
+
+- `decryption_configuration` (Attributes) Contains the configuration settings for decrypting SRT streams, including the encryption key details and decryption parameters. (see [below for nested schema](#nestedatt--configuration--merge--protocol_configurations--srt_caller--decryption_configuration))
+- `minimum_latency_milliseconds` (Number) The minimum latency in milliseconds for the SRT protocol in caller mode.
+- `source_address` (String) The source IP address for the SRT protocol in caller mode.
+- `source_port` (Number) The source port number for the SRT protocol in caller mode.
+- `stream_id` (String) The stream ID for the SRT protocol in caller mode.
+
+<a id="nestedatt--configuration--merge--protocol_configurations--srt_caller--decryption_configuration"></a>
+### Nested Schema for `configuration.merge.protocol_configurations.srt_caller.decryption_configuration`
+
+Optional:
+
+- `encryption_key` (Attributes) The configuration settings for transit encryption using Secrets Manager, including the secret ARN and role ARN. (see [below for nested schema](#nestedatt--configuration--merge--protocol_configurations--srt_caller--decryption_configuration--encryption_key))
+
+<a id="nestedatt--configuration--merge--protocol_configurations--srt_caller--decryption_configuration--encryption_key"></a>
+### Nested Schema for `configuration.merge.protocol_configurations.srt_caller.decryption_configuration.encryption_key`
+
+Optional:
+
+- `role_arn` (String) The ARN of the IAM role assumed by MediaConnect to access the Secrets Manager secret.
+- `secret_arn` (String) The ARN of the Secrets Manager secret used for transit encryption.
+
+
+
+
+<a id="nestedatt--configuration--merge--protocol_configurations--srt_listener"></a>
+### Nested Schema for `configuration.merge.protocol_configurations.srt_listener`
+
+Optional:
+
+- `decryption_configuration` (Attributes) Contains the configuration settings for decrypting SRT streams, including the encryption key details and decryption parameters. (see [below for nested schema](#nestedatt--configuration--merge--protocol_configurations--srt_listener--decryption_configuration))
+- `minimum_latency_milliseconds` (Number) The minimum latency in milliseconds for the SRT protocol in listener mode.
+- `port` (Number) The port number for the SRT protocol in listener mode.
+
+<a id="nestedatt--configuration--merge--protocol_configurations--srt_listener--decryption_configuration"></a>
+### Nested Schema for `configuration.merge.protocol_configurations.srt_listener.decryption_configuration`
+
+Optional:
+
+- `encryption_key` (Attributes) The configuration settings for transit encryption using Secrets Manager, including the secret ARN and role ARN. (see [below for nested schema](#nestedatt--configuration--merge--protocol_configurations--srt_listener--decryption_configuration--encryption_key))
+
+<a id="nestedatt--configuration--merge--protocol_configurations--srt_listener--decryption_configuration--encryption_key"></a>
+### Nested Schema for `configuration.merge.protocol_configurations.srt_listener.decryption_configuration.encryption_key`
+
+Optional:
+
+- `role_arn` (String) The ARN of the IAM role assumed by MediaConnect to access the Secrets Manager secret.
+- `secret_arn` (String) The ARN of the Secrets Manager secret used for transit encryption.
+
+
+
+
 
 
 <a id="nestedatt--configuration--standard"></a>
@@ -343,6 +469,7 @@ Optional:
 Optional:
 
 - `rist` (Attributes) The configuration settings for a router input using the RIST (Reliable Internet Stream Transport) protocol, including the port and recovery latency. (see [below for nested schema](#nestedatt--configuration--standard--protocol_configuration--rist))
+- `rtmp_push` (Attributes) The configuration settings for a router input using the RTMP (Real-Time Messaging Protocol) protocol. (see [below for nested schema](#nestedatt--configuration--standard--protocol_configuration--rtmp_push))
 - `rtp` (Attributes) The configuration settings for a Router Input using the RTP (Real-Time Transport Protocol) protocol, including the port and forward error correction state. (see [below for nested schema](#nestedatt--configuration--standard--protocol_configuration--rtp))
 - `srt_caller` (Attributes) The configuration settings for a router input using the SRT (Secure Reliable Transport) protocol in caller mode, including the source address and port, minimum latency, stream ID, and decryption key configuration. (see [below for nested schema](#nestedatt--configuration--standard--protocol_configuration--srt_caller))
 - `srt_listener` (Attributes) The configuration settings for a router input using the SRT (Secure Reliable Transport) protocol in listener mode, including the port, minimum latency, and decryption key configuration. (see [below for nested schema](#nestedatt--configuration--standard--protocol_configuration--srt_listener))
@@ -354,6 +481,34 @@ Optional:
 
 - `port` (Number) The port number used for the RIST protocol in the router input configuration.
 - `recovery_latency_milliseconds` (Number) The recovery latency in milliseconds for the RIST protocol in the router input configuration.
+
+
+<a id="nestedatt--configuration--standard--protocol_configuration--rtmp_push"></a>
+### Nested Schema for `configuration.standard.protocol_configuration.rtmp_push`
+
+Optional:
+
+- `naming_configuration` (Attributes) The configuration settings for the RTMP (Real-Time Messaging Protocol) application and stream names. (see [below for nested schema](#nestedatt--configuration--standard--protocol_configuration--rtmp_push--naming_configuration))
+- `naming_type` (String)
+- `port` (Number) The port number for the RTMP protocol. The only valid value is 1935.
+
+<a id="nestedatt--configuration--standard--protocol_configuration--rtmp_push--naming_configuration"></a>
+### Nested Schema for `configuration.standard.protocol_configuration.rtmp_push.naming_configuration`
+
+Optional:
+
+- `automatic` (String) The automatic RTMP naming configuration, where MediaConnect generates the application and stream names. This type does not require any additional settings.
+- `manual` (Attributes) The manual RTMP naming configuration, where you specify the application and stream names. (see [below for nested schema](#nestedatt--configuration--standard--protocol_configuration--rtmp_push--naming_configuration--manual))
+
+<a id="nestedatt--configuration--standard--protocol_configuration--rtmp_push--naming_configuration--manual"></a>
+### Nested Schema for `configuration.standard.protocol_configuration.rtmp_push.naming_configuration.manual`
+
+Optional:
+
+- `application_name` (String) The name of the RTMP application. Together with the stream name, the application name forms the RTMP URL path, in the pattern rtmp://ingestAddress/applicationName/streamName.
+- `stream_name` (String) The name of the RTMP stream. The stream name forms the final segment of the RTMP URL path.
+
+
 
 
 <a id="nestedatt--configuration--standard--protocol_configuration--rtp"></a>
@@ -519,6 +674,106 @@ Optional:
 
 - `role_arn` (String) The ARN of the IAM role assumed by MediaConnect to access the Secrets Manager secret.
 - `secret_arn` (String) The ARN of the Secrets Manager secret used for transit encryption.
+
+
+
+
+<a id="nestedatt--stream_details"></a>
+### Nested Schema for `stream_details`
+
+Read-Only:
+
+- `destination_endpoint` (String) Configuration details for a router input stream that is represented by a destination endpoint.
+- `failover` (Attributes) Configuration details for a failover router input that can automatically switch between two sources. (see [below for nested schema](#nestedatt--stream_details--failover))
+- `media_connect_flow` (String) Configuration details for a MediaConnect flow when used as a router input source.
+- `media_live_channel` (String) Configuration details for a MediaLive channel when used as a router input source.
+- `merge` (Attributes) Configuration details for a merge router input that combines two input sources. (see [below for nested schema](#nestedatt--stream_details--merge))
+- `standard` (Attributes) Configuration details for a standard router input stream type. (see [below for nested schema](#nestedatt--stream_details--standard))
+
+<a id="nestedatt--stream_details--failover"></a>
+### Nested Schema for `stream_details.failover`
+
+Read-Only:
+
+- `source_index_one_stream_details` (Attributes) Configuration details for an indexed stream in a failover router input setup. (see [below for nested schema](#nestedatt--stream_details--failover--source_index_one_stream_details))
+- `source_index_zero_stream_details` (Attributes) Configuration details for an indexed stream in a failover router input setup. (see [below for nested schema](#nestedatt--stream_details--failover--source_index_zero_stream_details))
+
+<a id="nestedatt--stream_details--failover--source_index_one_stream_details"></a>
+### Nested Schema for `stream_details.failover.source_index_one_stream_details`
+
+Read-Only:
+
+- `rtmp_push` (Attributes) Configuration details for an RTMP (Real-Time Messaging Protocol) router input stream, including the application and stream names. (see [below for nested schema](#nestedatt--stream_details--failover--source_index_one_stream_details--rtmp_push))
+- `source_index` (Number) The index number (0 or 1) assigned to this source in the failover configuration.
+
+<a id="nestedatt--stream_details--failover--source_index_one_stream_details--rtmp_push"></a>
+### Nested Schema for `stream_details.failover.source_index_one_stream_details.rtmp_push`
+
+Read-Only:
+
+- `application_name` (String) The name of the RTMP application.
+- `stream_name` (String) The name of the RTMP stream.
+
+
+
+<a id="nestedatt--stream_details--failover--source_index_zero_stream_details"></a>
+### Nested Schema for `stream_details.failover.source_index_zero_stream_details`
+
+Read-Only:
+
+- `rtmp_push` (Attributes) Configuration details for an RTMP (Real-Time Messaging Protocol) router input stream, including the application and stream names. (see [below for nested schema](#nestedatt--stream_details--failover--source_index_zero_stream_details--rtmp_push))
+- `source_index` (Number) The index number (0 or 1) assigned to this source in the failover configuration.
+
+<a id="nestedatt--stream_details--failover--source_index_zero_stream_details--rtmp_push"></a>
+### Nested Schema for `stream_details.failover.source_index_zero_stream_details.rtmp_push`
+
+Read-Only:
+
+- `application_name` (String) The name of the RTMP application.
+- `stream_name` (String) The name of the RTMP stream.
+
+
+
+
+<a id="nestedatt--stream_details--merge"></a>
+### Nested Schema for `stream_details.merge`
+
+Read-Only:
+
+- `source_index_one_stream_details` (Attributes) Configuration details for an indexed stream in a merge router input setup. (see [below for nested schema](#nestedatt--stream_details--merge--source_index_one_stream_details))
+- `source_index_zero_stream_details` (Attributes) Configuration details for an indexed stream in a merge router input setup. (see [below for nested schema](#nestedatt--stream_details--merge--source_index_zero_stream_details))
+
+<a id="nestedatt--stream_details--merge--source_index_one_stream_details"></a>
+### Nested Schema for `stream_details.merge.source_index_one_stream_details`
+
+Read-Only:
+
+- `source_index` (Number) The index number (0 or 1) assigned to this source in the merge configuration.
+
+
+<a id="nestedatt--stream_details--merge--source_index_zero_stream_details"></a>
+### Nested Schema for `stream_details.merge.source_index_zero_stream_details`
+
+Read-Only:
+
+- `source_index` (Number) The index number (0 or 1) assigned to this source in the merge configuration.
+
+
+
+<a id="nestedatt--stream_details--standard"></a>
+### Nested Schema for `stream_details.standard`
+
+Read-Only:
+
+- `rtmp_push` (Attributes) Configuration details for an RTMP (Real-Time Messaging Protocol) router input stream, including the application and stream names. (see [below for nested schema](#nestedatt--stream_details--standard--rtmp_push))
+
+<a id="nestedatt--stream_details--standard--rtmp_push"></a>
+### Nested Schema for `stream_details.standard.rtmp_push`
+
+Read-Only:
+
+- `application_name` (String) The name of the RTMP application.
+- `stream_name` (String) The name of the RTMP stream.
 
 ## Import
 

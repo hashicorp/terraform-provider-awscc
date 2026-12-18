@@ -58,7 +58,7 @@ func ruleDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	              },
 		//	              "Weight": {
 		//	                "maximum": 999,
-		//	                "minimum": 1,
+		//	                "minimum": 0,
 		//	                "type": "integer"
 		//	              }
 		//	            },
@@ -349,7 +349,7 @@ func ruleDataSource(ctx context.Context) (datasource.DataSource, error) {
 		// CloudFormation resource type schema:
 		//
 		//	{
-		//	  "maximum": 100,
+		//	  "maximum": 2000,
 		//	  "minimum": 1,
 		//	  "type": "integer"
 		//	}

@@ -26,6 +26,7 @@ Creates a resilience-managed service with associated systems, input sources, ass
 - `associated_systems` (Attributes List) Systems associated with this service. (see [below for nested schema](#nestedatt--associated_systems))
 - `dependency_discovery` (String) Dependency discovery state.
 - `description` (String) The description of the service.
+- `dev_ops_agent_configuration` (Attributes) Links the service to an AWS DevOps Agent Agent Space. Provide AgentSpaceArn to connect the service; omit this property to leave an existing link unchanged. The DevOps Agent integration is governed by the service's resilience policy and operates in analysis-only mode. (see [below for nested schema](#nestedatt--dev_ops_agent_configuration))
 - `input_sources` (Attributes List) Input sources for this service. (see [below for nested schema](#nestedatt--input_sources))
 - `kms_key_id` (String) The KMS key ID for encrypting service data.
 - `permission_model` (Attributes) (see [below for nested schema](#nestedatt--permission_model))
@@ -58,6 +59,14 @@ Optional:
 - `user_journey_ids` (List of String) User journey IDs associated with this system.
 
 
+<a id="nestedatt--dev_ops_agent_configuration"></a>
+### Nested Schema for `dev_ops_agent_configuration`
+
+Optional:
+
+- `agent_space_arn` (String) The ARN of the DevOps Agent Agent Space to link to this service.
+
+
 <a id="nestedatt--input_sources"></a>
 ### Nested Schema for `input_sources`
 
@@ -82,7 +91,27 @@ Optional:
 Optional:
 
 - `cluster_arn` (String) ARN of the EKS cluster.
+- `label_selector` (Attributes) Kubernetes label selector that scopes discovery to matching objects in the specified namespaces. An object must satisfy both MatchLabels and MatchExpressions. Specify at least one of them; a selector carrying neither is treated as though no selector were supplied, and all supported objects in the specified namespaces are discovered. (see [below for nested schema](#nestedatt--input_sources--resource_configuration--eks--label_selector))
 - `namespaces` (List of String) EKS namespaces.
+
+<a id="nestedatt--input_sources--resource_configuration--eks--label_selector"></a>
+### Nested Schema for `input_sources.resource_configuration.eks.label_selector`
+
+Optional:
+
+- `match_expressions` (Attributes List) Label selector requirements an object must satisfy to be discovered. Up to 20 requirements, all of which must match. (see [below for nested schema](#nestedatt--input_sources--resource_configuration--eks--label_selector--match_expressions))
+- `match_labels` (Map of String) Label key/value pairs an object must carry to be discovered. Up to 20 pairs.
+
+<a id="nestedatt--input_sources--resource_configuration--eks--label_selector--match_expressions"></a>
+### Nested Schema for `input_sources.resource_configuration.eks.label_selector.match_expressions`
+
+Optional:
+
+- `key` (String) Label key the requirement applies to.
+- `operator` (String) Operator applied to the label key.
+- `values` (List of String) Label values the requirement compares against. Up to 20 values. Required for IN and NOT_IN; omit for EXISTS and DOES_NOT_EXIST.
+
+
 
 
 <a id="nestedatt--input_sources--resource_configuration--resource_tags"></a>

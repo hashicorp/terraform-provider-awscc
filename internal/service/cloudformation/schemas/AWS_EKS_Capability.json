@@ -32,6 +32,28 @@
       "properties": {
         "ArgoCd": {
           "$ref": "#/definitions/ArgoCd"
+        },
+        "Ack": {
+          "$ref": "#/definitions/Ack"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Ack": {
+      "description": "Configuration settings for an ACK (AWS Controllers for Kubernetes) capability.",
+      "type": "object",
+      "properties": {
+        "EnableCrossNamespace": {
+          "type": "boolean",
+          "description": "Whether cross-namespace references are enabled for ACK controllers. When not specified, the service default applies."
+        },
+        "DisabledServices": {
+          "type": "array",
+          "description": "A list of ACK service names to disable. Controllers for services in this list are not installed or managed.",
+          "insertionOrder": false,
+          "items": {
+            "type": "string"
+          }
         }
       },
       "additionalProperties": false
@@ -43,6 +65,13 @@
         "Namespace": {
           "type": "string",
           "description": "The Kubernetes namespace where Argo CD resources will be created. If not specified, the default namespace is used."
+        },
+        "EndpointPrefix": {
+          "type": "string",
+          "description": "An optional prefix for the Argo CD server endpoint. When specified, EKS uses this prefix to generate the server endpoint; otherwise, the endpoint is generated automatically. This value cannot be changed after the capability is created.",
+          "minLength": 1,
+          "maxLength": 50,
+          "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"
         },
         "AwsIdc": {
           "$ref": "#/definitions/AwsIdc"
@@ -252,6 +281,7 @@
     "/properties/CapabilityName",
     "/properties/Type",
     "/properties/Configuration/ArgoCd/Namespace",
+    "/properties/Configuration/ArgoCd/EndpointPrefix",
     "/properties/Configuration/ArgoCd/AwsIdc"
   ],
   "readOnlyProperties": [

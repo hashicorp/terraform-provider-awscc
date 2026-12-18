@@ -9,10 +9,12 @@ import (
 	"context"
 	"regexp"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -58,6 +60,79 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 		//	                    ],
 		//	                    "type": "string"
 		//	                  },
+		//	                  "AggregationThresholds": {
+		//	                    "insertionOrder": false,
+		//	                    "items": {
+		//	                      "additionalProperties": false,
+		//	                      "properties": {
+		//	                        "AllowedAggregateExpressionType": {
+		//	                          "enum": [
+		//	                            "COLUMNS_ONLY",
+		//	                            "ANY_EXPRESSION"
+		//	                          ],
+		//	                          "type": "string"
+		//	                        },
+		//	                        "IdentityColumns": {
+		//	                          "insertionOrder": false,
+		//	                          "items": {
+		//	                            "maxLength": 127,
+		//	                            "minLength": 1,
+		//	                            "pattern": "^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$",
+		//	                            "type": "string"
+		//	                          },
+		//	                          "maxItems": 1,
+		//	                          "minItems": 1,
+		//	                          "type": "array"
+		//	                        },
+		//	                        "MinimumIdentityCount": {
+		//	                          "maximum": 100000,
+		//	                          "minimum": 2,
+		//	                          "type": "integer"
+		//	                        },
+		//	                        "OutputColumnThresholds": {
+		//	                          "insertionOrder": false,
+		//	                          "items": {
+		//	                            "additionalProperties": false,
+		//	                            "properties": {
+		//	                              "MinimumIdentityCount": {
+		//	                                "maximum": 100000,
+		//	                                "minimum": 0,
+		//	                                "type": "integer"
+		//	                              },
+		//	                              "OutputColumnName": {
+		//	                                "maxLength": 127,
+		//	                                "minLength": 1,
+		//	                                "pattern": "^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$",
+		//	                                "type": "string"
+		//	                              }
+		//	                            },
+		//	                            "required": [
+		//	                              "OutputColumnName",
+		//	                              "MinimumIdentityCount"
+		//	                            ],
+		//	                            "type": "object"
+		//	                          },
+		//	                          "type": "array"
+		//	                        },
+		//	                        "Type": {
+		//	                          "enum": [
+		//	                            "COUNT_DISTINCT"
+		//	                          ],
+		//	                          "type": "string"
+		//	                        }
+		//	                      },
+		//	                      "required": [
+		//	                        "IdentityColumns",
+		//	                        "MinimumIdentityCount",
+		//	                        "Type",
+		//	                        "AllowedAggregateExpressionType"
+		//	                      ],
+		//	                      "type": "object"
+		//	                    },
+		//	                    "maxItems": 1,
+		//	                    "minItems": 1,
+		//	                    "type": "array"
+		//	                  },
 		//	                  "AllowedAnalyses": {
 		//	                    "insertionOrder": false,
 		//	                    "items": {
@@ -90,6 +165,36 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 		//	                    },
 		//	                    "minItems": 0,
 		//	                    "type": "array"
+		//	                  },
+		//	                  "ComparisonControls": {
+		//	                    "additionalProperties": false,
+		//	                    "properties": {
+		//	                      "AllowedColumnComparisonColumns": {
+		//	                        "insertionOrder": false,
+		//	                        "items": {
+		//	                          "maxLength": 127,
+		//	                          "minLength": 1,
+		//	                          "pattern": "^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$",
+		//	                          "type": "string"
+		//	                        },
+		//	                        "type": "array"
+		//	                      },
+		//	                      "AllowedLiteralComparisonColumns": {
+		//	                        "insertionOrder": false,
+		//	                        "items": {
+		//	                          "maxLength": 127,
+		//	                          "minLength": 1,
+		//	                          "pattern": "^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$",
+		//	                          "type": "string"
+		//	                        },
+		//	                        "type": "array"
+		//	                      }
+		//	                    },
+		//	                    "required": [
+		//	                      "AllowedLiteralComparisonColumns",
+		//	                      "AllowedColumnComparisonColumns"
+		//	                    ],
+		//	                    "type": "object"
 		//	                  },
 		//	                  "DifferentialPrivacy": {
 		//	                    "additionalProperties": false,
@@ -187,6 +292,119 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 													stringplanmodifier.UseStateForUnknown(),
 												}, /*END PLAN MODIFIERS*/
 											}, /*END ATTRIBUTE*/
+											// Property: AggregationThresholds
+											"aggregation_thresholds": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+												NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+													Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+														// Property: AllowedAggregateExpressionType
+														"allowed_aggregate_expression_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+															Optional: true,
+															Computed: true,
+															Validators: []validator.String{ /*START VALIDATORS*/
+																stringvalidator.OneOf(
+																	"COLUMNS_ONLY",
+																	"ANY_EXPRESSION",
+																),
+																fwvalidators.NotNullString(),
+															}, /*END VALIDATORS*/
+															PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+																stringplanmodifier.UseStateForUnknown(),
+															}, /*END PLAN MODIFIERS*/
+														}, /*END ATTRIBUTE*/
+														// Property: IdentityColumns
+														"identity_columns": schema.ListAttribute{ /*START ATTRIBUTE*/
+															ElementType: types.StringType,
+															Optional:    true,
+															Computed:    true,
+															Validators: []validator.List{ /*START VALIDATORS*/
+																listvalidator.SizeBetween(1, 1),
+																listvalidator.ValueStringsAre(
+																	stringvalidator.UTF8LengthBetween(1, 127),
+																	stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
+																),
+																fwvalidators.NotNullList(),
+															}, /*END VALIDATORS*/
+															PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+																generic.Multiset(),
+																listplanmodifier.UseStateForUnknown(),
+															}, /*END PLAN MODIFIERS*/
+														}, /*END ATTRIBUTE*/
+														// Property: MinimumIdentityCount
+														"minimum_identity_count": schema.Int64Attribute{ /*START ATTRIBUTE*/
+															Optional: true,
+															Computed: true,
+															Validators: []validator.Int64{ /*START VALIDATORS*/
+																int64validator.Between(2, 100000),
+																fwvalidators.NotNullInt64(),
+															}, /*END VALIDATORS*/
+															PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+																int64planmodifier.UseStateForUnknown(),
+															}, /*END PLAN MODIFIERS*/
+														}, /*END ATTRIBUTE*/
+														// Property: OutputColumnThresholds
+														"output_column_thresholds": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+															NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+																Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+																	// Property: MinimumIdentityCount
+																	"minimum_identity_count": schema.Int64Attribute{ /*START ATTRIBUTE*/
+																		Optional: true,
+																		Computed: true,
+																		Validators: []validator.Int64{ /*START VALIDATORS*/
+																			int64validator.Between(0, 100000),
+																			fwvalidators.NotNullInt64(),
+																		}, /*END VALIDATORS*/
+																		PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+																			int64planmodifier.UseStateForUnknown(),
+																		}, /*END PLAN MODIFIERS*/
+																	}, /*END ATTRIBUTE*/
+																	// Property: OutputColumnName
+																	"output_column_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+																		Optional: true,
+																		Computed: true,
+																		Validators: []validator.String{ /*START VALIDATORS*/
+																			stringvalidator.UTF8LengthBetween(1, 127),
+																			stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
+																			fwvalidators.NotNullString(),
+																		}, /*END VALIDATORS*/
+																		PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+																			stringplanmodifier.UseStateForUnknown(),
+																		}, /*END PLAN MODIFIERS*/
+																	}, /*END ATTRIBUTE*/
+																}, /*END SCHEMA*/
+															}, /*END NESTED OBJECT*/
+															Optional: true,
+															Computed: true,
+															PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+																generic.Multiset(),
+																listplanmodifier.UseStateForUnknown(),
+															}, /*END PLAN MODIFIERS*/
+														}, /*END ATTRIBUTE*/
+														// Property: Type
+														"type": schema.StringAttribute{ /*START ATTRIBUTE*/
+															Optional: true,
+															Computed: true,
+															Validators: []validator.String{ /*START VALIDATORS*/
+																stringvalidator.OneOf(
+																	"COUNT_DISTINCT",
+																),
+																fwvalidators.NotNullString(),
+															}, /*END VALIDATORS*/
+															PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+																stringplanmodifier.UseStateForUnknown(),
+															}, /*END PLAN MODIFIERS*/
+														}, /*END ATTRIBUTE*/
+													}, /*END SCHEMA*/
+												}, /*END NESTED OBJECT*/
+												Optional: true,
+												Computed: true,
+												Validators: []validator.List{ /*START VALIDATORS*/
+													listvalidator.SizeBetween(1, 1),
+												}, /*END VALIDATORS*/
+												PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+													generic.Multiset(),
+													listplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
 											// Property: AllowedAnalyses
 											"allowed_analyses": schema.ListAttribute{ /*START ATTRIBUTE*/
 												ElementType: types.StringType,
@@ -195,7 +413,7 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 												Validators: []validator.List{ /*START VALIDATORS*/
 													listvalidator.SizeAtLeast(0),
 													listvalidator.ValueStringsAre(
-														stringvalidator.LengthBetween(0, 200),
+														stringvalidator.UTF8LengthBetween(0, 200),
 														stringvalidator.RegexMatches(regexp.MustCompile("(ANY_QUERY|ANY_JOB|arn:[\\w]{3}:cleanrooms:[\\w]{2}-[\\w]{4,9}-[\\d]:[\\d]{12}:membership/[\\d\\w-]+/analysistemplate/[\\d\\w-]+)"), ""),
 													),
 													fwvalidators.NotNullList(),
@@ -213,7 +431,7 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 												Validators: []validator.List{ /*START VALIDATORS*/
 													listvalidator.SizeAtLeast(0),
 													listvalidator.ValueStringsAre(
-														stringvalidator.LengthBetween(12, 12),
+														stringvalidator.UTF8LengthBetween(12, 12),
 														stringvalidator.RegexMatches(regexp.MustCompile("\\d+"), ""),
 													),
 												}, /*END VALIDATORS*/
@@ -230,13 +448,57 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 												Validators: []validator.List{ /*START VALIDATORS*/
 													listvalidator.SizeAtLeast(0),
 													listvalidator.ValueStringsAre(
-														stringvalidator.LengthBetween(12, 12),
+														stringvalidator.UTF8LengthBetween(12, 12),
 														stringvalidator.RegexMatches(regexp.MustCompile("\\d+"), ""),
 													),
 												}, /*END VALIDATORS*/
 												PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 													generic.Multiset(),
 													listplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+											// Property: ComparisonControls
+											"comparison_controls": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+												Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+													// Property: AllowedColumnComparisonColumns
+													"allowed_column_comparison_columns": schema.ListAttribute{ /*START ATTRIBUTE*/
+														ElementType: types.StringType,
+														Optional:    true,
+														Computed:    true,
+														Validators: []validator.List{ /*START VALIDATORS*/
+															listvalidator.ValueStringsAre(
+																stringvalidator.UTF8LengthBetween(1, 127),
+																stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
+															),
+															fwvalidators.NotNullList(),
+														}, /*END VALIDATORS*/
+														PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+															generic.Multiset(),
+															listplanmodifier.UseStateForUnknown(),
+														}, /*END PLAN MODIFIERS*/
+													}, /*END ATTRIBUTE*/
+													// Property: AllowedLiteralComparisonColumns
+													"allowed_literal_comparison_columns": schema.ListAttribute{ /*START ATTRIBUTE*/
+														ElementType: types.StringType,
+														Optional:    true,
+														Computed:    true,
+														Validators: []validator.List{ /*START VALIDATORS*/
+															listvalidator.ValueStringsAre(
+																stringvalidator.UTF8LengthBetween(1, 127),
+																stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
+															),
+															fwvalidators.NotNullList(),
+														}, /*END VALIDATORS*/
+														PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+															generic.Multiset(),
+															listplanmodifier.UseStateForUnknown(),
+														}, /*END PLAN MODIFIERS*/
+													}, /*END ATTRIBUTE*/
+												}, /*END SCHEMA*/
+												Optional: true,
+												Computed: true,
+												PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+													objectplanmodifier.UseStateForUnknown(),
 												}, /*END PLAN MODIFIERS*/
 											}, /*END ATTRIBUTE*/
 											// Property: DifferentialPrivacy
@@ -285,7 +547,7 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 												Validators: []validator.List{ /*START VALIDATORS*/
 													listvalidator.SizeAtLeast(0),
 													listvalidator.ValueStringsAre(
-														stringvalidator.LengthBetween(1, 127),
+														stringvalidator.UTF8LengthBetween(1, 127),
 														stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9_](([a-z0-9_ ]+-)*([a-z0-9_ ]+))?$"), ""),
 													),
 												}, /*END VALIDATORS*/
@@ -400,7 +662,7 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 			Optional: true,
 			Computed: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(255),
+				stringvalidator.UTF8LengthAtMost(255),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -433,7 +695,7 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 			Optional: true,
 			Computed: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(4, 2048),
+				stringvalidator.UTF8LengthBetween(4, 2048),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -464,7 +726,7 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 		"membership_identifier": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Required: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(36, 36),
+				stringvalidator.UTF8LengthBetween(36, 36),
 				stringvalidator.RegexMatches(regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -483,7 +745,7 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 		"name": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Required: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 100),
+				stringvalidator.UTF8LengthBetween(1, 100),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.RequiresReplace(),
@@ -522,7 +784,7 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthAtMost(256),
+								stringvalidator.UTF8LengthAtMost(256),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 								stringplanmodifier.UseStateForUnknown(),
@@ -533,7 +795,7 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthAtMost(500000),
+								stringvalidator.UTF8LengthAtMost(500000),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 								stringplanmodifier.UseStateForUnknown(),
@@ -608,7 +870,7 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -620,7 +882,7 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 256),
+							stringvalidator.UTF8LengthBetween(1, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -667,35 +929,44 @@ func intermediateTableResource(ctx context.Context) (resource.Resource, error) {
 		})
 
 	opts = opts.WithAttributeNameMap(map[string]string{
-		"additional_analyses":               "AdditionalAnalyses",
-		"allowed_analyses":                  "AllowedAnalyses",
-		"allowed_analysis_providers":        "AllowedAnalysisProviders",
-		"allowed_result_receivers":          "AllowedResultReceivers",
-		"analysis_rules":                    "AnalysisRules",
-		"analysis_template_arn":             "AnalysisTemplateArn",
-		"arn":                               "Arn",
-		"collaboration_arn":                 "CollaborationArn",
-		"collaboration_identifier":          "CollaborationIdentifier",
-		"columns":                           "Columns",
-		"custom":                            "Custom",
-		"description":                       "Description",
-		"differential_privacy":              "DifferentialPrivacy",
-		"disallowed_output_columns":         "DisallowedOutputColumns",
-		"intermediate_table_identifier":     "IntermediateTableIdentifier",
-		"key":                               "Key",
-		"kms_key_arn":                       "KmsKeyArn",
-		"membership_arn":                    "MembershipArn",
-		"membership_identifier":             "MembershipIdentifier",
-		"name":                              "Name",
-		"policy":                            "Policy",
-		"population_analysis_configuration": "PopulationAnalysisConfiguration",
-		"query_string":                      "QueryString",
-		"sql_parameters":                    "SqlParameters",
-		"status":                            "Status",
-		"tags":                              "Tags",
-		"type":                              "Type",
-		"v1":                                "V1",
-		"value":                             "Value",
+		"additional_analyses":                "AdditionalAnalyses",
+		"aggregation_thresholds":             "AggregationThresholds",
+		"allowed_aggregate_expression_type":  "AllowedAggregateExpressionType",
+		"allowed_analyses":                   "AllowedAnalyses",
+		"allowed_analysis_providers":         "AllowedAnalysisProviders",
+		"allowed_column_comparison_columns":  "AllowedColumnComparisonColumns",
+		"allowed_literal_comparison_columns": "AllowedLiteralComparisonColumns",
+		"allowed_result_receivers":           "AllowedResultReceivers",
+		"analysis_rules":                     "AnalysisRules",
+		"analysis_template_arn":              "AnalysisTemplateArn",
+		"arn":                                "Arn",
+		"collaboration_arn":                  "CollaborationArn",
+		"collaboration_identifier":           "CollaborationIdentifier",
+		"columns":                            "Columns",
+		"comparison_controls":                "ComparisonControls",
+		"custom":                             "Custom",
+		"description":                        "Description",
+		"differential_privacy":               "DifferentialPrivacy",
+		"disallowed_output_columns":          "DisallowedOutputColumns",
+		"identity_columns":                   "IdentityColumns",
+		"intermediate_table_identifier":      "IntermediateTableIdentifier",
+		"key":                                "Key",
+		"kms_key_arn":                        "KmsKeyArn",
+		"membership_arn":                     "MembershipArn",
+		"membership_identifier":              "MembershipIdentifier",
+		"minimum_identity_count":             "MinimumIdentityCount",
+		"name":                               "Name",
+		"output_column_name":                 "OutputColumnName",
+		"output_column_thresholds":           "OutputColumnThresholds",
+		"policy":                             "Policy",
+		"population_analysis_configuration":  "PopulationAnalysisConfiguration",
+		"query_string":                       "QueryString",
+		"sql_parameters":                     "SqlParameters",
+		"status":                             "Status",
+		"tags":                               "Tags",
+		"type":                               "Type",
+		"v1":                                 "V1",
+		"value":                              "Value",
 	})
 
 	opts = opts.WithCreateTimeoutInMinutes(0).WithDeleteTimeoutInMinutes(0)

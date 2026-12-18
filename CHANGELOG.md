@@ -1,4 +1,1499 @@
-## 1.94.0 (Unreleased)
+## 1.113.0 (Unreleased)
+
+## 1.112.0 (Unreleased)
+
+FEATURES:
+
+* **New Data Source:** `awscc_amplifygen3_app`
+* **New Data Source:** `awscc_amplifygen3_apps`
+* **New Data Source:** `awscc_amplifygen3_domain_association`
+* **New Data Source:** `awscc_amplifygen3_domain_associations`
+* **New Data Source:** `awscc_amplifygen3_environment`
+* **New Data Source:** `awscc_amplifygen3_integration_configuration`
+* **New Data Source:** `awscc_amplifygen3_integration_configurations`
+* **New Data Source:** `awscc_amplifygen3_integration_connection`
+* **New Data Source:** `awscc_amplifygen3_integration_connections`
+* **New Data Source:** `awscc_amplifygen3_network_connector`
+* **New Data Source:** `awscc_amplifygen3_network_connectors`
+* **New Data Source:** `awscc_assurance_environment`
+* **New Data Source:** `awscc_assurance_environments`
+* **New Data Source:** `awscc_cloudextensions_profile`
+* **New Data Source:** `awscc_cloudextensions_profile_entry`
+* **New Data Source:** `awscc_cloudextensions_profiles`
+* **New Data Source:** `awscc_cloudwatch_experiment`
+* **New Data Source:** `awscc_cloudwatch_experiments`
+* **New Data Source:** `awscc_credentialbroker_credential_provider`
+* **New Data Source:** `awscc_credentialbroker_credential_provider_pool`
+* **New Data Source:** `awscc_credentialbroker_credential_provider_pools`
+* **New Data Source:** `awscc_ecr_public_premium_repositories`
+* **New Data Source:** `awscc_ecr_public_premium_repository`
+* **New Data Source:** `awscc_elasticloadbalancingproxy_certificate_association`
+* **New Data Source:** `awscc_elasticloadbalancingproxy_proxies`
+* **New Data Source:** `awscc_elasticloadbalancingproxy_proxy`
+* **New Data Source:** `awscc_networkmanager_sse_connect`
+* **New Data Source:** `awscc_networkmanager_sse_connect_transit_gateway_attachment`
+* **New Data Source:** `awscc_networkmanager_sse_connect_transit_gateway_attachments`
+* **New Data Source:** `awscc_networkmanager_sse_connects`
+* **New Data Source:** `awscc_redshiftserverless_express_configuration`
+* **New Data Source:** `awscc_redshiftserverless_express_configurations`
+* **New Data Source:** `awscc_s3tables_storage_lens`
+* **New Data Source:** `awscc_s3tables_storage_lenses`
+* **New List Resource:** `awscc_amplifygen3_app`
+* **New List Resource:** `awscc_amplifygen3_domain_association`
+* **New List Resource:** `awscc_amplifygen3_integration_configuration`
+* **New List Resource:** `awscc_amplifygen3_integration_connection`
+* **New List Resource:** `awscc_amplifygen3_network_connector`
+* **New List Resource:** `awscc_assurance_environment`
+* **New List Resource:** `awscc_cloudextensions_profile`
+* **New List Resource:** `awscc_cloudwatch_experiment`
+* **New List Resource:** `awscc_credentialbroker_credential_provider_pool`
+* **New List Resource:** `awscc_ecr_public_premium_repository`
+* **New List Resource:** `awscc_elasticloadbalancingproxy_proxy`
+* **New List Resource:** `awscc_networkmanager_sse_connect`
+* **New List Resource:** `awscc_networkmanager_sse_connect_transit_gateway_attachment`
+* **New List Resource:** `awscc_redshiftserverless_express_configuration`
+* **New List Resource:** `awscc_s3tables_storage_lens`
+* **New Resource:** `awscc_amplifygen3_app`
+* **New Resource:** `awscc_amplifygen3_domain_association`
+* **New Resource:** `awscc_amplifygen3_environment`
+* **New Resource:** `awscc_amplifygen3_integration_configuration`
+* **New Resource:** `awscc_amplifygen3_integration_connection`
+* **New Resource:** `awscc_amplifygen3_network_connector`
+* **New Resource:** `awscc_assurance_environment`
+* **New Resource:** `awscc_cloudextensions_profile`
+* **New Resource:** `awscc_cloudextensions_profile_entry`
+* **New Resource:** `awscc_cloudwatch_experiment`
+* **New Resource:** `awscc_credentialbroker_credential_provider`
+* **New Resource:** `awscc_credentialbroker_credential_provider_pool`
+* **New Resource:** `awscc_ecr_public_premium_repository`
+* **New Resource:** `awscc_elasticloadbalancingproxy_certificate_association`
+* **New Resource:** `awscc_elasticloadbalancingproxy_proxy`
+* **New Resource:** `awscc_networkmanager_sse_connect`
+* **New Resource:** `awscc_networkmanager_sse_connect_transit_gateway_attachment`
+* **New Resource:** `awscc_redshiftserverless_express_configuration`
+* **New Resource:** `awscc_s3tables_storage_lens`
+
+## 1.111.0 (November 23, 2026)
+
+FEATURES:
+
+* **New Data Source:** `awscc_agentregistry_publisher`
+* **New Data Source:** `awscc_agentregistry_publishers`
+* **New Data Source:** `awscc_apiportal_discovery_configuration`
+* **New Data Source:** `awscc_apiportal_discovery_configurations`
+* **New Data Source:** `awscc_apiportal_discovery_enablement`
+* **New Data Source:** `awscc_apiportal_managed_api`
+* **New Data Source:** `awscc_apiportal_managed_apis`
+* **New Data Source:** `awscc_apiportal_organization_discovery_configuration`
+* **New Data Source:** `awscc_apiportal_organization_discovery_configurations`
+* **New Data Source:** `awscc_apiportal_portal`
+* **New Data Source:** `awscc_apiportal_portal_publication`
+* **New Data Source:** `awscc_apiportal_portal_publications`
+* **New Data Source:** `awscc_apiportal_portals`
+* **New Data Source:** `awscc_apiportal_product`
+* **New Data Source:** `awscc_apiportal_product_api_page`
+* **New Data Source:** `awscc_apiportal_product_display_order`
+* **New Data Source:** `awscc_apiportal_product_display_orders`
+* **New Data Source:** `awscc_apiportal_product_managed_api_association`
+* **New Data Source:** `awscc_apiportal_product_managed_api_associations`
+* **New Data Source:** `awscc_apiportal_product_page`
+* **New Data Source:** `awscc_apiportal_product_sharing_policies`
+* **New Data Source:** `awscc_apiportal_product_sharing_policy`
+* **New Data Source:** `awscc_apiportal_products`
+* **New Data Source:** `awscc_athena_system_tables`
+* **New Data Source:** `awscc_athena_system_tables_plural`
+* **New Data Source:** `awscc_cloudwatch_metric_data_query_definition`
+* **New Data Source:** `awscc_cloudwatch_metric_data_query_definitions`
+* **New Data Source:** `awscc_cognito_cimd_policy`
+* **New Data Source:** `awscc_cognito_user_pool_client_session_configuration_attachment`
+* **New Data Source:** `awscc_cognito_user_pool_session_configuration_attachment`
+* **New Data Source:** `awscc_dms_replication_instance`
+* **New Data Source:** `awscc_dms_replication_instances`
+* **New Data Source:** `awscc_docdb_db_instance`
+* **New Data Source:** `awscc_docdb_db_instances`
+* **New Data Source:** `awscc_ec2_fca_policies`
+* **New Data Source:** `awscc_ec2_fca_policy`
+* **New Data Source:** `awscc_ec2_fca_policy_association`
+* **New Data Source:** `awscc_ec2_fca_policy_associations`
+* **New Data Source:** `awscc_ec2_transit_gateway_network_function_attachment`
+* **New Data Source:** `awscc_ec2_transit_gateway_network_function_attachments`
+* **New Data Source:** `awscc_fsx_cluster_peers`
+* **New Data Source:** `awscc_fsx_snapmirror_policies`
+* **New Data Source:** `awscc_fsx_snapmirror_relationships`
+* **New Data Source:** `awscc_fsx_snapshot_policies`
+* **New Data Source:** `awscc_fsx_storage_virtual_machine_peers`
+* **New Data Source:** `awscc_kinesis_queue`
+* **New Data Source:** `awscc_kinesis_queues`
+* **New Data Source:** `awscc_kinesisanalyticsv2_snapshot`
+* **New Data Source:** `awscc_kinesisanalyticsv2_snapshots`
+* **New Data Source:** `awscc_lambda_runtime`
+* **New Data Source:** `awscc_lambda_runtime_alias`
+* **New Data Source:** `awscc_lambda_runtime_version`
+* **New Data Source:** `awscc_lambda_runtimes`
+* **New Data Source:** `awscc_networkflowmonitor_performance_monitor`
+* **New Data Source:** `awscc_networkflowmonitor_performance_monitors`
+* **New Data Source:** `awscc_networkmanager_connection`
+* **New Data Source:** `awscc_networkmanager_context_store`
+* **New Data Source:** `awscc_networkmanager_context_store_association`
+* **New Data Source:** `awscc_networkmanager_context_stores`
+* **New Data Source:** `awscc_opensearchmemory_space`
+* **New Data Source:** `awscc_opensearchmemory_spaces`
+* **New Data Source:** `awscc_opensearchservice_replication_peer`
+* **New Data Source:** `awscc_opensearchservice_replication_peers`
+* **New Data Source:** `awscc_route53_health_check_source`
+* **New Data Source:** `awscc_route53_health_check_sources`
+* **New Data Source:** `awscc_route53_record_set_protection`
+* **New Data Source:** `awscc_route53globalresolver_core_network_endpoint`
+* **New Data Source:** `awscc_route53globalresolver_core_network_endpoints`
+* **New Data Source:** `awscc_sagemaker_endpoint_policy`
+* **New Data Source:** `awscc_sagemaker_extension`
+* **New Data Source:** `awscc_sagemaker_inference_router`
+* **New Data Source:** `awscc_sagemaker_inference_routers`
+* **New Data Source:** `awscc_ssm_default_host_management_configuration`
+* **New Data Source:** `awscc_ssm_default_host_management_configurations`
+* **New List Resource:** `awscc_agentregistry_publisher`
+* **New List Resource:** `awscc_apiportal_discovery_configuration`
+* **New List Resource:** `awscc_apiportal_managed_api`
+* **New List Resource:** `awscc_apiportal_organization_discovery_configuration`
+* **New List Resource:** `awscc_apiportal_portal`
+* **New List Resource:** `awscc_apiportal_portal_publication`
+* **New List Resource:** `awscc_apiportal_product`
+* **New List Resource:** `awscc_apiportal_product_display_order`
+* **New List Resource:** `awscc_apiportal_product_managed_api_association`
+* **New List Resource:** `awscc_apiportal_product_sharing_policy`
+* **New List Resource:** `awscc_athena_system_tables`
+* **New List Resource:** `awscc_cloudwatch_metric_data_query_definition`
+* **New List Resource:** `awscc_dms_replication_instance`
+* **New List Resource:** `awscc_docdb_db_instance`
+* **New List Resource:** `awscc_ec2_fca_policy`
+* **New List Resource:** `awscc_ec2_fca_policy_association`
+* **New List Resource:** `awscc_ec2_transit_gateway_network_function_attachment`
+* **New List Resource:** `awscc_kinesis_queue`
+* **New List Resource:** `awscc_kinesisanalyticsv2_snapshot`
+* **New List Resource:** `awscc_lambda_runtime`
+* **New List Resource:** `awscc_networkflowmonitor_performance_monitor`
+* **New List Resource:** `awscc_networkmanager_context_store`
+* **New List Resource:** `awscc_opensearchmemory_space`
+* **New List Resource:** `awscc_opensearchservice_replication_peer`
+* **New List Resource:** `awscc_route53_health_check_source`
+* **New List Resource:** `awscc_route53globalresolver_core_network_endpoint`
+* **New List Resource:** `awscc_sagemaker_inference_router`
+* **New List Resource:** `awscc_ssm_default_host_management_configuration`
+* **New Resource:** `awscc_agentregistry_publisher`
+* **New Resource:** `awscc_apiportal_discovery_configuration`
+* **New Resource:** `awscc_apiportal_discovery_enablement`
+* **New Resource:** `awscc_apiportal_managed_api`
+* **New Resource:** `awscc_apiportal_organization_discovery_configuration`
+* **New Resource:** `awscc_apiportal_portal`
+* **New Resource:** `awscc_apiportal_portal_publication`
+* **New Resource:** `awscc_apiportal_product`
+* **New Resource:** `awscc_apiportal_product_api_page`
+* **New Resource:** `awscc_apiportal_product_display_order`
+* **New Resource:** `awscc_apiportal_product_managed_api_association`
+* **New Resource:** `awscc_apiportal_product_page`
+* **New Resource:** `awscc_apiportal_product_sharing_policy`
+* **New Resource:** `awscc_athena_system_tables`
+* **New Resource:** `awscc_cloudwatch_metric_data_query_definition`
+* **New Resource:** `awscc_cognito_cimd_policy`
+* **New Resource:** `awscc_cognito_user_pool_client_session_configuration_attachment`
+* **New Resource:** `awscc_cognito_user_pool_session_configuration_attachment`
+* **New Resource:** `awscc_dms_replication_instance`
+* **New Resource:** `awscc_docdb_db_instance`
+* **New Resource:** `awscc_ec2_fca_policy`
+* **New Resource:** `awscc_ec2_fca_policy_association`
+* **New Resource:** `awscc_ec2_transit_gateway_network_function_attachment`
+* **New Resource:** `awscc_kinesis_queue`
+* **New Resource:** `awscc_kinesisanalyticsv2_snapshot`
+* **New Resource:** `awscc_lambda_runtime`
+* **New Resource:** `awscc_lambda_runtime_alias`
+* **New Resource:** `awscc_lambda_runtime_version`
+* **New Resource:** `awscc_networkflowmonitor_performance_monitor`
+* **New Resource:** `awscc_networkmanager_connection`
+* **New Resource:** `awscc_networkmanager_context_store`
+* **New Resource:** `awscc_networkmanager_context_store_association`
+* **New Resource:** `awscc_opensearchmemory_space`
+* **New Resource:** `awscc_opensearchservice_replication_peer`
+* **New Resource:** `awscc_route53_health_check_source`
+* **New Resource:** `awscc_route53_record_set_protection`
+* **New Resource:** `awscc_route53globalresolver_core_network_endpoint`
+* **New Resource:** `awscc_sagemaker_endpoint_policy`
+* **New Resource:** `awscc_sagemaker_extension`
+* **New Resource:** `awscc_sagemaker_inference_router`
+* **New Resource:** `awscc_ssm_default_host_management_configuration`
+
+BUG FIXES:
+
+* provider: Update string length validation to use character rather than byte length
+
+## 1.110.0 (November 11, 2026)
+
+FEATURES:
+
+* **New Data Source:** `awscc_cloudwatch_alert`
+* **New Data Source:** `awscc_ec2_client_vpn_endpoint`
+* **New Data Source:** `awscc_ec2_client_vpn_endpoints`
+* **New Data Source:** `awscc_ec2_client_vpn_target_network_association`
+* **New Data Source:** `awscc_wellarchitected_agent_organizational_profile`
+* **New Data Source:** `awscc_wellarchitected_agent_organizational_profiles`
+* **New Data Source:** `awscc_wellarchitected_agent_profile_policy`
+* **New List Resource:** `awscc_ec2_client_vpn_endpoint`
+* **New List Resource:** `awscc_wellarchitected_agent_organizational_profile`
+* **New Resource:** `awscc_cloudwatch_alert`
+* **New Resource:** `awscc_ec2_client_vpn_endpoint`
+* **New Resource:** `awscc_ec2_client_vpn_target_network_association`
+* **New Resource:** `awscc_wellarchitected_agent_organizational_profile`
+* **New Resource:** `awscc_wellarchitected_agent_profile_policy`
+
+## 1.109.0 (November 4, 2026)
+
+FEATURES:
+
+* **New Data Source:** `awscc_appfabric_app_bundle`
+* **New Data Source:** `awscc_appfabric_app_bundles`
+* **New Data Source:** `awscc_backup_backup_access_point`
+* **New Data Source:** `awscc_backup_backup_access_points`
+* **New Data Source:** `awscc_cloudwatch_access_grants`
+* **New Data Source:** `awscc_dax_cluster`
+* **New Data Source:** `awscc_dax_clusters`
+* **New Data Source:** `awscc_directconnect_resiliency_group`
+* **New Data Source:** `awscc_directconnect_resiliency_groups`
+* **New Data Source:** `awscc_ec2_snapshot`
+* **New Data Source:** `awscc_ec2_snapshots`
+* **New Data Source:** `awscc_lakeformation_resource`
+* **New Data Source:** `awscc_lakeformation_resources`
+* **New Data Source:** `awscc_mediaconnect_destination_endpoint`
+* **New Data Source:** `awscc_mediaconnect_destination_endpoints`
+* **New Data Source:** `awscc_mediaconnect_source_endpoint`
+* **New Data Source:** `awscc_mediaconnect_source_endpoints`
+* **New Data Source:** `awscc_mgn_application`
+* **New Data Source:** `awscc_mgn_applications`
+* **New Data Source:** `awscc_mgn_replication_configuration_template`
+* **New Data Source:** `awscc_mgn_replication_configuration_templates`
+* **New Data Source:** `awscc_osis_pipeline_endpoint`
+* **New Data Source:** `awscc_osis_pipeline_endpoints`
+* **New List Resource:** `awscc_appfabric_app_bundle`
+* **New List Resource:** `awscc_backup_backup_access_point`
+* **New List Resource:** `awscc_dax_cluster`
+* **New List Resource:** `awscc_directconnect_resiliency_group`
+* **New List Resource:** `awscc_ec2_snapshot`
+* **New List Resource:** `awscc_lakeformation_resource`
+* **New List Resource:** `awscc_mediaconnect_destination_endpoint`
+* **New List Resource:** `awscc_mediaconnect_source_endpoint`
+* **New List Resource:** `awscc_mgn_application`
+* **New List Resource:** `awscc_mgn_replication_configuration_template`
+* **New List Resource:** `awscc_osis_pipeline_endpoint`
+* **New Resource:** `awscc_appfabric_app_bundle`
+* **New Resource:** `awscc_backup_backup_access_point`
+* **New Resource:** `awscc_dax_cluster`
+* **New Resource:** `awscc_directconnect_resiliency_group`
+* **New Resource:** `awscc_ec2_snapshot`
+* **New Resource:** `awscc_lakeformation_resource`
+* **New Resource:** `awscc_mediaconnect_destination_endpoint`
+* **New Resource:** `awscc_mediaconnect_source_endpoint`
+* **New Resource:** `awscc_mgn_application`
+* **New Resource:** `awscc_mgn_replication_configuration_template`
+* **New Resource:** `awscc_osis_pipeline_endpoint`
+
+BUG FIXES:
+
+* resource/awscc_cloudwatch_anomaly_detector: Fix the provider failing to register these types because of a duplicate `Id` attribute name mapping
+* data-source/awscc_cloudwatch_anomaly_detector: Fix the provider failing to register these types because of a duplicate `Id` attribute name mapping
+* list-resource/awscc_cloudwatch_anomaly_detector: Fix the provider failing to register these types because of a duplicate `Id` attribute name mapping
+* resource/awscc_medialive_input: Fix the provider failing to register these types because of a duplicate `Id` attribute name mapping
+* data-source/awscc_medialive_input: Fix the provider failing to register these types because of a duplicate `Id` attribute name mapping
+* list-resource/awscc_medialive_input: Fix the provider failing to register these types because of a duplicate `Id` attribute name mapping
+
+## 1.108.0 (October 28, 2026)
+
+FEATURES:
+
+* **New Data Source:** `awscc_appfabric_ingestion`
+* **New Data Source:** `awscc_cloudwatch_access_profile`
+* **New Data Source:** `awscc_cloudwatch_domain`
+* **New Data Source:** `awscc_cloudwatch_domain_access_grant_for_organization`
+* **New Data Source:** `awscc_cloudwatch_domain_access_grant_for_organizations`
+* **New Data Source:** `awscc_cloudwatch_domain_for_organization`
+* **New Data Source:** `awscc_cloudwatch_domain_for_organizations`
+* **New Data Source:** `awscc_cloudwatch_domains`
+* **New Data Source:** `awscc_cloudwatch_omni_dashboard`
+* **New Data Source:** `awscc_cloudwatch_space`
+* **New Data Source:** `awscc_cloudwatch_spaces`
+* **New Data Source:** `awscc_codebuild_projects`
+* **New Data Source:** `awscc_ec2_transit_gateway_attachment_nat_configuration`
+* **New Data Source:** `awscc_iot_ota_update`
+* **New Data Source:** `awscc_iot_ota_updates`
+* **New Data Source:** `awscc_mgn_wave`
+* **New Data Source:** `awscc_mgn_waves`
+* **New Data Source:** `awscc_networkmonitor_probe`
+* **New Data Source:** `awscc_personalize_recommender`
+* **New Data Source:** `awscc_personalize_recommenders`
+* **New Data Source:** `awscc_securityagent_private_connection`
+* **New Data Source:** `awscc_securityagent_private_connections`
+* **New List Resource:** `awscc_cloudwatch_domain`
+* **New List Resource:** `awscc_cloudwatch_domain_access_grant_for_organization`
+* **New List Resource:** `awscc_cloudwatch_domain_for_organization`
+* **New List Resource:** `awscc_cloudwatch_space`
+* **New List Resource:** `awscc_iot_ota_update`
+* **New List Resource:** `awscc_mgn_wave`
+* **New List Resource:** `awscc_personalize_recommender`
+* **New List Resource:** `awscc_securityagent_private_connection`
+* **New Resource:** `awscc_appfabric_ingestion`
+* **New Resource:** `awscc_cloudwatch_access_profile`
+* **New Resource:** `awscc_cloudwatch_domain`
+* **New Resource:** `awscc_cloudwatch_domain_access_grant_for_organization`
+* **New Resource:** `awscc_cloudwatch_domain_for_organization`
+* **New Resource:** `awscc_cloudwatch_omni_dashboard`
+* **New Resource:** `awscc_cloudwatch_space`
+* **New Resource:** `awscc_ec2_transit_gateway_attachment_nat_configuration`
+* **New Resource:** `awscc_iot_ota_update`
+* **New Resource:** `awscc_mgn_wave`
+* **New Resource:** `awscc_networkmonitor_probe`
+* **New Resource:** `awscc_personalize_recommender`
+* **New Resource:** `awscc_securityagent_private_connection`
+
+## 1.107.0 (October 21, 2026)
+
+NOTES:
+
+* provider: The provider is now built with Go 1.26.10, which no longer trusts certificates issued through a set of compromised eMudhra intermediate CAs (CVE-2026-111943) ([#3373](https://github.com/hashicorp/terraform-provider-awscc/issues/3373))
+
+FEATURES:
+
+* **New Data Source:** `awscc_autoscalingplans_scaling_plan`
+* **New Data Source:** `awscc_autoscalingplans_scaling_plans`
+* **New Data Source:** `awscc_bcmpricingcalculator_bill_estimate`
+* **New Data Source:** `awscc_bcmpricingcalculator_bill_estimates`
+* **New Data Source:** `awscc_bedrock_retrieval_instruction`
+* **New Data Source:** `awscc_bedrock_retrieval_instructions`
+* **New Data Source:** `awscc_cloudfront_field_level_encryption_config`
+* **New Data Source:** `awscc_cloudfront_field_level_encryption_configs`
+* **New Data Source:** `awscc_ec2_ipam_internet_registry_association`
+* **New Data Source:** `awscc_ec2_ipam_internet_registry_associations`
+* **New Data Source:** `awscc_ecs_gateway`
+* **New Data Source:** `awscc_ecs_gateway_cluster_associations`
+* **New Data Source:** `awscc_ecs_gateway_cluster_associations_plural`
+* **New Data Source:** `awscc_ecs_gateways`
+* **New Data Source:** `awscc_mediaconvert_certificate_association`
+* **New Data Source:** `awscc_mediaconvert_certificate_associations`
+* **New Data Source:** `awscc_medialive_input`
+* **New Data Source:** `awscc_medialive_input_security_group`
+* **New Data Source:** `awscc_medialive_input_security_groups`
+* **New Data Source:** `awscc_medialive_inputs`
+* **New Data Source:** `awscc_route53resolver_firewall_config`
+* **New Data Source:** `awscc_route53resolver_firewall_configs`
+* **New Data Source:** `awscc_sagemaker_compute_quota`
+* **New Data Source:** `awscc_sagemaker_compute_quota_plural`
+* **New Data Source:** `awscc_securityhub_action_target`
+* **New Data Source:** `awscc_securityhub_action_targets`
+* **New List Resource:** `awscc_autoscalingplans_scaling_plan`
+* **New List Resource:** `awscc_bcmpricingcalculator_bill_estimate`
+* **New List Resource:** `awscc_bedrock_retrieval_instruction`
+* **New List Resource:** `awscc_cloudfront_field_level_encryption_config`
+* **New List Resource:** `awscc_ec2_ipam_internet_registry_association`
+* **New List Resource:** `awscc_ecs_gateway`
+* **New List Resource:** `awscc_ecs_gateway_cluster_associations`
+* **New List Resource:** `awscc_mediaconvert_certificate_association`
+* **New List Resource:** `awscc_medialive_input`
+* **New List Resource:** `awscc_medialive_input_security_group`
+* **New List Resource:** `awscc_route53resolver_firewall_config`
+* **New List Resource:** `awscc_sagemaker_compute_quota`
+* **New List Resource:** `awscc_securityhub_action_target`
+* **New Resource:** `awscc_autoscalingplans_scaling_plan`
+* **New Resource:** `awscc_bcmpricingcalculator_bill_estimate`
+* **New Resource:** `awscc_bedrock_retrieval_instruction`
+* **New Resource:** `awscc_cloudfront_field_level_encryption_config`
+* **New Resource:** `awscc_ec2_ipam_internet_registry_association`
+* **New Resource:** `awscc_ecs_gateway`
+* **New Resource:** `awscc_ecs_gateway_cluster_associations`
+* **New Resource:** `awscc_mediaconvert_certificate_association`
+* **New Resource:** `awscc_medialive_input`
+* **New Resource:** `awscc_medialive_input_security_group`
+* **New Resource:** `awscc_route53resolver_firewall_config`
+* **New Resource:** `awscc_sagemaker_compute_quota`
+* **New Resource:** `awscc_securityhub_action_target`
+
+## 1.106.0 (October 14, 2026)
+
+FEATURES:
+
+* **New Data Source:** `awscc_appfabric_app_authorization`
+* **New Data Source:** `awscc_appfabric_ingestion_destination`
+* **New Data Source:** `awscc_bedrockagentcore_consent_portal`
+* **New Data Source:** `awscc_bedrockagentcore_consent_portals`
+* **New Data Source:** `awscc_cloudwatch_integration`
+* **New Data Source:** `awscc_cloudwatch_integrations`
+* **New Data Source:** `awscc_customerprofiles_recommender_filter`
+* **New Data Source:** `awscc_ec2_client_vpn_authorization_rule`
+* **New Data Source:** `awscc_fsx_snapshot`
+* **New Data Source:** `awscc_fsx_snapshots`
+* **New Data Source:** `awscc_fsx_storage_virtual_machine`
+* **New Data Source:** `awscc_fsx_storage_virtual_machines`
+* **New Data Source:** `awscc_glue_table`
+* **New Data Source:** `awscc_licensemanager_license_configuration`
+* **New Data Source:** `awscc_licensemanager_license_configurations`
+* **New Data Source:** `awscc_licensemanagerlinuxsubscriptions_subscription_provider`
+* **New Data Source:** `awscc_licensemanagerlinuxsubscriptions_subscription_providers`
+* **New Data Source:** `awscc_licensemanagerusersubscriptions_license_server_endpoint`
+* **New Data Source:** `awscc_licensemanagerusersubscriptions_license_server_endpoints`
+* **New Data Source:** `awscc_polly_lexicon`
+* **New Data Source:** `awscc_polly_lexicons`
+* **New Data Source:** `awscc_quicksight_assignment`
+* **New Data Source:** `awscc_quicksight_brand`
+* **New Data Source:** `awscc_quicksight_brands`
+* **New Data Source:** `awscc_quicksight_group`
+* **New Data Source:** `awscc_rds_deployment`
+* **New Data Source:** `awscc_rds_deployments`
+* **New Data Source:** `awscc_securityagent_integration`
+* **New Data Source:** `awscc_securityagent_integrations`
+* **New Data Source:** `awscc_storagegateway_nfs_file_share`
+* **New Data Source:** `awscc_storagegateway_nfs_file_shares`
+* **New Data Source:** `awscc_storagegateway_smb_file_share`
+* **New Data Source:** `awscc_storagegateway_smb_file_shares`
+* **New Data Source:** `awscc_timestream_influx_db_backup`
+* **New Data Source:** `awscc_timestream_influx_db_backups`
+* **New List Resource:** `awscc_bedrockagentcore_consent_portal`
+* **New List Resource:** `awscc_cloudwatch_integration`
+* **New List Resource:** `awscc_fsx_snapshot`
+* **New List Resource:** `awscc_fsx_storage_virtual_machine`
+* **New List Resource:** `awscc_licensemanager_license_configuration`
+* **New List Resource:** `awscc_licensemanagerlinuxsubscriptions_subscription_provider`
+* **New List Resource:** `awscc_licensemanagerusersubscriptions_license_server_endpoint`
+* **New List Resource:** `awscc_polly_lexicon`
+* **New List Resource:** `awscc_quicksight_brand`
+* **New List Resource:** `awscc_rds_deployment`
+* **New List Resource:** `awscc_securityagent_integration`
+* **New List Resource:** `awscc_storagegateway_nfs_file_share`
+* **New List Resource:** `awscc_storagegateway_smb_file_share`
+* **New List Resource:** `awscc_timestream_influx_db_backup`
+* **New Resource:** `awscc_appfabric_app_authorization`
+* **New Resource:** `awscc_appfabric_ingestion_destination`
+* **New Resource:** `awscc_bedrockagentcore_consent_portal`
+* **New Resource:** `awscc_cloudwatch_integration`
+* **New Resource:** `awscc_customerprofiles_recommender_filter`
+* **New Resource:** `awscc_ec2_client_vpn_authorization_rule`
+* **New Resource:** `awscc_fsx_snapshot`
+* **New Resource:** `awscc_fsx_storage_virtual_machine`
+* **New Resource:** `awscc_glue_table`
+* **New Resource:** `awscc_licensemanager_license_configuration`
+* **New Resource:** `awscc_licensemanagerlinuxsubscriptions_subscription_provider`
+* **New Resource:** `awscc_licensemanagerusersubscriptions_license_server_endpoint`
+* **New Resource:** `awscc_polly_lexicon`
+* **New Resource:** `awscc_quicksight_assignment`
+* **New Resource:** `awscc_quicksight_brand`
+* **New Resource:** `awscc_quicksight_group`
+* **New Resource:** `awscc_rds_deployment`
+* **New Resource:** `awscc_securityagent_integration`
+* **New Resource:** `awscc_storagegateway_nfs_file_share`
+* **New Resource:** `awscc_storagegateway_smb_file_share`
+* **New Resource:** `awscc_timestream_influx_db_backup`
+
+## 1.105.0 (October 7, 2026)
+
+NOTES:
+
+* resource/awscc_s3_bucket: Remove resource suppression due to `SSEAlgorithm` name collision ([#3355](https://github.com/hashicorp/terraform-provider-awscc/pull/3355))
+
+FEATURES:
+
+* **New Data Source:** `awscc_applicationsignals_instrumentation_config`
+* **New Data Source:** `awscc_cloudwatch_anomaly_detector`
+* **New Data Source:** `awscc_cloudwatch_anomaly_detectors`
+* **New Data Source:** `awscc_cloudwatch_resource_metrics_configuration`
+* **New Data Source:** `awscc_config_organization_config_rule`
+* **New Data Source:** `awscc_config_organization_config_rules`
+* **New Data Source:** `awscc_directoryservice_microsoft_ad`
+* **New Data Source:** `awscc_directoryservice_microsoft_ads`
+* **New Data Source:** `awscc_drs_recovery_plan`
+* **New Data Source:** `awscc_drs_recovery_plans`
+* **New Data Source:** `awscc_ec2_client_vpn_route`
+* **New Data Source:** `awscc_ec2_secondary_network`
+* **New Data Source:** `awscc_ec2_secondary_networks`
+* **New Data Source:** `awscc_iot_policy_principal_attachment`
+* **New Data Source:** `awscc_ivs_ad_configuration`
+* **New Data Source:** `awscc_ivs_ad_configurations`
+* **New Data Source:** `awscc_lambda_web_function`
+* **New Data Source:** `awscc_lambda_web_function_endpoint`
+* **New Data Source:** `awscc_lambda_web_function_revision`
+* **New Data Source:** `awscc_lambda_web_functions`
+* **New Data Source:** `awscc_licensemanager_report_generator`
+* **New Data Source:** `awscc_licensemanager_report_generators`
+* **New Data Source:** `awscc_networksecuritymanager_deployment`
+* **New Data Source:** `awscc_networksecuritymanager_deployments`
+* **New Data Source:** `awscc_networksecuritymanager_policies`
+* **New Data Source:** `awscc_networksecuritymanager_policy`
+* **New Data Source:** `awscc_networksecuritymanager_template`
+* **New Data Source:** `awscc_networksecuritymanager_templates`
+* **New Data Source:** `awscc_personalize_campaign`
+* **New Data Source:** `awscc_personalize_campaigns`
+* **New Data Source:** `awscc_rds_db_cluster_endpoint`
+* **New Data Source:** `awscc_rds_db_cluster_endpoints`
+* **New Data Source:** `awscc_scn_instance`
+* **New Data Source:** `awscc_scn_instances`
+* **New Data Source:** `awscc_smsvoice_notify_configuration`
+* **New Data Source:** `awscc_smsvoice_notify_configurations`
+* **New Data Source:** `awscc_smsvoice_rcs_agent`
+* **New Data Source:** `awscc_smsvoice_rcs_agents`
+* **New Data Source:** `awscc_translate_terminologies`
+* **New Data Source:** `awscc_translate_terminology`
+* **New Data Source:** `awscc_workspaces_directories`
+* **New Data Source:** `awscc_workspaces_directory`
+* **New List Resource:** `awscc_cloudwatch_anomaly_detector`
+* **New List Resource:** `awscc_config_organization_config_rule`
+* **New List Resource:** `awscc_directoryservice_microsoft_ad`
+* **New List Resource:** `awscc_drs_recovery_plan`
+* **New List Resource:** `awscc_ec2_secondary_network`
+* **New List Resource:** `awscc_ivs_ad_configuration`
+* **New List Resource:** `awscc_lambda_web_function`
+* **New List Resource:** `awscc_licensemanager_report_generator`
+* **New List Resource:** `awscc_networksecuritymanager_deployment`
+* **New List Resource:** `awscc_networksecuritymanager_policy`
+* **New List Resource:** `awscc_networksecuritymanager_template`
+* **New List Resource:** `awscc_personalize_campaign`
+* **New List Resource:** `awscc_rds_db_cluster_endpoint`
+* **New List Resource:** `awscc_scn_instance`
+* **New List Resource:** `awscc_smsvoice_notify_configuration`
+* **New List Resource:** `awscc_smsvoice_rcs_agent`
+* **New List Resource:** `awscc_translate_terminology`
+* **New List Resource:** `awscc_workspaces_directory`
+* **New Resource:** `awscc_applicationsignals_instrumentation_config`
+* **New Resource:** `awscc_cloudwatch_anomaly_detector`
+* **New Resource:** `awscc_cloudwatch_resource_metrics_configuration`
+* **New Resource:** `awscc_config_organization_config_rule`
+* **New Resource:** `awscc_directoryservice_microsoft_ad`
+* **New Resource:** `awscc_drs_recovery_plan`
+* **New Resource:** `awscc_ec2_client_vpn_route`
+* **New Resource:** `awscc_ec2_secondary_network`
+* **New Resource:** `awscc_iot_policy_principal_attachment`
+* **New Resource:** `awscc_ivs_ad_configuration`
+* **New Resource:** `awscc_lambda_web_function`
+* **New Resource:** `awscc_lambda_web_function_endpoint`
+* **New Resource:** `awscc_lambda_web_function_revision`
+* **New Resource:** `awscc_licensemanager_report_generator`
+* **New Resource:** `awscc_networksecuritymanager_deployment`
+* **New Resource:** `awscc_networksecuritymanager_policy`
+* **New Resource:** `awscc_networksecuritymanager_template`
+* **New Resource:** `awscc_personalize_campaign`
+* **New Resource:** `awscc_rds_db_cluster_endpoint`
+* **New Resource:** `awscc_scn_instance`
+* **New Resource:** `awscc_smsvoice_notify_configuration`
+* **New Resource:** `awscc_smsvoice_rcs_agent`
+* **New Resource:** `awscc_translate_terminology`
+* **New Resource:** `awscc_workspaces_directory`
+
+## 1.104.0 (September 30, 2026)
+
+FEATURES:
+
+* **New Data Source:** `awscc_appstream_fleet`
+* **New Data Source:** `awscc_appstream_fleets`
+* **New Data Source:** `awscc_appsync_api_cache`
+* **New Data Source:** `awscc_cloud9_environment_ec2`
+* **New Data Source:** `awscc_cloud9_environment_ec2s`
+* **New Data Source:** `awscc_cloudfront_field_level_encryption_profile`
+* **New Data Source:** `awscc_cloudfront_field_level_encryption_profiles`
+* **New Data Source:** `awscc_cloudwatch_view`
+* **New Data Source:** `awscc_cloudwatch_views`
+* **New Data Source:** `awscc_comprehend_entity_recognizer`
+* **New Data Source:** `awscc_comprehend_entity_recognizer_endpoint`
+* **New Data Source:** `awscc_comprehend_entity_recognizer_endpoints`
+* **New Data Source:** `awscc_comprehend_entity_recognizers`
+* **New Data Source:** `awscc_config_configuration_recorder`
+* **New Data Source:** `awscc_config_configuration_recorders`
+* **New Data Source:** `awscc_connect_use_case`
+* **New Data Source:** `awscc_elasticache_snapshot`
+* **New Data Source:** `awscc_elasticache_snapshots`
+* **New Data Source:** `awscc_eventsv2_event_bus`
+* **New Data Source:** `awscc_eventsv2_event_buses`
+* **New Data Source:** `awscc_eventsv2_event_source`
+* **New Data Source:** `awscc_eventsv2_event_sources`
+* **New Data Source:** `awscc_eventsv2_resource_policies`
+* **New Data Source:** `awscc_eventsv2_resource_policy`
+* **New Data Source:** `awscc_eventsv2_subscriber`
+* **New Data Source:** `awscc_eventsv2_subscribers`
+* **New Data Source:** `awscc_mediaconnect_flow_media_stream`
+* **New Data Source:** `awscc_mediatailor_program`
+* **New Data Source:** `awscc_mgn_launch_configuration_templates`
+* **New Data Source:** `awscc_networkflowmonitor_scope`
+* **New Data Source:** `awscc_networkflowmonitor_scopes`
+* **New Data Source:** `awscc_networkmonitor_monitor`
+* **New Data Source:** `awscc_networkmonitor_monitors`
+* **New Data Source:** `awscc_networksecuritymanager_rule`
+* **New Data Source:** `awscc_networksecuritymanager_rules`
+* **New Data Source:** `awscc_networksecuritymanager_scope`
+* **New Data Source:** `awscc_networksecuritymanager_scopes`
+* **New Data Source:** `awscc_observabilityadmin_dataset_integration`
+* **New Data Source:** `awscc_observabilityadmin_dataset_integrations`
+* **New Data Source:** `awscc_ram_permission_association`
+* **New Data Source:** `awscc_ram_permission_associations`
+* **New Data Source:** `awscc_ram_principal_association`
+* **New Data Source:** `awscc_ram_principal_associations`
+* **New Data Source:** `awscc_ram_resource_association`
+* **New Data Source:** `awscc_ram_resource_associations`
+* **New Data Source:** `awscc_ram_source_association`
+* **New Data Source:** `awscc_ram_source_associations`
+* **New Data Source:** `awscc_redshift_redshift_idc_application`
+* **New Data Source:** `awscc_redshift_redshift_idc_applications`
+* **New Data Source:** `awscc_sagemaker_workteam`
+* **New Data Source:** `awscc_sagemaker_workteams`
+* **New Data Source:** `awscc_scn_data_integration_flow`
+* **New Data Source:** `awscc_ses_email_identity_certificate`
+* **New Data Source:** `awscc_smsvoice_registration_attachment`
+* **New Data Source:** `awscc_smsvoice_registration_attachments`
+* **New Data Source:** `awscc_transcribe_medical_vocabularies`
+* **New Data Source:** `awscc_transcribe_medical_vocabulary`
+* **New Data Source:** `awscc_wisdom_content`
+* **New Data Source:** `awscc_wisdom_content_association`
+* **New List Resource:** `awscc_appstream_fleet`
+* **New List Resource:** `awscc_cloud9_environment_ec2`
+* **New List Resource:** `awscc_cloudfront_field_level_encryption_profile`
+* **New List Resource:** `awscc_cloudwatch_view`
+* **New List Resource:** `awscc_comprehend_entity_recognizer`
+* **New List Resource:** `awscc_comprehend_entity_recognizer_endpoint`
+* **New List Resource:** `awscc_config_configuration_recorder`
+* **New List Resource:** `awscc_elasticache_snapshot`
+* **New List Resource:** `awscc_eventsv2_event_bus`
+* **New List Resource:** `awscc_eventsv2_event_source`
+* **New List Resource:** `awscc_eventsv2_resource_policy`
+* **New List Resource:** `awscc_eventsv2_subscriber`
+* **New List Resource:** `awscc_networkflowmonitor_scope`
+* **New List Resource:** `awscc_networkmonitor_monitor`
+* **New List Resource:** `awscc_networksecuritymanager_rule`
+* **New List Resource:** `awscc_networksecuritymanager_scope`
+* **New List Resource:** `awscc_observabilityadmin_dataset_integration`
+* **New List Resource:** `awscc_ram_permission_association`
+* **New List Resource:** `awscc_ram_principal_association`
+* **New List Resource:** `awscc_ram_resource_association`
+* **New List Resource:** `awscc_ram_source_association`
+* **New List Resource:** `awscc_redshift_redshift_idc_application`
+* **New List Resource:** `awscc_sagemaker_workteam`
+* **New List Resource:** `awscc_smsvoice_registration_attachment`
+* **New List Resource:** `awscc_transcribe_medical_vocabulary`
+* **New Resource:** `awscc_appstream_fleet`
+* **New Resource:** `awscc_appsync_api_cache`
+* **New Resource:** `awscc_cloud9_environment_ec2`
+* **New Resource:** `awscc_cloudfront_field_level_encryption_profile`
+* **New Resource:** `awscc_cloudwatch_view`
+* **New Resource:** `awscc_comprehend_entity_recognizer`
+* **New Resource:** `awscc_comprehend_entity_recognizer_endpoint`
+* **New Resource:** `awscc_config_configuration_recorder`
+* **New Resource:** `awscc_connect_use_case`
+* **New Resource:** `awscc_elasticache_snapshot`
+* **New Resource:** `awscc_eventsv2_event_bus`
+* **New Resource:** `awscc_eventsv2_event_source`
+* **New Resource:** `awscc_eventsv2_resource_policy`
+* **New Resource:** `awscc_eventsv2_subscriber`
+* **New Resource:** `awscc_mediaconnect_flow_media_stream`
+* **New Resource:** `awscc_mediatailor_program`
+* **New Resource:** `awscc_networkflowmonitor_scope`
+* **New Resource:** `awscc_networkmonitor_monitor`
+* **New Resource:** `awscc_networksecuritymanager_rule`
+* **New Resource:** `awscc_networksecuritymanager_scope`
+* **New Resource:** `awscc_observabilityadmin_dataset_integration`
+* **New Resource:** `awscc_ram_permission_association`
+* **New Resource:** `awscc_ram_principal_association`
+* **New Resource:** `awscc_ram_resource_association`
+* **New Resource:** `awscc_ram_source_association`
+* **New Resource:** `awscc_redshift_redshift_idc_application`
+* **New Resource:** `awscc_sagemaker_workteam`
+* **New Resource:** `awscc_scn_data_integration_flow`
+* **New Resource:** `awscc_ses_email_identity_certificate`
+* **New Resource:** `awscc_smsvoice_registration_attachment`
+* **New Resource:** `awscc_transcribe_medical_vocabulary`
+* **New Resource:** `awscc_wisdom_content`
+* **New Resource:** `awscc_wisdom_content_association`
+
+## 1.103.0 (September 24, 2026)
+
+Release PR: [#3339](https://github.com/hashicorp/terraform-provider-awscc/pull/3339)
+
+FEATURES:
+
+* **New Data Source:** `awscc_appsync_api_key`
+* **New Data Source:** `awscc_bcm_scheduled_report`
+* **New Data Source:** `awscc_bcm_scheduled_reports`
+* **New Data Source:** `awscc_bcmpricingcalculator_workload_estimate`
+* **New Data Source:** `awscc_bcmpricingcalculator_workload_estimates`
+* **New Data Source:** `awscc_cases_related_item`
+* **New Data Source:** `awscc_chime_channel`
+* **New Data Source:** `awscc_connect_vocabulary`
+* **New Data Source:** `awscc_drs_replication_configuration_template`
+* **New Data Source:** `awscc_drs_replication_configuration_templates`
+* **New Data Source:** `awscc_ec2_i_pv_4_pool`
+* **New Data Source:** `awscc_ec2_i_pv_4_pools`
+* **New Data Source:** `awscc_ec2_instance_event_window`
+* **New Data Source:** `awscc_ec2_instance_event_windows`
+* **New Data Source:** `awscc_ec2_subnet_cidr_reservation`
+* **New Data Source:** `awscc_glue_partition`
+* **New Data Source:** `awscc_iot_thing_principal_attachment`
+* **New Data Source:** `awscc_iotsitewise_application`
+* **New Data Source:** `awscc_iotsitewise_applications`
+* **New Data Source:** `awscc_licensemanager_license_asset_group`
+* **New Data Source:** `awscc_licensemanager_license_asset_groups`
+* **New Data Source:** `awscc_mediaconvert_job_template`
+* **New Data Source:** `awscc_mediaconvert_job_templates`
+* **New Data Source:** `awscc_mediaconvert_queue`
+* **New Data Source:** `awscc_mediaconvert_queues`
+* **New Data Source:** `awscc_mgn_connector`
+* **New Data Source:** `awscc_mgn_connectors`
+* **New Data Source:** `awscc_networkfirewall_container_association`
+* **New Data Source:** `awscc_networkfirewall_container_associations`
+* **New Data Source:** `awscc_personalize_filter`
+* **New Data Source:** `awscc_personalize_filters`
+* **New Data Source:** `awscc_pi_perf_reports`
+* **New Data Source:** `awscc_quicksight_customization`
+* **New Data Source:** `awscc_route53_delegation_set`
+* **New Data Source:** `awscc_route53_delegation_sets`
+* **New Data Source:** `awscc_route53_query_logging_config`
+* **New Data Source:** `awscc_route53_query_logging_configs`
+* **New Data Source:** `awscc_sagemaker_cluster_scheduler_config`
+* **New Data Source:** `awscc_sagemaker_cluster_scheduler_configs`
+* **New Data Source:** `awscc_sagemaker_code_repositories`
+* **New Data Source:** `awscc_sagemaker_code_repository`
+* **New Data Source:** `awscc_sagemaker_notebook_instance_lifecycle_config`
+* **New Data Source:** `awscc_sagemaker_notebook_instance_lifecycle_configs`
+* **New Data Source:** `awscc_smsvoice_verified_destination_number`
+* **New Data Source:** `awscc_smsvoice_verified_destination_numbers`
+* **New Data Source:** `awscc_storagegateway_volume`
+* **New Data Source:** `awscc_wellarchitected_agent_context`
+* **New Data Source:** `awscc_wellarchitected_agent_goal`
+* **New Data Source:** `awscc_wellarchitected_agent_profile`
+* **New Data Source:** `awscc_wellarchitected_agent_profiles`
+* **New List Resource:** `awscc_bcm_scheduled_report`
+* **New List Resource:** `awscc_bcmpricingcalculator_workload_estimate`
+* **New List Resource:** `awscc_drs_replication_configuration_template`
+* **New List Resource:** `awscc_ec2_i_pv_4_pool`
+* **New List Resource:** `awscc_ec2_instance_event_window`
+* **New List Resource:** `awscc_iotsitewise_application`
+* **New List Resource:** `awscc_licensemanager_license_asset_group`
+* **New List Resource:** `awscc_mediaconvert_job_template`
+* **New List Resource:** `awscc_mediaconvert_queue`
+* **New List Resource:** `awscc_mgn_connector`
+* **New List Resource:** `awscc_networkfirewall_container_association`
+* **New List Resource:** `awscc_personalize_filter`
+* **New List Resource:** `awscc_route53_delegation_set`
+* **New List Resource:** `awscc_route53_query_logging_config`
+* **New List Resource:** `awscc_sagemaker_cluster_scheduler_config`
+* **New List Resource:** `awscc_sagemaker_code_repository`
+* **New List Resource:** `awscc_sagemaker_notebook_instance_lifecycle_config`
+* **New List Resource:** `awscc_smsvoice_verified_destination_number`
+* **New List Resource:** `awscc_wellarchitected_agent_profile`
+* **New Resource:** `awscc_appsync_api_key`
+* **New Resource:** `awscc_bcm_scheduled_report`
+* **New Resource:** `awscc_bcmpricingcalculator_workload_estimate`
+* **New Resource:** `awscc_cases_related_item`
+* **New Resource:** `awscc_chime_channel`
+* **New Resource:** `awscc_connect_vocabulary`
+* **New Resource:** `awscc_drs_replication_configuration_template`
+* **New Resource:** `awscc_ec2_i_pv_4_pool`
+* **New Resource:** `awscc_ec2_instance_event_window`
+* **New Resource:** `awscc_ec2_subnet_cidr_reservation`
+* **New Resource:** `awscc_glue_partition`
+* **New Resource:** `awscc_iot_thing_principal_attachment`
+* **New Resource:** `awscc_iotsitewise_application`
+* **New Resource:** `awscc_licensemanager_license_asset_group`
+* **New Resource:** `awscc_mediaconvert_job_template`
+* **New Resource:** `awscc_mediaconvert_queue`
+* **New Resource:** `awscc_mgn_connector`
+* **New Resource:** `awscc_networkfirewall_container_association`
+* **New Resource:** `awscc_personalize_filter`
+* **New Resource:** `awscc_pi_perf_reports`
+* **New Resource:** `awscc_quicksight_customization`
+* **New Resource:** `awscc_route53_delegation_set`
+* **New Resource:** `awscc_route53_query_logging_config`
+* **New Resource:** `awscc_sagemaker_cluster_scheduler_config`
+* **New Resource:** `awscc_sagemaker_code_repository`
+* **New Resource:** `awscc_sagemaker_notebook_instance_lifecycle_config`
+* **New Resource:** `awscc_smsvoice_verified_destination_number`
+* **New Resource:** `awscc_storagegateway_volume`
+* **New Resource:** `awscc_wellarchitected_agent_context`
+* **New Resource:** `awscc_wellarchitected_agent_goal`
+* **New Resource:** `awscc_wellarchitected_agent_profile`
+
+## 1.102.0 (September 16, 2026)
+
+Release PR: [#3332](https://github.com/hashicorp/terraform-provider-awscc/pull/3332)
+
+FEATURES:
+
+* **New Data Source:** `awscc_chime_media_insights_pipeline_configuration`
+* **New Data Source:** `awscc_chime_media_insights_pipeline_configurations`
+* **New Data Source:** `awscc_chime_sip_media_application`
+* **New Data Source:** `awscc_chime_sip_media_applications`
+* **New Data Source:** `awscc_chime_voice_connector`
+* **New Data Source:** `awscc_chime_voice_connectors`
+* **New Data Source:** `awscc_comprehend_document_classifier_endpoint`
+* **New Data Source:** `awscc_comprehend_document_classifier_endpoints`
+* **New Data Source:** `awscc_config_delivery_channel`
+* **New Data Source:** `awscc_config_delivery_channels`
+* **New Data Source:** `awscc_docdbelastic_cluster_snapshot`
+* **New Data Source:** `awscc_docdbelastic_cluster_snapshots`
+* **New Data Source:** `awscc_drs_launch_configuration_template`
+* **New Data Source:** `awscc_drs_launch_configuration_templates`
+* **New Data Source:** `awscc_fms_applications_list`
+* **New Data Source:** `awscc_fms_applications_lists`
+* **New Data Source:** `awscc_fms_protocols_list`
+* **New Data Source:** `awscc_fms_protocols_lists`
+* **New Data Source:** `awscc_fsx_backups`
+* **New Data Source:** `awscc_fsx_file_caches`
+* **New Data Source:** `awscc_glue_connection_type`
+* **New Data Source:** `awscc_glue_connection_types`
+* **New Data Source:** `awscc_healthagent_domain`
+* **New Data Source:** `awscc_healthagent_domains`
+* **New Data Source:** `awscc_invoicing_procurement_portal_preference`
+* **New Data Source:** `awscc_invoicing_procurement_portal_preferences`
+* **New Data Source:** `awscc_kendra_featured_results_set`
+* **New Data Source:** `awscc_kinesis_channel`
+* **New Data Source:** `awscc_kinesis_channels`
+* **New Data Source:** `awscc_lightsail_key_pair`
+* **New Data Source:** `awscc_lightsail_key_pairs`
+* **New Data Source:** `awscc_macie_member`
+* **New Data Source:** `awscc_macie_members`
+* **New Data Source:** `awscc_memorydb_snapshot`
+* **New Data Source:** `awscc_memorydb_snapshots`
+* **New Data Source:** `awscc_outposts_outpost`
+* **New Data Source:** `awscc_outposts_outposts`
+* **New Data Source:** `awscc_redshift_qev2_idc_application`
+* **New Data Source:** `awscc_redshift_qev2_idc_applications`
+* **New Data Source:** `awscc_redshift_snapshot`
+* **New Data Source:** `awscc_redshift_snapshot_copy_grant`
+* **New Data Source:** `awscc_redshift_snapshot_copy_grants`
+* **New Data Source:** `awscc_redshift_snapshots`
+* **New Data Source:** `awscc_redshift_usage_limit`
+* **New Data Source:** `awscc_redshift_usage_limits`
+* **New Data Source:** `awscc_route53_traffic_policies`
+* **New Data Source:** `awscc_route53_traffic_policy`
+* **New Data Source:** `awscc_route53_traffic_policy_instance`
+* **New Data Source:** `awscc_route53_traffic_policy_instances`
+* **New Data Source:** `awscc_sagemaker_ai_workload_config`
+* **New Data Source:** `awscc_sagemaker_ai_workload_configs`
+* **New Data Source:** `awscc_sagemaker_notebook_instance`
+* **New Data Source:** `awscc_sagemaker_notebook_instances`
+* **New Data Source:** `awscc_servicediscovery_instance`
+* **New Data Source:** `awscc_storagegateway_tape`
+* **New Data Source:** `awscc_storagegateway_tapes`
+* **New Data Source:** `awscc_transcribe_call_analytics_categories`
+* **New Data Source:** `awscc_transcribe_call_analytics_category`
+* **New Data Source:** `awscc_transcribe_vocabularies`
+* **New Data Source:** `awscc_transcribe_vocabulary`
+* **New List Resource:** `awscc_chime_media_insights_pipeline_configuration`
+* **New List Resource:** `awscc_chime_sip_media_application`
+* **New List Resource:** `awscc_chime_voice_connector`
+* **New List Resource:** `awscc_comprehend_document_classifier_endpoint`
+* **New List Resource:** `awscc_config_delivery_channel`
+* **New List Resource:** `awscc_docdbelastic_cluster_snapshot`
+* **New List Resource:** `awscc_drs_launch_configuration_template`
+* **New List Resource:** `awscc_fms_applications_list`
+* **New List Resource:** `awscc_fms_protocols_list`
+* **New List Resource:** `awscc_glue_connection_type`
+* **New List Resource:** `awscc_healthagent_domain`
+* **New List Resource:** `awscc_invoicing_procurement_portal_preference`
+* **New List Resource:** `awscc_kinesis_channel`
+* **New List Resource:** `awscc_lightsail_key_pair`
+* **New List Resource:** `awscc_macie_member`
+* **New List Resource:** `awscc_memorydb_snapshot`
+* **New List Resource:** `awscc_outposts_outpost`
+* **New List Resource:** `awscc_redshift_qev2_idc_application`
+* **New List Resource:** `awscc_redshift_snapshot`
+* **New List Resource:** `awscc_redshift_snapshot_copy_grant`
+* **New List Resource:** `awscc_redshift_usage_limit`
+* **New List Resource:** `awscc_route53_traffic_policy`
+* **New List Resource:** `awscc_route53_traffic_policy_instance`
+* **New List Resource:** `awscc_sagemaker_ai_workload_config`
+* **New List Resource:** `awscc_sagemaker_notebook_instance`
+* **New List Resource:** `awscc_storagegateway_tape`
+* **New List Resource:** `awscc_transcribe_call_analytics_category`
+* **New List Resource:** `awscc_transcribe_vocabulary`
+* **New Resource:** `awscc_chime_media_insights_pipeline_configuration`
+* **New Resource:** `awscc_chime_sip_media_application`
+* **New Resource:** `awscc_chime_voice_connector`
+* **New Resource:** `awscc_comprehend_document_classifier_endpoint`
+* **New Resource:** `awscc_config_delivery_channel`
+* **New Resource:** `awscc_docdbelastic_cluster_snapshot`
+* **New Resource:** `awscc_drs_launch_configuration_template`
+* **New Resource:** `awscc_fms_applications_list`
+* **New Resource:** `awscc_fms_protocols_list`
+* **New Resource:** `awscc_glue_connection_type`
+* **New Resource:** `awscc_healthagent_domain`
+* **New Resource:** `awscc_invoicing_procurement_portal_preference`
+* **New Resource:** `awscc_kendra_featured_results_set`
+* **New Resource:** `awscc_kinesis_channel`
+* **New Resource:** `awscc_lightsail_key_pair`
+* **New Resource:** `awscc_macie_member`
+* **New Resource:** `awscc_memorydb_snapshot`
+* **New Resource:** `awscc_outposts_outpost`
+* **New Resource:** `awscc_redshift_qev2_idc_application`
+* **New Resource:** `awscc_redshift_snapshot`
+* **New Resource:** `awscc_redshift_snapshot_copy_grant`
+* **New Resource:** `awscc_redshift_usage_limit`
+* **New Resource:** `awscc_route53_traffic_policy`
+* **New Resource:** `awscc_route53_traffic_policy_instance`
+* **New Resource:** `awscc_sagemaker_ai_workload_config`
+* **New Resource:** `awscc_sagemaker_notebook_instance`
+* **New Resource:** `awscc_servicediscovery_instance`
+* **New Resource:** `awscc_storagegateway_tape`
+* **New Resource:** `awscc_transcribe_call_analytics_category`
+* **New Resource:** `awscc_transcribe_vocabulary`
+
+## 1.101.0 (September 9, 2026)
+
+FEATURES:
+
+* **New Data Source:** `awscc_dlm_lifecycle_policies`
+* **New Data Source:** `awscc_dlm_lifecycle_policy`
+* **New Data Source:** `awscc_dms_replication_task`
+* **New Data Source:** `awscc_dms_replication_tasks`
+* **New Data Source:** `awscc_ec2_application_status_check`
+* **New Data Source:** `awscc_ec2_application_status_checks`
+* **New Data Source:** `awscc_iotsitewise_pipeline`
+* **New Data Source:** `awscc_iotsitewise_task`
+* **New Data Source:** `awscc_iotsitewise_workspace`
+* **New Data Source:** `awscc_iotsitewise_workspaces`
+* **New Data Source:** `awscc_servicediscovery_http_namespace`
+* **New Data Source:** `awscc_servicediscovery_http_namespaces`
+* **New List Resource:** `awscc_dlm_lifecycle_policy`
+* **New List Resource:** `awscc_dms_replication_task`
+* **New List Resource:** `awscc_ec2_application_status_check`
+* **New List Resource:** `awscc_iotsitewise_workspace`
+* **New List Resource:** `awscc_servicediscovery_http_namespace`
+* **New Resource:** `awscc_dlm_lifecycle_policy`
+* **New Resource:** `awscc_dms_replication_task`
+* **New Resource:** `awscc_ec2_application_status_check`
+* **New Resource:** `awscc_iotsitewise_pipeline`
+* **New Resource:** `awscc_iotsitewise_task`
+* **New Resource:** `awscc_iotsitewise_workspace`
+* **New Resource:** `awscc_servicediscovery_http_namespace`
+
+## 1.100.0 (September 2, 2026)
+
+NOTES:
+
+* provider: The client level handing for `ThrottlingException` has been reverted while keeping the retry for the `cloudcontrol` waiter. This is being tracked in an [upstream Go SDK issue](https://github.com/aws/aws-sdk-go-v2/issues/3248). Once this addressed upstream, the provider retry handling will be reverted ([#3298](https://github.com/hashicorp/terraform-provider-awscc/pull/3298))
+
+FEATURES:
+
+* **New Data Source:** `awscc_appconfig_experiment_run`
+* **New Data Source:** `awscc_chime_media_pipeline_kinesis_video_stream_pool`
+* **New Data Source:** `awscc_chime_media_pipeline_kinesis_video_stream_pools`
+* **New Data Source:** `awscc_codebuild_report_group`
+* **New Data Source:** `awscc_codebuild_report_groups`
+* **New Data Source:** `awscc_ec2_ipam_external_resource_verification_token`
+* **New Data Source:** `awscc_ec2_ipam_external_resource_verification_tokens`
+* **New Data Source:** `awscc_fsx_volume`
+* **New Data Source:** `awscc_fsx_volumes`
+* **New Data Source:** `awscc_pricingplanmanager_subscription`
+* **New Data Source:** `awscc_pricingplanmanager_subscriptions`
+* **New Data Source:** `awscc_sagemaker_endpoint_config`
+* **New Data Source:** `awscc_sagemaker_endpoint_configs`
+* **New List Resource:** `awscc_chime_media_pipeline_kinesis_video_stream_pool`
+* **New List Resource:** `awscc_codebuild_report_group`
+* **New List Resource:** `awscc_ec2_ipam_external_resource_verification_token`
+* **New List Resource:** `awscc_fsx_volume`
+* **New List Resource:** `awscc_pricingplanmanager_subscription`
+* **New List Resource:** `awscc_sagemaker_endpoint_config`
+* **New Resource:** `awscc_appconfig_experiment_run`
+* **New Resource:** `awscc_chime_media_pipeline_kinesis_video_stream_pool`
+* **New Resource:** `awscc_codebuild_report_group`
+* **New Resource:** `awscc_ec2_ipam_external_resource_verification_token`
+* **New Resource:** `awscc_fsx_volume`
+* **New Resource:** `awscc_pricingplanmanager_subscription`
+* **New Resource:** `awscc_sagemaker_endpoint_config`
+
+## 1.99.0 (August 28, 2026)
+
+NOTES:
+
+* provider: Schema generation can now deduplicate schema code when a schema requires it, enabling support for very large or deeply-nested resources that previously could not be generated. The capability is unused in this release and, on its own, introduces no change to generated code or runtime behavior. ([#3270](https://github.com/hashicorp/terraform-provider-awscc/pull/3270))
+
+FEATURES:
+
+* **New Data Source:** `awscc_amplify_webhook`
+* **New Data Source:** `awscc_appstream_user`
+* **New Data Source:** `awscc_appstream_users`
+* **New Data Source:** `awscc_appsync_type`
+* **New Data Source:** `awscc_bedrock_session`
+* **New Data Source:** `awscc_bedrock_sessions`
+* **New Data Source:** `awscc_cases_case`
+* **New Data Source:** `awscc_chime_app_instance_user`
+* **New Data Source:** `awscc_cloudformation_change_set`
+* **New Data Source:** `awscc_codebuild_source_credential`
+* **New Data Source:** `awscc_codebuild_source_credentials`
+* **New Data Source:** `awscc_codecommit_repositories`
+* **New Data Source:** `awscc_codecommit_repository`
+* **New Data Source:** `awscc_codeconnections_host`
+* **New Data Source:** `awscc_codeconnections_hosts`
+* **New Data Source:** `awscc_dataexchange_event_action`
+* **New Data Source:** `awscc_dataexchange_event_actions`
+* **New Data Source:** `awscc_dax_parameter_group`
+* **New Data Source:** `awscc_dax_parameter_groups`
+* **New Data Source:** `awscc_deadline_budget`
+* **New Data Source:** `awscc_deadline_worker`
+* **New Data Source:** `awscc_docdb_db_cluster_parameter_group`
+* **New Data Source:** `awscc_docdb_db_cluster_parameter_groups`
+* **New Data Source:** `awscc_ec2_fpga_image`
+* **New Data Source:** `awscc_ec2_fpga_images`
+* **New Data Source:** `awscc_ecs_daemon_task_definition`
+* **New Data Source:** `awscc_ecs_daemon_task_definitions`
+* **New Data Source:** `awscc_glue_connection`
+* **New Data Source:** `awscc_glue_session`
+* **New Data Source:** `awscc_glue_sessions`
+* **New Data Source:** `awscc_guardduty_custom_detection_rule_association`
+* **New Data Source:** `awscc_guardduty_custom_detection_rule_associations`
+* **New Data Source:** `awscc_identitystore_user`
+* **New Data Source:** `awscc_iot_stream`
+* **New Data Source:** `awscc_iot_streams`
+* **New Data Source:** `awscc_iotsecuretunneling_tunnel`
+* **New Data Source:** `awscc_iotsecuretunneling_tunnels`
+* **New Data Source:** `awscc_kendra_query_suggestions_block_list`
+* **New Data Source:** `awscc_kendra_thesaurus`
+* **New Data Source:** `awscc_lambda_resource_policy`
+* **New Data Source:** `awscc_lightsail_contact_method`
+* **New Data Source:** `awscc_lightsail_contact_methods`
+* **New Data Source:** `awscc_mediatailor_prefetch_schedule`
+* **New Data Source:** `awscc_mgn_network_migration_definition`
+* **New Data Source:** `awscc_mgn_network_migration_definitions`
+* **New Data Source:** `awscc_omics_run_cache`
+* **New Data Source:** `awscc_omics_run_caches`
+* **New Data Source:** `awscc_personalize_metric_attribution`
+* **New Data Source:** `awscc_personalize_metric_attributions`
+* **New Data Source:** `awscc_quicksight_flow`
+* **New Data Source:** `awscc_quicksight_flows`
+* **New Data Source:** `awscc_rds_cluster_snapshot`
+* **New Data Source:** `awscc_rds_cluster_snapshots`
+* **New Data Source:** `awscc_rds_db_snapshot`
+* **New Data Source:** `awscc_rds_db_snapshots`
+* **New Data Source:** `awscc_sdb_domain`
+* **New Data Source:** `awscc_sdb_domains`
+* **New Data Source:** `awscc_supportauthz_support_permit`
+* **New Data Source:** `awscc_supportauthz_support_permits`
+* **New Data Source:** `awscc_textract_adapter`
+* **New Data Source:** `awscc_textract_adapters`
+* **New Data Source:** `awscc_translate_parallel_data`
+* **New Data Source:** `awscc_translate_parallel_data_plural`
+* **New List Resource:** `awscc_appstream_user`
+* **New List Resource:** `awscc_bedrock_session`
+* **New List Resource:** `awscc_codebuild_source_credential`
+* **New List Resource:** `awscc_codecommit_repository`
+* **New List Resource:** `awscc_codeconnections_host`
+* **New List Resource:** `awscc_dataexchange_event_action`
+* **New List Resource:** `awscc_dax_parameter_group`
+* **New List Resource:** `awscc_docdb_db_cluster_parameter_group`
+* **New List Resource:** `awscc_ec2_fpga_image`
+* **New List Resource:** `awscc_ecs_daemon_task_definition`
+* **New List Resource:** `awscc_glue_session`
+* **New List Resource:** `awscc_guardduty_custom_detection_rule_association`
+* **New List Resource:** `awscc_iot_stream`
+* **New List Resource:** `awscc_iotsecuretunneling_tunnel`
+* **New List Resource:** `awscc_lightsail_contact_method`
+* **New List Resource:** `awscc_mgn_network_migration_definition`
+* **New List Resource:** `awscc_omics_run_cache`
+* **New List Resource:** `awscc_personalize_metric_attribution`
+* **New List Resource:** `awscc_quicksight_flow`
+* **New List Resource:** `awscc_rds_cluster_snapshot`
+* **New List Resource:** `awscc_rds_db_snapshot`
+* **New List Resource:** `awscc_sdb_domain`
+* **New List Resource:** `awscc_supportauthz_support_permit`
+* **New List Resource:** `awscc_textract_adapter`
+* **New List Resource:** `awscc_translate_parallel_data`
+* **New Resource:** `awscc_amplify_webhook`
+* **New Resource:** `awscc_appstream_user`
+* **New Resource:** `awscc_appsync_type`
+* **New Resource:** `awscc_bedrock_session`
+* **New Resource:** `awscc_cases_case`
+* **New Resource:** `awscc_chime_app_instance_user`
+* **New Resource:** `awscc_cloudformation_change_set`
+* **New Resource:** `awscc_codebuild_source_credential`
+* **New Resource:** `awscc_codecommit_repository`
+* **New Resource:** `awscc_codeconnections_host`
+* **New Resource:** `awscc_dataexchange_event_action`
+* **New Resource:** `awscc_dax_parameter_group`
+* **New Resource:** `awscc_deadline_budget`
+* **New Resource:** `awscc_deadline_worker`
+* **New Resource:** `awscc_docdb_db_cluster_parameter_group`
+* **New Resource:** `awscc_ec2_fpga_image`
+* **New Resource:** `awscc_ecs_daemon_task_definition`
+* **New Resource:** `awscc_glue_connection`
+* **New Resource:** `awscc_glue_session`
+* **New Resource:** `awscc_guardduty_custom_detection_rule_association`
+* **New Resource:** `awscc_identitystore_user`
+* **New Resource:** `awscc_iot_stream`
+* **New Resource:** `awscc_iotsecuretunneling_tunnel`
+* **New Resource:** `awscc_kendra_query_suggestions_block_list`
+* **New Resource:** `awscc_kendra_thesaurus`
+* **New Resource:** `awscc_lambda_resource_policy`
+* **New Resource:** `awscc_lightsail_contact_method`
+* **New Resource:** `awscc_mediatailor_prefetch_schedule`
+* **New Resource:** `awscc_mgn_network_migration_definition`
+* **New Resource:** `awscc_omics_run_cache`
+* **New Resource:** `awscc_personalize_metric_attribution`
+* **New Resource:** `awscc_quicksight_flow`
+* **New Resource:** `awscc_rds_cluster_snapshot`
+* **New Resource:** `awscc_rds_db_snapshot`
+* **New Resource:** `awscc_sdb_domain`
+* **New Resource:** `awscc_supportauthz_support_permit`
+* **New Resource:** `awscc_textract_adapter`
+* **New Resource:** `awscc_translate_parallel_data`
+
+BUG FIXES:
+
+* provider: Fix `UpdateResource` patches for order-unstable list attributes (CloudFormation `insertionOrder: false`, represented as Terraform sets). When Cloud Control returned elements in a different order than state, generated patches could pair fields with the wrong element or fail with an index out-of-bound error (e.g. `awscc_connect_hours_of_operation`, `awscc_connect_security_profile`). ([#3275](https://github.com/hashicorp/terraform-provider-awscc/pull/3275))
+
+## 1.98.0 (August 19, 2026)
+
+NOTES:
+
+* provider: The provider level retry handling added for `ThrottlingException` errors is a temporary measure to work around the absence of retry handling in the upstream AWS service SDK. This is being tracked in an [upstream Go SDK issue](https://github.com/aws/aws-sdk-go-v2/issues/3248). Once this addressed upstream, the provider retry handling will be reverted.
+
+FEATURES:
+
+* **New Data Source:** `awscc_accountaccess_application`
+* **New Data Source:** `awscc_accountaccess_applications`
+* **New Data Source:** `awscc_accountaccess_entitlement`
+* **New Data Source:** `awscc_agentregistry_registries`
+* **New Data Source:** `awscc_agentregistry_registry`
+* **New Data Source:** `awscc_agentregistry_registry_record`
+* **New Data Source:** `awscc_apigatewayv2_api_gateway_managed_overrides`
+* **New Data Source:** `awscc_chime_channel_flow`
+* **New Data Source:** `awscc_connect_metric`
+* **New Data Source:** `awscc_connect_metrics`
+* **New Data Source:** `awscc_devopsagent_asset`
+* **New Data Source:** `awscc_devopsagent_trigger`
+* **New Data Source:** `awscc_dms_replication_subnet_group`
+* **New Data Source:** `awscc_dms_replication_subnet_groups`
+* **New Data Source:** `awscc_docdb_db_subnet_group`
+* **New Data Source:** `awscc_docdb_db_subnet_groups`
+* **New Data Source:** `awscc_drs_source_network`
+* **New Data Source:** `awscc_drs_source_networks`
+* **New Data Source:** `awscc_dynamodb_backup`
+* **New Data Source:** `awscc_dynamodb_backups`
+* **New Data Source:** `awscc_eks_certificate_authority`
+* **New Data Source:** `awscc_glue_ml_transform`
+* **New Data Source:** `awscc_glue_ml_transforms`
+* **New Data Source:** `awscc_inspectorv2_connector`
+* **New Data Source:** `awscc_inspectorv2_connectors`
+* **New Data Source:** `awscc_logs_storage_tier_policies`
+* **New Data Source:** `awscc_logs_storage_tier_policy`
+* **New Data Source:** `awscc_quicksight_dlp_setting`
+* **New Data Source:** `awscc_quicksight_dlp_settings`
+* **New Data Source:** `awscc_quicksight_limits_profile`
+* **New Data Source:** `awscc_quicksight_limits_profiles`
+* **New Data Source:** `awscc_servicediscovery_private_dns_namespace`
+* **New Data Source:** `awscc_servicediscovery_private_dns_namespaces`
+* **New Data Source:** `awscc_servicediscovery_public_dns_namespace`
+* **New Data Source:** `awscc_servicediscovery_public_dns_namespaces`
+* **New Data Source:** `awscc_ses_receipt_filter`
+* **New Data Source:** `awscc_ses_receipt_filters`
+* **New Data Source:** `awscc_ses_receipt_rule_set`
+* **New Data Source:** `awscc_ses_receipt_rule_sets`
+* **New Data Source:** `awscc_wellarchitected_workload`
+* **New Data Source:** `awscc_wellarchitected_workloads`
+* **New List Resource:** `awscc_accountaccess_application`
+* **New List Resource:** `awscc_agentregistry_registry`
+* **New List Resource:** `awscc_connect_metric`
+* **New List Resource:** `awscc_dms_replication_subnet_group`
+* **New List Resource:** `awscc_docdb_db_subnet_group`
+* **New List Resource:** `awscc_drs_source_network`
+* **New List Resource:** `awscc_dynamodb_backup`
+* **New List Resource:** `awscc_glue_ml_transform`
+* **New List Resource:** `awscc_inspectorv2_connector`
+* **New List Resource:** `awscc_logs_storage_tier_policy`
+* **New List Resource:** `awscc_quicksight_dlp_setting`
+* **New List Resource:** `awscc_quicksight_limits_profile`
+* **New List Resource:** `awscc_servicediscovery_private_dns_namespace`
+* **New List Resource:** `awscc_servicediscovery_public_dns_namespace`
+* **New List Resource:** `awscc_ses_receipt_filter`
+* **New List Resource:** `awscc_ses_receipt_rule_set`
+* **New List Resource:** `awscc_wellarchitected_workload`
+* **New Resource:** `awscc_accountaccess_application`
+* **New Resource:** `awscc_accountaccess_entitlement`
+* **New Resource:** `awscc_agentregistry_registry`
+* **New Resource:** `awscc_agentregistry_registry_record`
+* **New Resource:** `awscc_apigatewayv2_api_gateway_managed_overrides`
+* **New Resource:** `awscc_chime_channel_flow`
+* **New Resource:** `awscc_connect_metric`
+* **New Resource:** `awscc_devopsagent_asset`
+* **New Resource:** `awscc_devopsagent_trigger`
+* **New Resource:** `awscc_dms_replication_subnet_group`
+* **New Resource:** `awscc_docdb_db_subnet_group`
+* **New Resource:** `awscc_drs_source_network`
+* **New Resource:** `awscc_dynamodb_backup`
+* **New Resource:** `awscc_eks_certificate_authority`
+* **New Resource:** `awscc_glue_ml_transform`
+* **New Resource:** `awscc_inspectorv2_connector`
+* **New Resource:** `awscc_logs_storage_tier_policy`
+* **New Resource:** `awscc_quicksight_dlp_setting`
+* **New Resource:** `awscc_quicksight_limits_profile`
+* **New Resource:** `awscc_servicediscovery_private_dns_namespace`
+* **New Resource:** `awscc_servicediscovery_public_dns_namespace`
+* **New Resource:** `awscc_ses_receipt_filter`
+* **New Resource:** `awscc_ses_receipt_rule_set`
+* **New Resource:** `awscc_wellarchitected_workload`
+
+BUG FIXES:
+
+* provider: Add retry handling for CloudControl `ThrottlingException` errors
+
+## 1.97.0 (August 12, 2026)
+
+FEATURES:
+
+* **New Data Source:** `awscc_accessanalyzer_archive_rule`
+* **New Data Source:** `awscc_apigatewayv2_portal_product`
+* **New Data Source:** `awscc_apigatewayv2_portal_products`
+* **New Data Source:** `awscc_appconfig_experiment_definition`
+* **New Data Source:** `awscc_bedrockagentcore_capacity_provider`
+* **New Data Source:** `awscc_bedrockagentcore_capacity_providers`
+* **New Data Source:** `awscc_bedrockagentcore_gateway_rate_limit`
+* **New Data Source:** `awscc_bedrockagentcore_gateway_rule`
+* **New Data Source:** `awscc_cloudhsm_cluster`
+* **New Data Source:** `awscc_cloudhsm_clusters`
+* **New Data Source:** `awscc_dataexchange_data_set`
+* **New Data Source:** `awscc_dataexchange_data_sets`
+* **New Data Source:** `awscc_elasticache_serverless_cache_snapshot`
+* **New Data Source:** `awscc_elasticache_serverless_cache_snapshots`
+* **New Data Source:** `awscc_glue_classifier`
+* **New Data Source:** `awscc_glue_classifiers`
+* **New Data Source:** `awscc_glue_custom_entity_type`
+* **New Data Source:** `awscc_glue_custom_entity_types`
+* **New Data Source:** `awscc_glue_data_quality_ruleset`
+* **New Data Source:** `awscc_glue_data_quality_rulesets`
+* **New Data Source:** `awscc_glue_security_configuration`
+* **New Data Source:** `awscc_glue_security_configurations`
+* **New Data Source:** `awscc_glue_table_optimizer`
+* **New Data Source:** `awscc_iot_job`
+* **New Data Source:** `awscc_iot_jobs`
+* **New Data Source:** `awscc_mediatailor_function`
+* **New Data Source:** `awscc_mediatailor_functions`
+* **New Data Source:** `awscc_opensearch_data_source`
+* **New Data Source:** `awscc_personalize_event_tracker`
+* **New Data Source:** `awscc_personalize_event_trackers`
+* **New Data Source:** `awscc_rekognition_dataset`
+* **New Data Source:** `awscc_sagemaker_artifact`
+* **New Data Source:** `awscc_sagemaker_artifacts`
+* **New Data Source:** `awscc_sagemaker_human_task_ui`
+* **New Data Source:** `awscc_sagemaker_human_task_uis`
+* **New Data Source:** `awscc_sagemaker_workforce`
+* **New Data Source:** `awscc_sagemaker_workforces`
+* **New Data Source:** `awscc_securityagent_artifact`
+* **New Data Source:** `awscc_serverlessrepo_application`
+* **New Data Source:** `awscc_serverlessrepo_applications`
+* **New Data Source:** `awscc_ssm_cloud_connector`
+* **New Data Source:** `awscc_ssm_cloud_connectors`
+* **New Data Source:** `awscc_transfer_host_key`
+* **New Data Source:** `awscc_wickr_network`
+* **New Data Source:** `awscc_wickr_networks`
+* **New List Resource:** `awscc_apigatewayv2_portal_product`
+* **New List Resource:** `awscc_bedrockagentcore_capacity_provider`
+* **New List Resource:** `awscc_cloudhsm_cluster`
+* **New List Resource:** `awscc_dataexchange_data_set`
+* **New List Resource:** `awscc_elasticache_serverless_cache_snapshot`
+* **New List Resource:** `awscc_glue_classifier`
+* **New List Resource:** `awscc_glue_custom_entity_type`
+* **New List Resource:** `awscc_glue_data_quality_ruleset`
+* **New List Resource:** `awscc_glue_security_configuration`
+* **New List Resource:** `awscc_iot_job`
+* **New List Resource:** `awscc_mediatailor_function`
+* **New List Resource:** `awscc_personalize_event_tracker`
+* **New List Resource:** `awscc_sagemaker_artifact`
+* **New List Resource:** `awscc_sagemaker_human_task_ui`
+* **New List Resource:** `awscc_sagemaker_workforce`
+* **New List Resource:** `awscc_serverlessrepo_application`
+* **New List Resource:** `awscc_ssm_cloud_connector`
+* **New List Resource:** `awscc_wickr_network`
+* **New Resource:** `awscc_accessanalyzer_archive_rule`
+* **New Resource:** `awscc_apigatewayv2_portal_product`
+* **New Resource:** `awscc_appconfig_experiment_definition`
+* **New Resource:** `awscc_bedrockagentcore_capacity_provider`
+* **New Resource:** `awscc_bedrockagentcore_gateway_rate_limit`
+* **New Resource:** `awscc_bedrockagentcore_gateway_rule`
+* **New Resource:** `awscc_cloudhsm_cluster`
+* **New Resource:** `awscc_dataexchange_data_set`
+* **New Resource:** `awscc_elasticache_serverless_cache_snapshot`
+* **New Resource:** `awscc_glue_classifier`
+* **New Resource:** `awscc_glue_custom_entity_type`
+* **New Resource:** `awscc_glue_data_quality_ruleset`
+* **New Resource:** `awscc_glue_security_configuration`
+* **New Resource:** `awscc_glue_table_optimizer`
+* **New Resource:** `awscc_iot_job`
+* **New Resource:** `awscc_mediatailor_function`
+* **New Resource:** `awscc_opensearch_data_source`
+* **New Resource:** `awscc_personalize_event_tracker`
+* **New Resource:** `awscc_rekognition_dataset`
+* **New Resource:** `awscc_sagemaker_artifact`
+* **New Resource:** `awscc_sagemaker_human_task_ui`
+* **New Resource:** `awscc_sagemaker_workforce`
+* **New Resource:** `awscc_securityagent_artifact`
+* **New Resource:** `awscc_serverlessrepo_application`
+* **New Resource:** `awscc_ssm_cloud_connector`
+* **New Resource:** `awscc_transfer_host_key`
+* **New Resource:** `awscc_wickr_network`
+
+## 1.96.0 (August 6, 2026)
+
+BUG FIXES:
+
+* data-source/awscc_bedrockagentcore_gateway: Set correct schema type `protocol_type` attribute ([#3255](https://github.com/hashicorp/terraform-provider-awscc/pull/3255))
+* data-source/awscc_ses_mail_manager_ingress_point: Set correct schema type for `network_configuration.public_network_configuration.ip_type` attribute ([#3255](https://github.com/hashicorp/terraform-provider-awscc/pull/3255))
+* resource/awscc_bedrockagentcore_gateway: Set correct schema type `protocol_type` argument ([#3255](https://github.com/hashicorp/terraform-provider-awscc/pull/3255))
+* resource/awscc_ses_mail_manager_ingress_point: Set correct schema type for `network_configuration.public_network_configuration.ip_type` argument ([#3255](https://github.com/hashicorp/terraform-provider-awscc/pull/3255))
+
+FEATURES:
+
+* **New Data Source:** `awscc_bedrockagentcore_harness_endpoint`
+* **New Data Source:** `awscc_dms_endpoint`
+* **New Data Source:** `awscc_dms_endpoints`
+* **New Data Source:** `awscc_dms_event_subscription`
+* **New Data Source:** `awscc_dms_event_subscriptions`
+* **New Data Source:** `awscc_glue_workflow`
+* **New Data Source:** `awscc_glue_workflows`
+* **New Data Source:** `awscc_licensemanager_license_asset_rule_set`
+* **New Data Source:** `awscc_licensemanager_license_asset_rule_sets`
+* **New Data Source:** `awscc_mediaconvert_preset`
+* **New Data Source:** `awscc_mediaconvert_presets`
+* **New Data Source:** `awscc_quicksight_topic_v2`
+* **New Data Source:** `awscc_quicksight_topic_v2s`
+* **New Data Source:** `awscc_redshift_snapshot_schedule`
+* **New Data Source:** `awscc_redshift_snapshot_schedules`
+* **New Data Source:** `awscc_ssm_service_setting`
+* **New List Resource:** `awscc_dms_endpoint`
+* **New List Resource:** `awscc_dms_event_subscription`
+* **New List Resource:** `awscc_glue_workflow`
+* **New List Resource:** `awscc_licensemanager_license_asset_rule_set`
+* **New List Resource:** `awscc_mediaconvert_preset`
+* **New List Resource:** `awscc_quicksight_topic_v2`
+* **New List Resource:** `awscc_redshift_snapshot_schedule`
+* **New Resource:** `awscc_bedrockagentcore_harness_endpoint`
+* **New Resource:** `awscc_dms_endpoint`
+* **New Resource:** `awscc_dms_event_subscription`
+* **New Resource:** `awscc_glue_workflow`
+* **New Resource:** `awscc_licensemanager_license_asset_rule_set`
+* **New Resource:** `awscc_mediaconvert_preset`
+* **New Resource:** `awscc_quicksight_topic_v2`
+* **New Resource:** `awscc_redshift_snapshot_schedule`
+* **New Resource:** `awscc_ssm_service_setting`
+
+## 1.95.0 (July 30, 2026)
+
+FEATURES:
+
+* **New Data Source:** `awscc_backup_legal_hold`
+* **New Data Source:** `awscc_backup_legal_holds`
+* **New Data Source:** `awscc_certificatemanager_certificate`
+* **New Data Source:** `awscc_certificatemanager_certificates`
+* **New Data Source:** `awscc_ec2_transit_gateway_policy_table_entry`
+* **New Data Source:** `awscc_msk_channel`
+* **New Data Source:** `awscc_msk_channels`
+* **New Data Source:** `awscc_networkflowmonitor_monitor`
+* **New Data Source:** `awscc_networkflowmonitor_monitors`
+* **New Data Source:** `awscc_quicksight_agent`
+* **New Data Source:** `awscc_quicksight_space`
+* **New Data Source:** `awscc_scn_dataset`
+* **New Data Source:** `awscc_scn_namespace`
+* **New Data Source:** `awscc_servicediscovery_service`
+* **New Data Source:** `awscc_servicediscovery_services`
+* **New Data Source:** `awscc_ssm_ops_item`
+* **New Data Source:** `awscc_ssm_ops_items`
+* **New List Resource:** `awscc_backup_legal_hold`
+* **New List Resource:** `awscc_certificatemanager_certificate`
+* **New List Resource:** `awscc_msk_channel`
+* **New List Resource:** `awscc_networkflowmonitor_monitor`
+* **New List Resource:** `awscc_servicediscovery_service`
+* **New List Resource:** `awscc_ssm_ops_item`
+* **New Resource:** `awscc_backup_legal_hold`
+* **New Resource:** `awscc_certificatemanager_certificate`
+* **New Resource:** `awscc_ec2_transit_gateway_policy_table_entry`
+* **New Resource:** `awscc_msk_channel`
+* **New Resource:** `awscc_networkflowmonitor_monitor`
+* **New Resource:** `awscc_quicksight_agent`
+* **New Resource:** `awscc_quicksight_space`
+* **New Resource:** `awscc_scn_dataset`
+* **New Resource:** `awscc_scn_namespace`
+* **New Resource:** `awscc_servicediscovery_service`
+* **New Resource:** `awscc_ssm_ops_item`
+
+## 1.94.0 (July 22, 2026)
+
+FEATURES:
+
+* **New Data Source:** `awscc_auditmanager_assessment_framework`
+* **New Data Source:** `awscc_auditmanager_assessment_frameworks`
+* **New Data Source:** `awscc_bedrock_knowledge_base_policy`
+* **New Data Source:** `awscc_cloudformation_generated_template`
+* **New Data Source:** `awscc_cloudformation_generated_templates`
+* **New Data Source:** `awscc_dms_certificate`
+* **New Data Source:** `awscc_dms_certificates`
+* **New Data Source:** `awscc_docdb_event_subscription`
+* **New Data Source:** `awscc_docdb_event_subscriptions`
+* **New Data Source:** `awscc_ec2_transit_gateway_policy_table_association`
+* **New Data Source:** `awscc_glue_blueprint`
+* **New Data Source:** `awscc_glue_blueprints`
+* **New Data Source:** `awscc_glue_user_defined_function`
+* **New Data Source:** `awscc_healthlake_data_transformation_profile`
+* **New Data Source:** `awscc_quicksight_knowledge_base`
+* **New Data Source:** `awscc_quicksight_knowledge_bases`
+* **New Data Source:** `awscc_sagemaker_action`
+* **New Data Source:** `awscc_sagemaker_actions`
+* **New Data Source:** `awscc_sagemaker_context`
+* **New Data Source:** `awscc_sagemaker_contexts`
+* **New Data Source:** `awscc_sagemaker_experiment`
+* **New Data Source:** `awscc_sagemaker_experiment_trial_component`
+* **New Data Source:** `awscc_sagemaker_experiment_trial_components`
+* **New Data Source:** `awscc_sagemaker_experiments`
+* **New Data Source:** `awscc_sagemaker_trial_component`
+* **New Data Source:** `awscc_sagemaker_trial_components`
+* **New Data Source:** `awscc_smsvoice_registration`
+* **New Data Source:** `awscc_smsvoice_registrations`
+* **New Data Source:** `awscc_storagegateway_tape_pool`
+* **New Data Source:** `awscc_storagegateway_tape_pools`
+* **New Data Source:** `awscc_transcribe_vocabulary_filter`
+* **New Data Source:** `awscc_transcribe_vocabulary_filters`
+* **New Data Source:** `awscc_wellarchitected_lens`
+* **New Data Source:** `awscc_wellarchitected_lenses`
+* **New Data Source:** `awscc_wellarchitected_profile`
+* **New Data Source:** `awscc_wellarchitected_profiles`
+* **New Data Source:** `awscc_wellarchitected_review_template`
+* **New Data Source:** `awscc_wellarchitected_review_templates`
+* **New Data Source:** `awscc_workspaces_workspace_ip_group`
+* **New Data Source:** `awscc_workspaces_workspace_ip_groups`
+* **New List Resource:** `awscc_auditmanager_assessment_framework`
+* **New List Resource:** `awscc_cloudformation_generated_template`
+* **New List Resource:** `awscc_dms_certificate`
+* **New List Resource:** `awscc_docdb_event_subscription`
+* **New List Resource:** `awscc_glue_blueprint`
+* **New List Resource:** `awscc_quicksight_knowledge_base`
+* **New List Resource:** `awscc_sagemaker_action`
+* **New List Resource:** `awscc_sagemaker_context`
+* **New List Resource:** `awscc_sagemaker_experiment`
+* **New List Resource:** `awscc_sagemaker_experiment_trial_component`
+* **New List Resource:** `awscc_sagemaker_trial_component`
+* **New List Resource:** `awscc_smsvoice_registration`
+* **New List Resource:** `awscc_storagegateway_tape_pool`
+* **New List Resource:** `awscc_transcribe_vocabulary_filter`
+* **New List Resource:** `awscc_wellarchitected_lens`
+* **New List Resource:** `awscc_wellarchitected_profile`
+* **New List Resource:** `awscc_wellarchitected_review_template`
+* **New List Resource:** `awscc_workspaces_workspace_ip_group`
+* **New Resource:** `awscc_auditmanager_assessment_framework`
+* **New Resource:** `awscc_bedrock_knowledge_base_policy`
+* **New Resource:** `awscc_cloudformation_generated_template`
+* **New Resource:** `awscc_dms_certificate`
+* **New Resource:** `awscc_docdb_event_subscription`
+* **New Resource:** `awscc_ec2_transit_gateway_policy_table_association`
+* **New Resource:** `awscc_glue_blueprint`
+* **New Resource:** `awscc_glue_user_defined_function`
+* **New Resource:** `awscc_healthlake_data_transformation_profile`
+* **New Resource:** `awscc_quicksight_knowledge_base`
+* **New Resource:** `awscc_sagemaker_action`
+* **New Resource:** `awscc_sagemaker_context`
+* **New Resource:** `awscc_sagemaker_experiment`
+* **New Resource:** `awscc_sagemaker_experiment_trial_component`
+* **New Resource:** `awscc_sagemaker_trial_component`
+* **New Resource:** `awscc_smsvoice_registration`
+* **New Resource:** `awscc_storagegateway_tape_pool`
+* **New Resource:** `awscc_transcribe_vocabulary_filter`
+* **New Resource:** `awscc_wellarchitected_lens`
+* **New Resource:** `awscc_wellarchitected_profile`
+* **New Resource:** `awscc_wellarchitected_review_template`
+* **New Resource:** `awscc_workspaces_workspace_ip_group`
 
 ## 1.93.0 (July 15, 2026)
 

@@ -34,15 +34,31 @@
   },
   "definitions": {
     "ConnectorConfiguration": {
-      "description": "The configuration for the connector. Specify the third-party cloud provider configuration.",
+      "description": "The configuration for the connector. Specify exactly one third-party cloud provider configuration: Azure or Gcp.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
         "Azure": {
           "description": "The configuration for connecting to Microsoft Azure.",
           "$ref": "#/definitions/AzureConnectorConfiguration"
+        },
+        "Gcp": {
+          "description": "The configuration for connecting to Google Cloud.",
+          "$ref": "#/definitions/GcpConnectorConfiguration"
         }
-      }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "Azure"
+          ]
+        },
+        {
+          "required": [
+            "Gcp"
+          ]
+        }
+      ]
     },
     "AzureConnectorConfiguration": {
       "description": "Configuration for connecting to Microsoft Azure.",
@@ -65,6 +81,37 @@
       "required": [
         "TenantIdentifier",
         "ClientIdentifier"
+      ]
+    },
+    "GcpConnectorConfiguration": {
+      "description": "Configuration for connecting to Google Cloud.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "GcpOrganizationId": {
+          "description": "The ID of the Google Cloud organization that contains the connector's management project, which is the project of the service account in ServiceAccountEmail. Required if the management project belongs to an organization. A connector needs an organization ID to record an entire organization or more than one project. Omit it only if the management project doesn't belong to an organization. In that case, the connector can record only the management project.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "ServiceAccountEmail": {
+          "description": "The email address of the Google Cloud service account that AWS Config uses.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[a-z][a-z0-9\\-]*@[a-z][a-z0-9\\-]*[a-z0-9]\\.iam\\.gserviceaccount\\.com$"
+        },
+        "WorkloadIdentityPoolProvider": {
+          "description": "The full resource name of the workload identity pool provider that AWS Config uses to federate into Google Cloud.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^projects/[0-9]+/locations/global/workloadIdentityPools/[^/]+/providers/[^/]+$"
+        }
+      },
+      "required": [
+        "ServiceAccountEmail",
+        "WorkloadIdentityPoolProvider"
       ]
     },
     "Tag": {

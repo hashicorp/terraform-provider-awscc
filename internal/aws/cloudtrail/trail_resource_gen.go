@@ -178,7 +178,7 @@ func trailResource(ctx context.Context) (resource.Resource, error) {
 									Validators: []validator.Set{ /*START VALIDATORS*/
 										setvalidator.SizeAtLeast(1),
 										setvalidator.ValueStringsAre(
-											stringvalidator.LengthBetween(1, 2048),
+											stringvalidator.UTF8LengthBetween(1, 2048),
 											stringvalidator.RegexMatches(regexp.MustCompile("(.+)"), ""),
 										),
 									}, /*END VALIDATORS*/
@@ -195,7 +195,7 @@ func trailResource(ctx context.Context) (resource.Resource, error) {
 									Validators: []validator.Set{ /*START VALIDATORS*/
 										setvalidator.SizeAtLeast(1),
 										setvalidator.ValueStringsAre(
-											stringvalidator.LengthBetween(1, 2048),
+											stringvalidator.UTF8LengthBetween(1, 2048),
 											stringvalidator.RegexMatches(regexp.MustCompile("(.+)"), ""),
 										),
 									}, /*END VALIDATORS*/
@@ -209,7 +209,7 @@ func trailResource(ctx context.Context) (resource.Resource, error) {
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.String{ /*START VALIDATORS*/
-										stringvalidator.LengthBetween(1, 1000),
+										stringvalidator.UTF8LengthBetween(1, 1000),
 										stringvalidator.RegexMatches(regexp.MustCompile("([\\w|\\d|\\.|_]+)"), ""),
 										fwvalidators.NotNullString(),
 									}, /*END VALIDATORS*/
@@ -226,7 +226,7 @@ func trailResource(ctx context.Context) (resource.Resource, error) {
 									Validators: []validator.Set{ /*START VALIDATORS*/
 										setvalidator.SizeAtLeast(1),
 										setvalidator.ValueStringsAre(
-											stringvalidator.LengthBetween(1, 2048),
+											stringvalidator.UTF8LengthBetween(1, 2048),
 											stringvalidator.RegexMatches(regexp.MustCompile("(.+)"), ""),
 										),
 									}, /*END VALIDATORS*/
@@ -243,7 +243,7 @@ func trailResource(ctx context.Context) (resource.Resource, error) {
 									Validators: []validator.Set{ /*START VALIDATORS*/
 										setvalidator.SizeAtLeast(1),
 										setvalidator.ValueStringsAre(
-											stringvalidator.LengthBetween(1, 2048),
+											stringvalidator.UTF8LengthBetween(1, 2048),
 											stringvalidator.RegexMatches(regexp.MustCompile("(.+)"), ""),
 										),
 									}, /*END VALIDATORS*/
@@ -260,7 +260,7 @@ func trailResource(ctx context.Context) (resource.Resource, error) {
 									Validators: []validator.Set{ /*START VALIDATORS*/
 										setvalidator.SizeAtLeast(1),
 										setvalidator.ValueStringsAre(
-											stringvalidator.LengthBetween(1, 2048),
+											stringvalidator.UTF8LengthBetween(1, 2048),
 											stringvalidator.RegexMatches(regexp.MustCompile("(.+)"), ""),
 										),
 									}, /*END VALIDATORS*/
@@ -277,7 +277,7 @@ func trailResource(ctx context.Context) (resource.Resource, error) {
 									Validators: []validator.Set{ /*START VALIDATORS*/
 										setvalidator.SizeAtLeast(1),
 										setvalidator.ValueStringsAre(
-											stringvalidator.LengthBetween(1, 2048),
+											stringvalidator.UTF8LengthBetween(1, 2048),
 											stringvalidator.RegexMatches(regexp.MustCompile("(.+)"), ""),
 										),
 									}, /*END VALIDATORS*/
@@ -304,7 +304,7 @@ func trailResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 1000),
+							stringvalidator.UTF8LengthBetween(1, 1000),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 							stringplanmodifier.UseStateForUnknown(),
@@ -767,6 +767,21 @@ func trailResource(ctx context.Context) (resource.Resource, error) {
 				stringplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
+		// Property: RecursiveLogging
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "Specifies whether recursive logging is enabled for the trail. When set to false, CloudTrail will suppress recursive delivery events (such as PutObject events generated when CloudTrail delivers log files to the trail S3 bucket). The default is true.",
+		//	  "type": "boolean"
+		//	}
+		"recursive_logging": schema.BoolAttribute{ /*START ATTRIBUTE*/
+			Description: "Specifies whether recursive logging is enabled for the trail. When set to false, CloudTrail will suppress recursive delivery events (such as PutObject events generated when CloudTrail delivers log files to the trail S3 bucket). The default is true.",
+			Optional:    true,
+			Computed:    true,
+			PlanModifiers: []planmodifier.Bool{ /*START PLAN MODIFIERS*/
+				boolplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
 		// Property: S3BucketName
 		// CloudFormation resource type schema:
 		//
@@ -791,7 +806,7 @@ func trailResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(200),
+				stringvalidator.UTF8LengthAtMost(200),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -822,7 +837,7 @@ func trailResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(256),
+				stringvalidator.UTF8LengthAtMost(256),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -904,7 +919,7 @@ func trailResource(ctx context.Context) (resource.Resource, error) {
 			Optional: true,
 			Computed: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(3, 128),
+				stringvalidator.UTF8LengthBetween(3, 128),
 				stringvalidator.RegexMatches(regexp.MustCompile("(^[a-zA-Z0-9]$)|(^[a-zA-Z0-9]([a-zA-Z0-9\\._-])*[a-zA-Z0-9]$)"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -969,6 +984,7 @@ func trailResource(ctx context.Context) (resource.Resource, error) {
 		"not_equals":                       "NotEquals",
 		"not_starts_with":                  "NotStartsWith",
 		"read_write_type":                  "ReadWriteType",
+		"recursive_logging":                "RecursiveLogging",
 		"s3_bucket_name":                   "S3BucketName",
 		"s3_key_prefix":                    "S3KeyPrefix",
 		"sns_topic_arn":                    "SnsTopicArn",

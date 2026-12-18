@@ -1,0 +1,1 @@
+$ terraform import awscc_elasticloadbalancingproxy_certificate_association.example "arn"

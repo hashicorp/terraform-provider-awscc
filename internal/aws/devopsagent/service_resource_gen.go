@@ -115,6 +115,59 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//	      ],
 		//	      "type": "object"
 		//	    },
+		//	    "GitHub": {
+		//	      "additionalProperties": false,
+		//	      "description": "GitHub service details returned after registration",
+		//	      "properties": {
+		//	        "AppVariant": {
+		//	          "description": "The GitHub App variant the service was registered with",
+		//	          "enum": [
+		//	            "READ_ONLY",
+		//	            "READ_WRITE",
+		//	            "CUSTOM_APP"
+		//	          ],
+		//	          "type": "string"
+		//	        },
+		//	        "AuthMode": {
+		//	          "description": "How the service authenticates against the GitHub API: app after AppVerification, pat after DirectAccess",
+		//	          "enum": [
+		//	            "app",
+		//	            "pat"
+		//	          ],
+		//	          "type": "string"
+		//	        },
+		//	        "HostingType": {
+		//	          "description": "The GitHub hosting type the service was registered with",
+		//	          "enum": [
+		//	            "SAAS",
+		//	            "SELF_MANAGED",
+		//	            "DEDICATED"
+		//	          ],
+		//	          "type": "string"
+		//	        },
+		//	        "Owner": {
+		//	          "description": "The GitHub repository owner name derived from the token",
+		//	          "type": "string"
+		//	        },
+		//	        "OwnerType": {
+		//	          "description": "Type of repository owner",
+		//	          "enum": [
+		//	            "organization",
+		//	            "user"
+		//	          ],
+		//	          "type": "string"
+		//	        },
+		//	        "TargetUrl": {
+		//	          "description": "GitHub instance URL (absent for github.com)",
+		//	          "type": "string"
+		//	        }
+		//	      },
+		//	      "required": [
+		//	        "Owner",
+		//	        "OwnerType"
+		//	      ],
+		//	      "type": "object"
+		//	    },
 		//	    "GitLab": {
 		//	      "additionalProperties": false,
 		//	      "description": "GitLab service details returned after registration",
@@ -401,6 +454,43 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 					Description: "Dynatrace service details returned after registration",
 					Computed:    true,
 				}, /*END ATTRIBUTE*/
+				// Property: GitHub
+				"git_hub": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: AppVariant
+						"app_variant": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "The GitHub App variant the service was registered with",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+						// Property: AuthMode
+						"auth_mode": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "How the service authenticates against the GitHub API: app after AppVerification, pat after DirectAccess",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+						// Property: HostingType
+						"hosting_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "The GitHub hosting type the service was registered with",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+						// Property: Owner
+						"owner": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "The GitHub repository owner name derived from the token",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+						// Property: OwnerType
+						"owner_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "Type of repository owner",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+						// Property: TargetUrl
+						"target_url": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "GitHub instance URL (absent for github.com)",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "GitHub service details returned after registration",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
 				// Property: GitLab
 				"git_lab": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
@@ -631,6 +721,30 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 				stringplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
+		// Property: ExchangeUrlPrivateConnectionName
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The name of the private connection to use for OAuth token exchange requests only. Cannot be specified when PrivateConnectionName is provided.",
+		//	  "maxLength": 30,
+		//	  "minLength": 3,
+		//	  "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
+		//	  "type": "string"
+		//	}
+		"exchange_url_private_connection_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The name of the private connection to use for OAuth token exchange requests only. Cannot be specified when PrivateConnectionName is provided.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.String{ /*START VALIDATORS*/
+				stringvalidator.UTF8LengthBetween(3, 30),
+				stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"), ""),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+				stringplanmodifier.RequiresReplaceIfConfigured(),
+			}, /*END PLAN MODIFIERS*/
+			// ExchangeUrlPrivateConnectionName is a write-only property.
+		}, /*END ATTRIBUTE*/
 		// Property: KmsKeyArn
 		// CloudFormation resource type schema:
 		//
@@ -645,7 +759,52 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 2048),
+				stringvalidator.UTF8LengthBetween(1, 2048),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+				stringplanmodifier.RequiresReplaceIfConfigured(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: Name
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The display name for the service registration.",
+		//	  "maxLength": 255,
+		//	  "minLength": 1,
+		//	  "pattern": "^[\\p{L}\\p{N} _-]+$",
+		//	  "type": "string"
+		//	}
+		"name": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The display name for the service registration.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.String{ /*START VALIDATORS*/
+				stringvalidator.UTF8LengthBetween(1, 255),
+				stringvalidator.RegexMatches(regexp.MustCompile("^[\\p{L}\\p{N} _-]+$"), ""),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: PrivateConnectionName
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The name of the private connection to use for VPC connectivity.",
+		//	  "maxLength": 30,
+		//	  "minLength": 3,
+		//	  "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
+		//	  "type": "string"
+		//	}
+		"private_connection_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The name of the private connection to use for VPC connectivity.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.String{ /*START VALIDATORS*/
+				stringvalidator.UTF8LengthBetween(3, 30),
+				stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -742,6 +901,84 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//	      ],
 		//	      "type": "object"
 		//	    },
+		//	    "GitHub": {
+		//	      "description": "GitHub personal access token (PAT) service configuration. Exactly one of AppVerification or DirectAccess selects how the token is used",
+		//	      "properties": {
+		//	        "AppVerification": {
+		//	          "additionalProperties": false,
+		//	          "description": "The token verifies an existing DevOps Agent GitHub App installation on github.com and is then discarded. Not supported for GitHub Enterprise Server",
+		//	          "properties": {
+		//	            "AppVariant": {
+		//	              "description": "Permission variant of the DevOps Agent GitHub App that must already be installed on the organization or account",
+		//	              "enum": [
+		//	                "READ_ONLY",
+		//	                "READ_WRITE",
+		//	                "CUSTOM_APP"
+		//	              ],
+		//	              "type": "string"
+		//	            },
+		//	            "OrganizationName": {
+		//	              "description": "GitHub organization to scope the service to. The token must be an active member of the organization and only that organization's repositories are accessible. Omit to register the token's own user account",
+		//	              "maxLength": 39,
+		//	              "minLength": 1,
+		//	              "pattern": "^[a-zA-Z0-9](?:-?[a-zA-Z0-9])*$",
+		//	              "type": "string"
+		//	            },
+		//	            "TargetUrl": {
+		//	              "description": "GitHub instance URL. Omit for github.com. Provide the instance host for GitHub Enterprise Server or GitHub Enterprise Cloud with data residency (e.g. https://github.example.com)",
+		//	              "maxLength": 2048,
+		//	              "minLength": 1,
+		//	              "pattern": "^https://[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?(?::[0-9]{1,5})?/?$",
+		//	              "type": "string"
+		//	            },
+		//	            "TokenValue": {
+		//	              "description": "GitHub personal access token (PAT) value. Accepts classic PATs (ghp_...), fine-grained PATs (github_pat_...), and GitHub Enterprise Server token formats",
+		//	              "maxLength": 512,
+		//	              "minLength": 1,
+		//	              "pattern": "^[A-Za-z0-9_]+$",
+		//	              "type": "string"
+		//	            }
+		//	          },
+		//	          "required": [
+		//	            "TokenValue",
+		//	            "AppVariant"
+		//	          ],
+		//	          "type": "object"
+		//	        },
+		//	        "DirectAccess": {
+		//	          "additionalProperties": false,
+		//	          "description": "The token is stored and used as the long-lived credential for GitHub API access",
+		//	          "properties": {
+		//	            "OrganizationName": {
+		//	              "description": "GitHub organization to scope the service to. The token must be an active member of the organization and only that organization's repositories are accessible. Omit to register the token's own user account",
+		//	              "maxLength": 39,
+		//	              "minLength": 1,
+		//	              "pattern": "^[a-zA-Z0-9](?:-?[a-zA-Z0-9])*$",
+		//	              "type": "string"
+		//	            },
+		//	            "TargetUrl": {
+		//	              "description": "GitHub instance URL. Omit for github.com. Provide the instance host for GitHub Enterprise Server or GitHub Enterprise Cloud with data residency (e.g. https://github.example.com)",
+		//	              "maxLength": 2048,
+		//	              "minLength": 1,
+		//	              "pattern": "^https://[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?(?::[0-9]{1,5})?/?$",
+		//	              "type": "string"
+		//	            },
+		//	            "TokenValue": {
+		//	              "description": "GitHub personal access token (PAT) value. Accepts classic PATs (ghp_...), fine-grained PATs (github_pat_...), and GitHub Enterprise Server token formats",
+		//	              "maxLength": 512,
+		//	              "minLength": 1,
+		//	              "pattern": "^[A-Za-z0-9_]+$",
+		//	              "type": "string"
+		//	            }
+		//	          },
+		//	          "required": [
+		//	            "TokenValue"
+		//	          ],
+		//	          "type": "object"
+		//	        }
+		//	      },
+		//	      "type": "object"
+		//	    },
 		//	    "GitLab": {
 		//	      "additionalProperties": false,
 		//	      "description": "GitLab service configuration",
@@ -765,7 +1002,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//	        },
 		//	        "TokenValue": {
 		//	          "description": "GitLab access token value",
-		//	          "pattern": "^glpat-[a-zA-Z0-9._-]+$",
+		//	          "pattern": "^[a-zA-Z0-9._-]+$",
 		//	          "type": "string"
 		//	        }
 		//	      },
@@ -807,6 +1044,33 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//	                "ApiKeyName",
 		//	                "ApiKeyValue",
 		//	                "ApiKeyHeader"
+		//	              ],
+		//	              "type": "object"
+		//	            },
+		//	            "BearerToken": {
+		//	              "additionalProperties": false,
+		//	              "description": "Bearer token authentication details",
+		//	              "properties": {
+		//	                "AuthorizationHeader": {
+		//	                  "default": "Authorization",
+		//	                  "description": "HTTP header name to send the bearer token",
+		//	                  "pattern": "^[a-zA-Z0-9-]+$",
+		//	                  "type": "string"
+		//	                },
+		//	                "TokenName": {
+		//	                  "description": "User friendly bearer token name",
+		//	                  "pattern": "^[a-zA-Z0-9_\\s-]+$",
+		//	                  "type": "string"
+		//	                },
+		//	                "TokenValue": {
+		//	                  "description": "Bearer token value",
+		//	                  "pattern": "^[\\S]+$",
+		//	                  "type": "string"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "TokenName",
+		//	                "TokenValue"
 		//	              ],
 		//	              "type": "object"
 		//	            },
@@ -1039,8 +1303,8 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//	              "type": "string"
 		//	            },
 		//	            "RoleArn": {
-		//	              "description": "Deprecated - use McpRoleArn instead. IAM role ARN to assume for SigV4 signing",
-		//	              "pattern": "^arn:aws:iam::\\d{12}:role/[a-zA-Z0-9+=,.@_/-]+$",
+		//	              "description": "Deprecated - use McpRoleArn instead. IAM role ARN to assume for SigV4 signing. Set to an empty string to remove a previously configured role and make the server role-less (cross-account).",
+		//	              "pattern": "^$|^arn:aws:iam::\\d{12}:role/[a-zA-Z0-9+=,.@_/-]+$",
 		//	              "type": "string"
 		//	            },
 		//	            "Service": {
@@ -1399,6 +1663,137 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 						objectplanmodifier.RequiresReplaceIfConfigured(),
 					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
+				// Property: GitHub
+				"git_hub": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: AppVerification
+						"app_verification": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: AppVariant
+								"app_variant": schema.StringAttribute{ /*START ATTRIBUTE*/
+									Description: "Permission variant of the DevOps Agent GitHub App that must already be installed on the organization or account",
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.String{ /*START VALIDATORS*/
+										stringvalidator.OneOf(
+											"READ_ONLY",
+											"READ_WRITE",
+											"CUSTOM_APP",
+										),
+										fwvalidators.NotNullString(),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+										stringplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: OrganizationName
+								"organization_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+									Description: "GitHub organization to scope the service to. The token must be an active member of the organization and only that organization's repositories are accessible. Omit to register the token's own user account",
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.String{ /*START VALIDATORS*/
+										stringvalidator.UTF8LengthBetween(1, 39),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9](?:-?[a-zA-Z0-9])*$"), ""),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+										stringplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: TargetUrl
+								"target_url": schema.StringAttribute{ /*START ATTRIBUTE*/
+									Description: "GitHub instance URL. Omit for github.com. Provide the instance host for GitHub Enterprise Server or GitHub Enterprise Cloud with data residency (e.g. https://github.example.com)",
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.String{ /*START VALIDATORS*/
+										stringvalidator.UTF8LengthBetween(1, 2048),
+										stringvalidator.RegexMatches(regexp.MustCompile("^https://[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?(?::[0-9]{1,5})?/?$"), ""),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+										stringplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: TokenValue
+								"token_value": schema.StringAttribute{ /*START ATTRIBUTE*/
+									Description: "GitHub personal access token (PAT) value. Accepts classic PATs (ghp_...), fine-grained PATs (github_pat_...), and GitHub Enterprise Server token formats",
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.String{ /*START VALIDATORS*/
+										stringvalidator.UTF8LengthBetween(1, 512),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[A-Za-z0-9_]+$"), ""),
+										fwvalidators.NotNullString(),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+										stringplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "The token verifies an existing DevOps Agent GitHub App installation on github.com and is then discarded. Not supported for GitHub Enterprise Server",
+							Optional:    true,
+							Computed:    true,
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: DirectAccess
+						"direct_access": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: OrganizationName
+								"organization_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+									Description: "GitHub organization to scope the service to. The token must be an active member of the organization and only that organization's repositories are accessible. Omit to register the token's own user account",
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.String{ /*START VALIDATORS*/
+										stringvalidator.UTF8LengthBetween(1, 39),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9](?:-?[a-zA-Z0-9])*$"), ""),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+										stringplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: TargetUrl
+								"target_url": schema.StringAttribute{ /*START ATTRIBUTE*/
+									Description: "GitHub instance URL. Omit for github.com. Provide the instance host for GitHub Enterprise Server or GitHub Enterprise Cloud with data residency (e.g. https://github.example.com)",
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.String{ /*START VALIDATORS*/
+										stringvalidator.UTF8LengthBetween(1, 2048),
+										stringvalidator.RegexMatches(regexp.MustCompile("^https://[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?(?::[0-9]{1,5})?/?$"), ""),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+										stringplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: TokenValue
+								"token_value": schema.StringAttribute{ /*START ATTRIBUTE*/
+									Description: "GitHub personal access token (PAT) value. Accepts classic PATs (ghp_...), fine-grained PATs (github_pat_...), and GitHub Enterprise Server token formats",
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.String{ /*START VALIDATORS*/
+										stringvalidator.UTF8LengthBetween(1, 512),
+										stringvalidator.RegexMatches(regexp.MustCompile("^[A-Za-z0-9_]+$"), ""),
+										fwvalidators.NotNullString(),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+										stringplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "The token is stored and used as the long-lived credential for GitHub API access",
+							Optional:    true,
+							Computed:    true,
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "GitHub personal access token (PAT) service configuration. Exactly one of AppVerification or DirectAccess selects how the token is used",
+					Optional:    true,
+					Computed:    true,
+					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+						objectplanmodifier.UseStateForUnknown(),
+						objectplanmodifier.RequiresReplaceIfConfigured(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
 				// Property: GitLab
 				"git_lab": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
@@ -1446,7 +1841,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 							Optional:    true,
 							Computed:    true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.RegexMatches(regexp.MustCompile("^glpat-[a-zA-Z0-9._-]+$"), ""),
+								stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9._-]+$"), ""),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1459,7 +1854,6 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 					Computed:    true,
 					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
 						objectplanmodifier.UseStateForUnknown(),
-						objectplanmodifier.RequiresReplaceIfConfigured(),
 					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
 				// Property: MCPServer
@@ -1512,6 +1906,56 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 										}, /*END ATTRIBUTE*/
 									}, /*END SCHEMA*/
 									Description: "API key authentication details",
+									Optional:    true,
+									Computed:    true,
+									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+										objectplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: BearerToken
+								"bearer_token": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: AuthorizationHeader
+										"authorization_header": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "HTTP header name to send the bearer token",
+											Optional:    true,
+											Computed:    true,
+											Default:     stringdefault.StaticString("Authorization"),
+											Validators: []validator.String{ /*START VALIDATORS*/
+												stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9-]+$"), ""),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: TokenName
+										"token_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "User friendly bearer token name",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9_\\s-]+$"), ""),
+												fwvalidators.NotNullString(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: TokenValue
+										"token_value": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "Bearer token value",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												stringvalidator.RegexMatches(regexp.MustCompile("^[\\S]+$"), ""),
+												fwvalidators.NotNullString(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "Bearer token authentication details",
 									Optional:    true,
 									Computed:    true,
 									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
@@ -1612,7 +2056,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 							Optional:    true,
 							Computed:    true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthAtMost(500),
+								stringvalidator.UTF8LengthAtMost(500),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 								stringplanmodifier.UseStateForUnknown(),
@@ -1650,7 +2094,6 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 					Computed:    true,
 					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
 						objectplanmodifier.UseStateForUnknown(),
-						objectplanmodifier.RequiresReplaceIfConfigured(),
 					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
 				// Property: MCPServerGrafana
@@ -1726,7 +2169,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 							Optional:    true,
 							Computed:    true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthAtMost(500),
+								stringvalidator.UTF8LengthAtMost(500),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 								stringplanmodifier.UseStateForUnknown(),
@@ -1764,7 +2207,6 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 					Computed:    true,
 					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
 						objectplanmodifier.UseStateForUnknown(),
-						objectplanmodifier.RequiresReplaceIfConfigured(),
 					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
 				// Property: MCPServerNewRelic
@@ -1891,7 +2333,6 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 					Computed:    true,
 					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
 						objectplanmodifier.UseStateForUnknown(),
-						objectplanmodifier.RequiresReplaceIfConfigured(),
 					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
 				// Property: MCPServerSigV4
@@ -1938,11 +2379,11 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 								}, /*END ATTRIBUTE*/
 								// Property: RoleArn
 								"role_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
-									Description: "Deprecated - use McpRoleArn instead. IAM role ARN to assume for SigV4 signing",
+									Description: "Deprecated - use McpRoleArn instead. IAM role ARN to assume for SigV4 signing. Set to an empty string to remove a previously configured role and make the server role-less (cross-account).",
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.String{ /*START VALIDATORS*/
-										stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws:iam::\\d{12}:role/[a-zA-Z0-9+=,.@_/-]+$"), ""),
+										stringvalidator.RegexMatches(regexp.MustCompile("^$|^arn:aws:iam::\\d{12}:role/[a-zA-Z0-9+=,.@_/-]+$"), ""),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 										stringplanmodifier.UseStateForUnknown(),
@@ -1954,7 +2395,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.String{ /*START VALIDATORS*/
-										stringvalidator.LengthBetween(1, 100),
+										stringvalidator.UTF8LengthBetween(1, 100),
 										fwvalidators.NotNullString(),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1978,7 +2419,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 							Optional:    true,
 							Computed:    true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthAtMost(500),
+								stringvalidator.UTF8LengthAtMost(500),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 								stringplanmodifier.UseStateForUnknown(),
@@ -2091,7 +2532,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 							Optional:    true,
 							Computed:    true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthAtMost(500),
+								stringvalidator.UTF8LengthAtMost(500),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 								stringplanmodifier.UseStateForUnknown(),
@@ -2351,6 +2792,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//	    "mcpserversplunk",
 		//	    "mcpservernewrelic",
 		//	    "gitlab",
+		//	    "github",
 		//	    "servicenow",
 		//	    "pagerduty",
 		//	    "azureidentity",
@@ -2369,6 +2811,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 					"mcpserversplunk",
 					"mcpservernewrelic",
 					"gitlab",
+					"github",
 					"servicenow",
 					"pagerduty",
 					"azureidentity",
@@ -2421,7 +2864,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -2434,7 +2877,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 256),
+							stringvalidator.UTF8LengthBetween(0, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -2449,6 +2892,30 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 			PlanModifiers: []planmodifier.Set{ /*START PLAN MODIFIERS*/
 				setplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: TargetUrlPrivateConnectionName
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The name of the private connection to use for API calls (target URL) only. Cannot be specified when PrivateConnectionName is provided.",
+		//	  "maxLength": 30,
+		//	  "minLength": 3,
+		//	  "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
+		//	  "type": "string"
+		//	}
+		"target_url_private_connection_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The name of the private connection to use for API calls (target URL) only. Cannot be specified when PrivateConnectionName is provided.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.String{ /*START VALIDATORS*/
+				stringvalidator.UTF8LengthBetween(3, 30),
+				stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"), ""),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+				stringplanmodifier.RequiresReplaceIfConfigured(),
+			}, /*END PLAN MODIFIERS*/
+			// TargetUrlPrivateConnectionName is a write-only property.
 		}, /*END ATTRIBUTE*/
 	} /*END SCHEMA*/
 
@@ -2479,67 +2946,81 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		})
 
 	opts = opts.WithAttributeNameMap(map[string]string{
-		"accessible_resources":         "AccessibleResources",
-		"account_id":                   "AccountId",
-		"account_urn":                  "AccountUrn",
-		"additional_service_details":   "AdditionalServiceDetails",
-		"alert_policy_ids":             "AlertPolicyIds",
-		"api_key":                      "ApiKey",
-		"api_key_header":               "ApiKeyHeader",
-		"api_key_name":                 "ApiKeyName",
-		"api_key_value":                "ApiKeyValue",
-		"application_ids":              "ApplicationIds",
-		"arn":                          "Arn",
-		"authorization_config":         "AuthorizationConfig",
-		"authorization_header":         "AuthorizationHeader",
-		"authorization_method":         "AuthorizationMethod",
-		"azure_identity":               "AzureIdentity",
-		"bearer_token":                 "BearerToken",
-		"client_id":                    "ClientId",
-		"client_name":                  "ClientName",
-		"client_secret":                "ClientSecret",
-		"custom_headers":               "CustomHeaders",
-		"description":                  "Description",
-		"dynatrace":                    "Dynatrace",
-		"endpoint":                     "Endpoint",
-		"entity_guids":                 "EntityGuids",
-		"exchange_parameters":          "ExchangeParameters",
-		"exchange_url":                 "ExchangeUrl",
-		"git_lab":                      "GitLab",
-		"group_id":                     "GroupId",
-		"instance_url":                 "InstanceUrl",
-		"key":                          "Key",
-		"kms_key_arn":                  "KmsKeyArn",
-		"mcp_role_arn":                 "McpRoleArn",
-		"mcp_server":                   "MCPServer",
-		"mcp_server_grafana":           "MCPServerGrafana",
-		"mcp_server_new_relic":         "MCPServerNewRelic",
-		"mcp_server_sig_v4":            "MCPServerSigV4",
-		"mcp_server_splunk":            "MCPServerSplunk",
-		"name":                         "Name",
-		"o_auth_client_credentials":    "OAuthClientCredentials",
-		"pager_duty":                   "PagerDuty",
-		"region":                       "Region",
-		"role_arn":                     "RoleArn",
-		"scopes":                       "Scopes",
-		"service":                      "Service",
-		"service_details":              "ServiceDetails",
-		"service_id":                   "ServiceId",
-		"service_now":                  "ServiceNow",
-		"service_type":                 "ServiceType",
-		"tags":                         "Tags",
-		"target_url":                   "TargetUrl",
-		"tenant_id":                    "TenantId",
-		"token_name":                   "TokenName",
-		"token_type":                   "TokenType",
-		"token_value":                  "TokenValue",
-		"value":                        "Value",
-		"web_identity_role_arn":        "WebIdentityRoleArn",
-		"web_identity_token_audiences": "WebIdentityTokenAudiences",
+		"accessible_resources":                 "AccessibleResources",
+		"account_id":                           "AccountId",
+		"account_urn":                          "AccountUrn",
+		"additional_service_details":           "AdditionalServiceDetails",
+		"alert_policy_ids":                     "AlertPolicyIds",
+		"api_key":                              "ApiKey",
+		"api_key_header":                       "ApiKeyHeader",
+		"api_key_name":                         "ApiKeyName",
+		"api_key_value":                        "ApiKeyValue",
+		"app_variant":                          "AppVariant",
+		"app_verification":                     "AppVerification",
+		"application_ids":                      "ApplicationIds",
+		"arn":                                  "Arn",
+		"auth_mode":                            "AuthMode",
+		"authorization_config":                 "AuthorizationConfig",
+		"authorization_header":                 "AuthorizationHeader",
+		"authorization_method":                 "AuthorizationMethod",
+		"azure_identity":                       "AzureIdentity",
+		"bearer_token":                         "BearerToken",
+		"client_id":                            "ClientId",
+		"client_name":                          "ClientName",
+		"client_secret":                        "ClientSecret",
+		"custom_headers":                       "CustomHeaders",
+		"description":                          "Description",
+		"direct_access":                        "DirectAccess",
+		"dynatrace":                            "Dynatrace",
+		"endpoint":                             "Endpoint",
+		"entity_guids":                         "EntityGuids",
+		"exchange_parameters":                  "ExchangeParameters",
+		"exchange_url":                         "ExchangeUrl",
+		"exchange_url_private_connection_name": "ExchangeUrlPrivateConnectionName",
+		"git_hub":                              "GitHub",
+		"git_lab":                              "GitLab",
+		"group_id":                             "GroupId",
+		"hosting_type":                         "HostingType",
+		"instance_url":                         "InstanceUrl",
+		"key":                                  "Key",
+		"kms_key_arn":                          "KmsKeyArn",
+		"mcp_role_arn":                         "McpRoleArn",
+		"mcp_server":                           "MCPServer",
+		"mcp_server_grafana":                   "MCPServerGrafana",
+		"mcp_server_new_relic":                 "MCPServerNewRelic",
+		"mcp_server_sig_v4":                    "MCPServerSigV4",
+		"mcp_server_splunk":                    "MCPServerSplunk",
+		"name":                                 "Name",
+		"o_auth_client_credentials":            "OAuthClientCredentials",
+		"organization_name":                    "OrganizationName",
+		"owner":                                "Owner",
+		"owner_type":                           "OwnerType",
+		"pager_duty":                           "PagerDuty",
+		"private_connection_name":              "PrivateConnectionName",
+		"region":                               "Region",
+		"role_arn":                             "RoleArn",
+		"scopes":                               "Scopes",
+		"service":                              "Service",
+		"service_details":                      "ServiceDetails",
+		"service_id":                           "ServiceId",
+		"service_now":                          "ServiceNow",
+		"service_type":                         "ServiceType",
+		"tags":                                 "Tags",
+		"target_url":                           "TargetUrl",
+		"target_url_private_connection_name":   "TargetUrlPrivateConnectionName",
+		"tenant_id":                            "TenantId",
+		"token_name":                           "TokenName",
+		"token_type":                           "TokenType",
+		"token_value":                          "TokenValue",
+		"value":                                "Value",
+		"web_identity_role_arn":                "WebIdentityRoleArn",
+		"web_identity_token_audiences":         "WebIdentityTokenAudiences",
 	})
 
 	opts = opts.WithWriteOnlyPropertyPaths([]string{
 		"/properties/ServiceDetails",
+		"/properties/TargetUrlPrivateConnectionName",
+		"/properties/ExchangeUrlPrivateConnectionName",
 	})
 	opts = opts.WithCreateTimeoutInMinutes(0).WithDeleteTimeoutInMinutes(0)
 

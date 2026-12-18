@@ -8,6 +8,13 @@
         "HTTP"
       ]
     },
+    "CommunicationMode": {
+      "type": "string",
+      "enum": [
+        "CLIENT_TALK_FIRST",
+        "SERVER_TALK_FIRST"
+      ]
+    },
     "DirectoryListingOptimization": {
       "type": "string",
       "description": "Indicates whether optimization to directory listing on S3 servers is used. Disabled by default for compatibility.",
@@ -127,6 +134,22 @@
         "AS2"
       ]
     },
+    "ProxyMode": {
+      "type": "string",
+      "enum": [
+        "PROXY_PROTOCOL_V2_ENFORCED",
+        "NONE"
+      ]
+    },
+    "ProxyConfig": {
+      "type": "object",
+      "properties": {
+        "SftpMode": {
+          "$ref": "#/definitions/ProxyMode"
+        }
+      },
+      "additionalProperties": false
+    },
     "ProtocolDetails": {
       "type": "object",
       "properties": {
@@ -148,6 +171,18 @@
             "$ref": "#/definitions/As2Transport"
           },
           "maxItems": 1,
+          "minItems": 1
+        },
+        "ProxyConfig": {
+          "$ref": "#/definitions/ProxyConfig"
+        },
+        "SftpPorts": {
+          "type": "array",
+          "insertionOrder": false,
+          "items": {
+            "$ref": "#/definitions/SftpPortWithOptions"
+          },
+          "maxItems": 3,
           "minItems": 1
         }
       },
@@ -177,6 +212,23 @@
         "PUBLIC_KEY_OR_PASSWORD",
         "PUBLIC_KEY_AND_PASSWORD"
       ]
+    },
+    "SftpPortWithOptions": {
+      "type": "object",
+      "properties": {
+        "SftpPort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "CommunicationMode": {
+          "$ref": "#/definitions/CommunicationMode"
+        }
+      },
+      "required": [
+        "SftpPort"
+      ],
+      "additionalProperties": false
     },
     "State": {
       "type": "string",
@@ -285,6 +337,10 @@
       "maxLength": 1600,
       "minLength": 0
     },
+    "CreateWithHostKey": {
+      "type": "boolean",
+      "description": "When this property is `true`, AWS Transfer Family will generate an initial host key for your server, making it immediately available to SFTP clients. When set to `false`, clients will not be able to establish an SFTP session until you import one or more host keys (see AWS::Transfer::HostKey). This property cannot be changed after resource creation. Default: `true`."
+    },
     "Domain": {
       "$ref": "#/definitions/Domain"
     },
@@ -381,6 +437,9 @@
     "/properties/As2ServiceManagedEgressIpAddresses",
     "/properties/ServerId",
     "/properties/State"
+  ],
+  "writeOnlyProperties": [
+    "/properties/CreateWithHostKey"
   ],
   "createOnlyProperties": [
     "/properties/Domain"
@@ -495,7 +554,8 @@
   "conditionalCreateOnlyProperties": [
     "/properties/EndpointDetails",
     "/properties/EndpointDetails/AddressAllocationIds",
-    "/properties/IpAddressType"
+    "/properties/IpAddressType",
+    "/properties/ProtocolDetails/SftpPorts"
   ],
   "sourceUrl": "https://github.com/aws-cloudformation/aws-cloudformation-resource-providers-transfer"
 }

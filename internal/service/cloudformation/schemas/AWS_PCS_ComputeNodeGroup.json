@@ -25,6 +25,7 @@
         "ec2:DescribeVpcs",
         "ec2:DescribeSubnets",
         "ec2:DescribeSecurityGroups",
+        "ec2:DescribeKeyPairs",
         "ec2:DescribeLaunchTemplates",
         "ec2:DescribeLaunchTemplateVersions",
         "ec2:DescribeInstanceTypes",
@@ -39,7 +40,7 @@
         "pcs:ListTagsForResource",
         "pcs:TagResource"
       ],
-      "timeoutInMinutes": 60
+      "timeoutInMinutes": 160
     },
     "update": {
       "permissions": [
@@ -47,6 +48,7 @@
         "ec2:DescribeVpcs",
         "ec2:DescribeSubnets",
         "ec2:DescribeSecurityGroups",
+        "ec2:DescribeKeyPairs",
         "ec2:DescribeLaunchTemplates",
         "ec2:DescribeLaunchTemplateVersions",
         "ec2:DescribeInstanceTypes",
@@ -62,7 +64,7 @@
         "pcs:TagResource",
         "pcs:UntagResource"
       ],
-      "timeoutInMinutes": 60
+      "timeoutInMinutes": 160
     },
     "list": {
       "permissions": [
@@ -101,7 +103,7 @@
         "pcs:TagResource",
         "pcs:UntagResource"
       ],
-      "timeoutInMinutes": 60
+      "timeoutInMinutes": 160
     }
   },
   "typeName": "AWS::PCS::ComputeNodeGroup",
@@ -122,6 +124,43 @@
     "/properties/Arn"
   ],
   "definitions": {
+    "NodeLifecycleStages": {
+      "description": "The ordered scripts to run at each compute node lifecycle stage.",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "NodeBootstrapped": {
+          "minItems": 1,
+          "maxItems": 20,
+          "description": "Scripts to run after the node is bootstrapped, once the PCS configuration phase completes and before slurmd starts.",
+          "insertionOrder": true,
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NodeLifecycleScript"
+          }
+        },
+        "NodeReady": {
+          "minItems": 1,
+          "maxItems": 20,
+          "description": "Scripts to execute when the node becomes ready (every boot).",
+          "insertionOrder": true,
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NodeLifecycleScript"
+          }
+        }
+      }
+    },
+    "GresCustomSetting": {
+      "patternProperties": {
+        "": {
+          "type": "string"
+        }
+      },
+      "description": "A single Slurm gres.conf record, expressed as a map of gres.conf attribute names to their values (for example, {\"Name\": \"gpu\", \"Type\": \"a100\", \"File\": \"/dev/nvidia[0-7]\"} or {\"AutoDetect\": \"nvml\"}). AWS PCS adds the NodeName= prefix for the compute node group.",
+      "additionalProperties": false,
+      "type": "object"
+    },
     "InstanceConfig": {
       "description": "An EC2 instance configuration AWS PCS uses to launch compute nodes.",
       "additionalProperties": false,
@@ -132,6 +171,54 @@
           "type": "string"
         }
       }
+    },
+    "NodeLifecycleScript": {
+      "description": "A single lifecycle script with its source, arguments, and error behavior.",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "ExecutionPolicy": {
+          "description": "Whether the script runs only on the node's first boot (FIRST_BOOT_ONLY) or on every boot including reboots (EVERY_BOOT). Defaults to FIRST_BOOT_ONLY.",
+          "type": "string",
+          "enum": [
+            "FIRST_BOOT_ONLY",
+            "EVERY_BOOT"
+          ]
+        },
+        "Arguments": {
+          "maxItems": 20,
+          "description": "An ordered list of arguments passed to the script.",
+          "insertionOrder": true,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256
+          }
+        },
+        "OnError": {
+          "description": "The behavior when the script exits with an error. Defaults to TERMINATE.",
+          "type": "string",
+          "enum": [
+            "TERMINATE",
+            "STOP_SEQUENCE",
+            "CONTINUE"
+          ]
+        },
+        "ScriptSource": {
+          "$ref": "#/definitions/ScriptSource"
+        },
+        "Name": {
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]*$",
+          "description": "A human-readable name that identifies the script.",
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "Name",
+        "ScriptSource"
+      ]
     },
     "ErrorInfo": {
       "description": "An error that occurred during resource provisioning.",
@@ -148,9 +235,63 @@
         }
       }
     },
+    "SecurityGroupId": {
+      "description": "An EC2 security group ID.",
+      "type": "string"
+    },
+    "NodeLifecycleActions": {
+      "description": "Custom scripts that run at defined points in a compute node's lifecycle.",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "ScriptCachingPolicy": {
+          "description": "Controls whether lifecycle scripts are downloaded once at first boot (CACHE_ONCE) or re-downloaded on every reboot (REFRESH_ON_REBOOT). Defaults to CACHE_ONCE.",
+          "type": "string",
+          "enum": [
+            "CACHE_ONCE",
+            "REFRESH_ON_REBOOT"
+          ]
+        },
+        "Stages": {
+          "$ref": "#/definitions/NodeLifecycleStages"
+        }
+      },
+      "required": [
+        "Stages"
+      ]
+    },
     "SubnetId": {
       "description": "A VPC subnet ID.",
       "type": "string"
+    },
+    "ScriptSource": {
+      "description": "The external location of a lifecycle script.",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "Checksum": {
+          "minLength": 64,
+          "pattern": "^[a-fA-F0-9]{64}$",
+          "description": "A 64-character hexadecimal SHA-256 digest used to verify script integrity.",
+          "type": "string",
+          "maxLength": 64
+        },
+        "S3VersionId": {
+          "description": "The S3 object version ID of the script, when stored in a versioned bucket.",
+          "type": "string",
+          "maxLength": 1024
+        },
+        "ScriptLocation": {
+          "minLength": 1,
+          "pattern": "^(s3://[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]/.+|https://.+)$",
+          "description": "The S3 URI or HTTPS URL where the script is stored.",
+          "type": "string",
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "ScriptLocation"
+      ]
     },
     "SlurmCustomSetting": {
       "description": "Additional settings that directly map to Slurm settings.",
@@ -174,13 +315,16 @@
   },
   "required": [
     "ClusterId",
-    "CustomLaunchTemplate",
     "IamInstanceProfileArn",
     "InstanceConfigs",
     "ScalingConfiguration",
     "SubnetIds"
   ],
   "properties": {
+    "SshKeyName": {
+      "description": "The name of the EC2 key pair configured directly on the compute node group. The key pair must exist in the caller's account and Region and overrides the key pair from the custom launch template. When not provided and a custom launch template is present, AWS PCS uses the key pair from the launch template.",
+      "type": "string"
+    },
     "Status": {
       "description": "The provisioning status of the compute node group. The provisioning status doesn't indicate the overall health of the compute node group.",
       "type": "string",
@@ -227,6 +371,14 @@
       "additionalProperties": false,
       "type": "object",
       "properties": {
+        "GresCustomSettings": {
+          "description": "Additional Slurm gres.conf records for the compute node group. Each item is a map of gres.conf attribute names to values describing one gres.conf record (for example a GPU topology, MIG, MPS, or custom GRES entry). AWS PCS adds the NodeName= prefix and merges these records with the GPU record it derives from the instance type.",
+          "insertionOrder": true,
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GresCustomSetting"
+          }
+        },
         "ScaleDownIdleTimeInSeconds": {
           "description": "The time before an idle node is scaled down.",
           "maximum": 10000000,
@@ -243,9 +395,25 @@
         }
       }
     },
+    "LaunchTemplateMode": {
+      "description": "How AWS PCS gets the launch template for the compute node group. CUSTOM uses CustomLaunchTemplate. MANAGED has AWS PCS generate and manage the launch template from the instance settings; omit CustomLaunchTemplate. Defaults to CUSTOM on create.",
+      "type": "string",
+      "enum": [
+        "CUSTOM",
+        "MANAGED"
+      ]
+    },
+    "SecurityGroupIds": {
+      "description": "The IDs of the EC2 security groups configured directly on the compute node group. These replace the security groups from the custom launch template. A request cannot specify this property with a launch template that defines NetworkInterfaces. When not provided and a custom launch template is present, AWS PCS uses the security groups from the launch template.",
+      "insertionOrder": false,
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/SecurityGroupId"
+      }
+    },
     "SubnetIds": {
       "description": "The list of subnet IDs where instances are provisioned by the compute node group. The subnets must be in the same VPC as the cluster.",
-      "insertionOrder": false,
+      "insertionOrder": true,
       "type": "array",
       "items": {
         "$ref": "#/definitions/SubnetId"
@@ -254,6 +422,9 @@
     "Name": {
       "description": "The name that identifies the compute node group.",
       "type": "string"
+    },
+    "NodeLifecycleActions": {
+      "$ref": "#/definitions/NodeLifecycleActions"
     },
     "ScalingConfiguration": {
       "description": "Specifies the boundaries of the compute node group auto scaling.",
@@ -315,10 +486,7 @@
           "description": "The ID of the EC2 launch template to use to provision instances.",
           "type": "string"
         }
-      },
-      "required": [
-        "Version"
-      ]
+      }
     },
     "Tags": {
       "patternProperties": {

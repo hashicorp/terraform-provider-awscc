@@ -22,6 +22,63 @@
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_apiportal_discovery_configuration",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_apiportal_discovery_enablement",
+        "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_apiportal_managed_api",
+        "generateListResource": true,
+        "identifier": ["ManagedApiArn"]
+    },
+    {
+        "resource": "awscc_apiportal_organization_discovery_configuration",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_apiportal_portal",
+        "generateListResource": true,
+        "identifier": ["PortalArn"]
+    },
+    {
+        "resource": "awscc_apiportal_portal_publication",
+        "generateListResource": true,
+        "identifier": ["PortalArn"]
+    },
+    {
+        "resource": "awscc_apiportal_product",
+        "generateListResource": true,
+        "identifier": ["ProductArn"]
+    },
+    {
+        "resource": "awscc_apiportal_product_api_page",
+        "identifier": ["ProductApiPageArn"]
+    },
+    {
+        "resource": "awscc_apiportal_product_display_order",
+        "generateListResource": true,
+        "identifier": ["ProductId"]
+    },
+    {
+        "resource": "awscc_apiportal_product_managed_api_association",
+        "generateListResource": true,
+        "identifier": ["ProductId"]
+    },
+    {
+        "resource": "awscc_apiportal_product_page",
+        "identifier": ["ProductPageArn"]
+    },
+    {
+        "resource": "awscc_apiportal_product_sharing_policy",
+        "generateListResource": true,
+        "identifier": ["ProductId"]
+    },
+    {
         "resource": "awscc_aps_anomaly_detector",
         "identifier": ["Arn"]
     },
@@ -55,9 +112,41 @@
         "identifier": ["ResourceIdentifier"]
     },
     {
+        "resource": "awscc_awsexternalanthropic_workspace",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_accessanalyzer_analyzer",
         "generateListResource": true,
         "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_accessanalyzer_archive_rule",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_accountaccess_application",
+        "generateListResource": true,
+        "identifier": ["ApplicationArn"]
+    },
+    {
+        "resource": "awscc_accountaccess_entitlement",
+        "identifier": ["ApplicationArn","EntitlementId"]
+    },
+    {
+        "resource": "awscc_agentregistry_publisher",
+        "generateListResource": true,
+        "identifier": ["PublisherArn"]
+    },
+    {
+        "resource": "awscc_agentregistry_registry",
+        "generateListResource": true,
+        "identifier": ["RegistryArn"]
+    },
+    {
+        "resource": "awscc_agentregistry_registry_record",
+        "identifier": ["RecordArn"]
     },
     {
         "resource": "awscc_amazonmq_configuration",
@@ -77,6 +166,39 @@
         "resource": "awscc_amplify_domain",
         "generateListResource": true,
         "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_amplify_webhook",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_amplifygen3_app",
+        "generateListResource": true,
+        "identifier": ["AppArn"]
+    },
+    {
+        "resource": "awscc_amplifygen3_domain_association",
+        "generateListResource": true,
+        "identifier": ["DomainAssociationArn"]
+    },
+    {
+        "resource": "awscc_amplifygen3_environment",
+        "identifier": ["EnvironmentArn"]
+    },
+    {
+        "resource": "awscc_amplifygen3_integration_configuration",
+        "generateListResource": true,
+        "identifier": ["IntegrationArn"]
+    },
+    {
+        "resource": "awscc_amplifygen3_integration_connection",
+        "generateListResource": true,
+        "identifier": ["ConnectionId"]
+    },
+    {
+        "resource": "awscc_amplifygen3_network_connector",
+        "generateListResource": true,
+        "identifier": ["NetworkConnectorArn"]
     },
     {
         "resource": "awscc_apigateway_account",
@@ -180,6 +302,10 @@
         "identifier": ["ApiId"]
     },
     {
+        "resource": "awscc_apigatewayv2_api_gateway_managed_overrides",
+        "identifier": ["ApiId"]
+    },
+    {
         "resource": "awscc_apigatewayv2_api_mapping",
         "generateListResource": true,
         "identifier": ["ApiMappingId","DomainName"]
@@ -212,17 +338,22 @@
         "identifier": ["ApiId","ModelId"]
     },
     {
-        "resource": "awscc_apigatewayv2_route",
-        "identifier": ["ApiId","RouteId"]
+        "resource": "awscc_apigatewayv2_portal_product",
+        "generateListResource": true,
+        "identifier": ["PortalProductArn"]
     },
     {
-        "resource": "awscc_apigatewayv2_routing_rule",
-        "identifier": ["RoutingRuleArn"]
+        "resource": "awscc_apigatewayv2_route",
+        "identifier": ["ApiId","RouteId"]
     },
     {
         "resource": "awscc_apigatewayv2_route_response",
         "generateListResource": true,
         "identifier": ["ApiId","RouteId","RouteResponseId"]
+    },
+    {
+        "resource": "awscc_apigatewayv2_routing_rule",
+        "identifier": ["RoutingRuleArn"]
     },
     {
         "resource": "awscc_apigatewayv2_stage",
@@ -256,6 +387,14 @@
         "identifier": ["ApplicationId","EnvironmentId"]
     },
     {
+        "resource": "awscc_appconfig_experiment_definition",
+        "identifier": ["ApplicationId","Id"]
+    },
+    {
+        "resource": "awscc_appconfig_experiment_run",
+        "identifier": ["ApplicationId","ExperimentDefinitionId","Run"]
+    },
+    {
         "resource": "awscc_appconfig_extension",
         "generateListResource": true,
         "identifier": ["Id"]
@@ -268,6 +407,23 @@
     {
         "resource": "awscc_appconfig_hosted_configuration_version",
         "identifier": ["ApplicationId","ConfigurationProfileId","VersionNumber"]
+    },
+    {
+        "resource": "awscc_appfabric_app_authorization",
+        "identifier": ["AppAuthorizationArn"]
+    },
+    {
+        "resource": "awscc_appfabric_app_bundle",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_appfabric_ingestion",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_appfabric_ingestion_destination",
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_appflow_connector",
@@ -355,6 +511,11 @@
         "identifier": ["StackName","Name"]
     },
     {
+        "resource": "awscc_appstream_fleet",
+        "generateListResource": true,
+        "identifier": ["Name"]
+    },
+    {
         "resource": "awscc_appstream_image_builder",
         "generateListResource": true,
         "identifier": ["Name"]
@@ -373,9 +534,22 @@
         "identifier": ["StackName","UserName","AuthenticationType"]
     },
     {
+        "resource": "awscc_appstream_user",
+        "generateListResource": true,
+        "identifier": ["UserName","AuthenticationType"]
+    },
+    {
         "resource": "awscc_appsync_api",
         "generateListResource": true,
         "identifier": ["ApiArn"]
+    },
+    {
+        "resource": "awscc_appsync_api_cache",
+        "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_appsync_api_key",
+        "identifier": ["ApiId","ApiKeyId"]
     },
     {
         "resource": "awscc_appsync_channel_namespace",
@@ -401,7 +575,7 @@
     {
         "resource": "awscc_appsync_graph_ql_api",
         "generateListResource": true,
-        "identifier": ["ApiId"]
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_appsync_resolver",
@@ -410,6 +584,10 @@
     {
         "resource": "awscc_appsync_source_api_association",
         "identifier": ["AssociationArn"]
+    },
+    {
+        "resource": "awscc_appsync_type",
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_apptest_test_case",
@@ -441,9 +619,18 @@
         "identifier": ["AccountId"]
     },
     {
+        "resource": "awscc_applicationsignals_instrumentation_config",
+        "identifier": ["InstrumentationType","Service","Environment","SignalType","LocationHash"]
+    },
+    {
         "resource": "awscc_applicationsignals_service_level_objective",
         "generateListResource": true,
         "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_assurance_environment",
+        "generateListResource": true,
+        "identifier": ["EnvironmentArn"]
     },
     {
         "resource": "awscc_athena_capacity_reservation",
@@ -465,6 +652,11 @@
         "identifier": ["StatementName","WorkGroup"]
     },
     {
+        "resource": "awscc_athena_system_tables",
+        "generateListResource": true,
+        "identifier": ["TableName"]
+    },
+    {
         "resource": "awscc_athena_work_group",
         "generateListResource": true,
         "identifier": ["Name"]
@@ -473,6 +665,11 @@
         "resource": "awscc_auditmanager_assessment",
         "generateListResource": true,
         "identifier": ["AssessmentId"]
+    },
+    {
+        "resource": "awscc_auditmanager_assessment_framework",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_autoscaling_auto_scaling_group",
@@ -504,9 +701,9 @@
         "identifier": ["AutoScalingGroupName"]
     },
     {
-        "resource": "awscc_awsexternalanthropic_workspace",
+        "resource": "awscc_autoscalingplans_scaling_plan",
         "generateListResource": true,
-        "identifier": ["Arn"]
+        "identifier": ["ScalingPlanVersion","ScalingPlanName"]
     },
     {
         "resource": "awscc_b2bi_capability",
@@ -529,9 +726,19 @@
         "identifier": ["TransformerId"]
     },
     {
+        "resource": "awscc_bcm_scheduled_report",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_bcmdataexports_export",
         "generateListResource": true,
         "identifier": ["ExportArn"]
+    },
+    {
+        "resource": "awscc_backup_backup_access_point",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_backup_backup_plan",
@@ -552,6 +759,11 @@
         "resource": "awscc_backup_framework",
         "generateListResource": true,
         "identifier": ["FrameworkArn"]
+    },
+    {
+        "resource": "awscc_backup_legal_hold",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_backup_logically_air_gapped_backup_vault",
@@ -619,7 +831,17 @@
         "identifier": ["ServiceEnvironmentArn"]
     },
     {
+        "resource": "awscc_bcmpricingcalculator_bill_estimate",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_bcmpricingcalculator_bill_scenario",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_bcmpricingcalculator_workload_estimate",
         "generateListResource": true,
         "identifier": ["Arn"]
     },
@@ -699,6 +921,10 @@
         "identifier": ["KnowledgeBaseId"]
     },
     {
+        "resource": "awscc_bedrock_knowledge_base_policy",
+        "identifier": ["KnowledgeBaseId"]
+    },
+    {
         "resource": "awscc_bedrock_prompt",
         "generateListResource": true,
         "identifier": ["Arn"]
@@ -710,6 +936,16 @@
     {
         "resource": "awscc_bedrock_resource_policy",
         "identifier": ["ResourceArn"]
+    },
+    {
+        "resource": "awscc_bedrock_retrieval_instruction",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_bedrock_session",
+        "generateListResource": true,
+        "identifier": ["SessionArn"]
     },
     {
         "resource": "awscc_bedrockagentcore_api_key_credential_provider",
@@ -727,6 +963,11 @@
         "identifier": ["ProfileId"]
     },
     {
+        "resource": "awscc_bedrockagentcore_capacity_provider",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_bedrockagentcore_code_interpreter_custom",
         "generateListResource": true,
         "identifier": ["CodeInterpreterId"]
@@ -737,9 +978,27 @@
         "identifier": ["BundleArn"]
     },
     {
+        "resource": "awscc_bedrockagentcore_consent_portal",
+        "generateListResource": true,
+        "identifier": ["ConsentPortalArn"]
+    },
+    {
         "resource": "awscc_bedrockagentcore_evaluator",
         "generateListResource": true,
         "identifier": ["EvaluatorArn"]
+    },
+    {
+        "resource": "awscc_bedrockagentcore_gateway",
+        "generateListResource": true,
+        "identifier": ["GatewayIdentifier"]
+    },
+    {
+        "resource": "awscc_bedrockagentcore_gateway_rate_limit",
+        "identifier": ["GatewayIdentifier","RateLimitId"]
+    },
+    {
+        "resource": "awscc_bedrockagentcore_gateway_rule",
+        "identifier": ["GatewayIdentifier","RuleId"]
     },
     {
         "resource": "awscc_bedrockagentcore_harness",
@@ -747,14 +1006,23 @@
         "identifier": ["Arn"]
     },
     {
-        "resource": "awscc_bedrockagentcore_online_evaluation_config",
+        "resource": "awscc_bedrockagentcore_harness_endpoint",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_bedrockagentcore_memory",
         "generateListResource": true,
-        "identifier": ["OnlineEvaluationConfigArn"]
+        "identifier": ["MemoryArn"]
     },
     {
         "resource": "awscc_bedrockagentcore_o_auth_2_credential_provider",
         "generateListResource": true,
         "identifier": ["CredentialProviderArn"]
+    },
+    {
+        "resource": "awscc_bedrockagentcore_online_evaluation_config",
+        "generateListResource": true,
+        "identifier": ["OnlineEvaluationConfigArn"]
     },
     {
         "resource": "awscc_bedrockagentcore_payment_connector",
@@ -782,16 +1050,6 @@
     {
         "resource": "awscc_bedrockagentcore_resource_policy",
         "identifier": ["ResourceArn"]
-    },
-    {
-        "resource": "awscc_bedrockagentcore_gateway",
-        "generateListResource": true,
-        "identifier": ["GatewayIdentifier"]
-    },
-    {
-        "resource": "awscc_bedrockagentcore_memory",
-        "generateListResource": true,
-        "identifier": ["MemoryArn"]
     },
     {
         "resource": "awscc_bedrockagentcore_runtime",
@@ -868,6 +1126,10 @@
         "identifier": ["ReportName"]
     },
     {
+        "resource": "awscc_cases_case",
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_cases_case_rule",
         "identifier": ["CaseRuleArn"]
     },
@@ -883,6 +1145,10 @@
     {
         "resource": "awscc_cases_layout",
         "identifier": ["LayoutArn"]
+    },
+    {
+        "resource": "awscc_cases_related_item",
+        "identifier": ["RelatedItemArn"]
     },
     {
         "resource": "awscc_cases_template",
@@ -922,6 +1188,11 @@
         "identifier": ["AcmeExternalAccountBindingArn"]
     },
     {
+        "resource": "awscc_certificatemanager_certificate",
+        "generateListResource": true,
+        "identifier": ["CertificateArn"]
+    },
+    {
         "resource": "awscc_chatbot_custom_action",
         "generateListResource": true,
         "identifier": ["CustomActionArn"]
@@ -945,6 +1216,38 @@
         "resource": "awscc_chime_app_instance_bot",
         "generateListResource": true,
         "identifier": ["AppInstanceBotArn"]
+    },
+    {
+        "resource": "awscc_chime_app_instance_user",
+        "identifier": ["AppInstanceUserArn"]
+    },
+    {
+        "resource": "awscc_chime_channel",
+        "identifier": ["Arn","ChimeBearer"]
+    },
+    {
+        "resource": "awscc_chime_channel_flow",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_chime_media_insights_pipeline_configuration",
+        "generateListResource": true,
+        "identifier": ["MediaInsightsPipelineConfigurationArn"]
+    },
+    {
+        "resource": "awscc_chime_media_pipeline_kinesis_video_stream_pool",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_chime_sip_media_application",
+        "generateListResource": true,
+        "identifier": ["SipMediaApplicationArn"]
+    },
+    {
+        "resource": "awscc_chime_voice_connector",
+        "generateListResource": true,
+        "identifier": ["VoiceConnectorArn"]
     },
     {
         "resource": "awscc_cleanrooms_analysis_template",
@@ -995,6 +1298,29 @@
         "resource": "awscc_cleanroomsml_training_dataset",
         "generateListResource": true,
         "identifier": ["TrainingDatasetArn"]
+    },
+    {
+        "resource": "awscc_cloud9_environment_ec2",
+        "generateListResource": true,
+        "identifier": ["EnvironmentId"]
+    },
+    {
+        "resource": "awscc_cloudextensions_profile",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_cloudextensions_profile_entry",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_cloudformation_change_set",
+        "identifier": ["ChangeSetId"]
+    },
+    {
+        "resource": "awscc_cloudformation_generated_template",
+        "generateListResource": true,
+        "identifier": ["GeneratedTemplateId"]
     },
     {
         "resource": "awscc_cloudformation_guard_hook",
@@ -1096,6 +1422,16 @@
         "identifier": ["Id"]
     },
     {
+        "resource": "awscc_cloudfront_field_level_encryption_config",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_cloudfront_field_level_encryption_profile",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_cloudfront_function",
         "generateListResource": true,
         "identifier": ["FunctionARN"]
@@ -1149,6 +1485,11 @@
         "identifier": ["Id"]
     },
     {
+        "resource": "awscc_cloudhsm_cluster",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_cloudtrail_channel",
         "generateListResource": true,
         "identifier": ["ChannelArn"]
@@ -1173,6 +1514,10 @@
         "identifier": ["TrailName"]
     },
     {
+        "resource": "awscc_cloudwatch_access_profile",
+        "identifier": ["SpaceId","ProfileId"]
+    },
+    {
         "resource": "awscc_cloudwatch_alarm",
         "generateListResource": true,
         "identifier": ["AlarmName"]
@@ -1181,6 +1526,15 @@
         "resource": "awscc_cloudwatch_alarm_mute_rule",
         "generateListResource": true,
         "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_cloudwatch_alert",
+        "identifier": ["SpaceId","AlertId"]
+    },
+    {
+        "resource": "awscc_cloudwatch_anomaly_detector",
+        "generateListResource": true,
+        "identifier": ["Id"]
     },
     {
         "resource": "awscc_cloudwatch_composite_alarm",
@@ -1193,14 +1547,44 @@
         "identifier": ["DashboardName"]
     },
     {
+        "resource": "awscc_cloudwatch_domain",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_cloudwatch_domain_access_grant_for_organization",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_cloudwatch_domain_for_organization",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_cloudwatch_experiment",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_cloudwatch_insight_rule",
         "generateListResource": true,
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_cloudwatch_integration",
+        "generateListResource": true,
+        "identifier": ["IntegrationArn"]
+    },
+    {
         "resource": "awscc_cloudwatch_log_alarm",
         "generateListResource": true,
         "identifier": ["AlarmName"]
+    },
+    {
+        "resource": "awscc_cloudwatch_metric_data_query_definition",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_cloudwatch_metric_stream",
@@ -1211,6 +1595,24 @@
         "resource": "awscc_cloudwatch_otel_enrichment",
         "generateListResource": true,
         "identifier": ["AccountId"]
+    },
+    {
+        "resource": "awscc_cloudwatch_omni_dashboard",
+        "identifier": ["SpaceId","DashboardId"]
+    },
+    {
+        "resource": "awscc_cloudwatch_resource_metrics_configuration",
+        "identifier": ["ResourceArn"]
+    },
+    {
+        "resource": "awscc_cloudwatch_space",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_cloudwatch_view",
+        "generateListResource": true,
+        "identifier": ["Name"]
     },
     {
         "resource": "awscc_codeartifact_domain",
@@ -1232,9 +1634,29 @@
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_codebuild_report_group",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_codebuild_source_credential",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_codecommit_repository",
+        "generateListResource": true,
+        "identifier": ["RepositoryId"]
+    },
+    {
         "resource": "awscc_codeconnections_connection",
         "generateListResource": true,
         "identifier": ["ConnectionArn"]
+    },
+    {
+        "resource": "awscc_codeconnections_host",
+        "generateListResource": true,
+        "identifier": ["HostArn"]
     },
     {
         "resource": "awscc_codedeploy_application",
@@ -1296,6 +1718,10 @@
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_cognito_cimd_policy",
+        "identifier": ["UserPoolId","CIMDPolicyId"]
+    },
+    {
         "resource": "awscc_cognito_identity_pool",
         "generateListResource": true,
         "identifier": ["Id"]
@@ -1322,6 +1748,10 @@
     },
     {
         "resource": "awscc_cognito_user_pool_client",
+        "identifier": ["UserPoolId","ClientId"]
+    },
+    {
+        "resource": "awscc_cognito_user_pool_client_session_configuration_attachment",
         "identifier": ["UserPoolId","ClientId"]
     },
     {
@@ -1353,6 +1783,10 @@
         "identifier": ["UserPoolId","ClientId"]
     },
     {
+        "resource": "awscc_cognito_user_pool_session_configuration_attachment",
+        "identifier": ["UserPoolId"]
+    },
+    {
         "resource": "awscc_cognito_user_pool_ui_customization_attachment",
         "identifier": ["UserPoolId","ClientId"]
     },
@@ -1366,6 +1800,21 @@
     },
     {
         "resource": "awscc_comprehend_document_classifier",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_comprehend_document_classifier_endpoint",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_comprehend_entity_recognizer",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_comprehend_entity_recognizer_endpoint",
         "generateListResource": true,
         "identifier": ["Arn"]
     },
@@ -1395,6 +1844,11 @@
         "identifier": ["ConfigurationAggregatorName"]
     },
     {
+        "resource": "awscc_config_configuration_recorder",
+        "generateListResource": true,
+        "identifier": ["Name"]
+    },
+    {
         "resource": "awscc_config_conformance_pack",
         "generateListResource": true,
         "identifier": ["ConformancePackName"]
@@ -1405,19 +1859,29 @@
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_config_delivery_channel",
+        "generateListResource": true,
+        "identifier": ["Name"]
+    },
+    {
+        "resource": "awscc_config_organization_config_rule",
+        "generateListResource": true,
+        "identifier": ["OrganizationConfigRuleName"]
+    },
+    {
         "resource": "awscc_config_organization_conformance_pack",
         "generateListResource": true,
         "identifier": ["OrganizationConformancePackName"]
     },
     {
-        "resource": "awscc_config_stored_query",
-        "generateListResource": true,
-        "identifier": ["QueryName"]
-    },
-    {
         "resource": "awscc_config_remediation_configuration",
         "generateListResource": true,
         "identifier": ["ConfigRuleName"]
+    },
+    {
+        "resource": "awscc_config_stored_query",
+        "generateListResource": true,
+        "identifier": ["QueryName"]
     },
     {
         "resource": "awscc_connect_agent_status",
@@ -1488,6 +1952,11 @@
         "identifier": ["InstanceId","IntegrationType","IntegrationArn"]
     },
     {
+        "resource": "awscc_connect_metric",
+        "generateListResource": true,
+        "identifier": ["MetricArn"]
+    },
+    {
         "resource": "awscc_connect_notification",
         "identifier": ["Arn"]
     },
@@ -1538,6 +2007,10 @@
         "identifier": ["TrafficDistributionGroupArn"]
     },
     {
+        "resource": "awscc_connect_use_case",
+        "identifier": ["InstanceId","IntegrationAssociationId","UseCaseId"]
+    },
+    {
         "resource": "awscc_connect_user",
         "identifier": ["UserArn"]
     },
@@ -1556,6 +2029,10 @@
     {
         "resource": "awscc_connect_view_version",
         "identifier": ["ViewVersionArn"]
+    },
+    {
+        "resource": "awscc_connect_vocabulary",
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_connect_workspace",
@@ -1579,6 +2056,15 @@
         "resource": "awscc_controltower_landing_zone",
         "generateListResource": true,
         "identifier": ["LandingZoneIdentifier"]
+    },
+    {
+        "resource": "awscc_credentialbroker_credential_provider",
+        "identifier": ["CredentialProviderArn"]
+    },
+    {
+        "resource": "awscc_credentialbroker_credential_provider_pool",
+        "generateListResource": true,
+        "identifier": ["CredentialProviderPoolArn"]
     },
     {
         "resource": "awscc_customerprofiles_calculated_attribute_definition",
@@ -1609,18 +2095,42 @@
         "identifier": ["DomainName","ObjectTypeName"]
     },
     {
-        "resource": "awscc_customerprofiles_segment_definition",
-        "identifier": ["DomainName","SegmentDefinitionName"]
-    },
-    {
         "resource": "awscc_customerprofiles_recommender",
         "generateListResource": true,
         "identifier": ["DomainName","RecommenderName"]
     },
     {
+        "resource": "awscc_customerprofiles_recommender_filter",
+        "identifier": ["RecommenderFilterArn"]
+    },
+    {
+        "resource": "awscc_customerprofiles_segment_definition",
+        "identifier": ["DomainName","SegmentDefinitionName"]
+    },
+    {
+        "resource": "awscc_dax_cluster",
+        "generateListResource": true,
+        "identifier": ["ClusterName"]
+    },
+    {
+        "resource": "awscc_dax_parameter_group",
+        "generateListResource": true,
+        "identifier": ["ParameterGroupName"]
+    },
+    {
         "resource": "awscc_dax_subnet_group",
         "generateListResource": true,
-        "identifier": ["Id"]
+        "identifier": ["SubnetGroupName"]
+    },
+    {
+        "resource": "awscc_dlm_lifecycle_policy",
+        "generateListResource": true,
+        "identifier": ["PolicyId"]
+    },
+    {
+        "resource": "awscc_dms_certificate",
+        "generateListResource": true,
+        "identifier": ["CertificateArn"]
     },
     {
         "resource": "awscc_dms_data_migration",
@@ -1631,6 +2141,16 @@
         "resource": "awscc_dms_data_provider",
         "generateListResource": true,
         "identifier": ["DataProviderArn"]
+    },
+    {
+        "resource": "awscc_dms_endpoint",
+        "generateListResource": true,
+        "identifier": ["EndpointArn"]
+    },
+    {
+        "resource": "awscc_dms_event_subscription",
+        "generateListResource": true,
+        "identifier": ["SubscriptionName"]
     },
     {
         "resource": "awscc_dms_instance_profile",
@@ -1646,6 +2166,41 @@
         "resource": "awscc_dms_replication_config",
         "generateListResource": true,
         "identifier": ["ReplicationConfigArn"]
+    },
+    {
+        "resource": "awscc_dms_replication_instance",
+        "generateListResource": true,
+        "identifier": ["ReplicationInstanceArn"]
+    },
+    {
+        "resource": "awscc_dms_replication_subnet_group",
+        "generateListResource": true,
+        "identifier": ["ReplicationSubnetGroupIdentifier"]
+    },
+    {
+        "resource": "awscc_dms_replication_task",
+        "generateListResource": true,
+        "identifier": ["ReplicationTaskArn"]
+    },
+    {
+        "resource": "awscc_drs_launch_configuration_template",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_drs_recovery_plan",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_drs_replication_configuration_template",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_drs_source_network",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_dsql_cluster",
@@ -1676,6 +2231,16 @@
         "resource": "awscc_databrew_schedule",
         "generateListResource": true,
         "identifier": ["Name"]
+    },
+    {
+        "resource": "awscc_dataexchange_data_set",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_dataexchange_event_action",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_datapipeline_pipeline",
@@ -1824,6 +2389,10 @@
         "identifier": ["DomainId","Id"]
     },
     {
+        "resource": "awscc_deadline_budget",
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_deadline_farm",
         "generateListResource": true,
         "identifier": ["Arn"]
@@ -1871,6 +2440,10 @@
         "identifier": ["FarmId","StorageProfileId"]
     },
     {
+        "resource": "awscc_deadline_worker",
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_detective_graph",
         "generateListResource": true,
         "identifier": ["Arn"]
@@ -1891,6 +2464,10 @@
         "identifier": ["AgentSpaceId"]
     },
     {
+        "resource": "awscc_devopsagent_asset",
+        "identifier": ["AgentSpaceId","AssetId"]
+    },
+    {
         "resource": "awscc_devopsagent_association",
         "identifier": ["AgentSpaceId","AssociationId"]
     },
@@ -1902,6 +2479,10 @@
     {
         "resource": "awscc_devopsagent_service",
         "identifier": ["ServiceId"]
+    },
+    {
+        "resource": "awscc_devopsagent_trigger",
+        "identifier": ["AgentSpaceId","TriggerId"]
     },
     {
         "resource": "awscc_devopsguru_log_anomaly_detection_integration",
@@ -1919,9 +2500,73 @@
         "identifier": ["ResourceCollectionType"]
     },
     {
+        "resource": "awscc_directconnect_connection",
+        "generateListResource": true,
+        "identifier": ["ConnectionArn"]
+    },
+    {
+        "resource": "awscc_directconnect_direct_connect_gateway",
+        "generateListResource": true,
+        "identifier": ["DirectConnectGatewayArn"]
+    },
+    {
+        "resource": "awscc_directconnect_direct_connect_gateway_association",
+        "identifier": ["AssociationId"]
+    },
+    {
+        "resource": "awscc_directconnect_lag",
+        "generateListResource": true,
+        "identifier": ["LagArn"]
+    },
+    {
+        "resource": "awscc_directconnect_private_virtual_interface",
+        "generateListResource": true,
+        "identifier": ["VirtualInterfaceArn"]
+    },
+    {
+        "resource": "awscc_directconnect_public_virtual_interface",
+        "generateListResource": true,
+        "identifier": ["VirtualInterfaceArn"]
+    },
+    {
+        "resource": "awscc_directconnect_resiliency_group",
+        "generateListResource": true,
+        "identifier": ["ResiliencyGroupArn"]
+    },
+    {
+        "resource": "awscc_directconnect_transit_virtual_interface",
+        "generateListResource": true,
+        "identifier": ["VirtualInterfaceArn"]
+    },
+    {
+        "resource": "awscc_directoryservice_microsoft_ad",
+        "generateListResource": true,
+        "identifier": ["DirectoryId"]
+    },
+    {
         "resource": "awscc_directoryservice_simple_ad",
         "generateListResource": true,
         "identifier": ["DirectoryId"]
+    },
+    {
+        "resource": "awscc_docdb_db_cluster_parameter_group",
+        "generateListResource": true,
+        "identifier": ["Name"]
+    },
+    {
+        "resource": "awscc_docdb_db_instance",
+        "generateListResource": true,
+        "identifier": ["DBInstanceIdentifier"]
+    },
+    {
+        "resource": "awscc_docdb_db_subnet_group",
+        "generateListResource": true,
+        "identifier": ["DBSubnetGroupName"]
+    },
+    {
+        "resource": "awscc_docdb_event_subscription",
+        "generateListResource": true,
+        "identifier": ["SubscriptionName"]
     },
     {
         "resource": "awscc_docdb_global_cluster",
@@ -1934,6 +2579,16 @@
         "identifier": ["ClusterArn"]
     },
     {
+        "resource": "awscc_docdbelastic_cluster_snapshot",
+        "generateListResource": true,
+        "identifier": ["SnapshotArn"]
+    },
+    {
+        "resource": "awscc_dynamodb_backup",
+        "generateListResource": true,
+        "identifier": ["BackupArn"]
+    },
+    {
         "resource": "awscc_dynamodb_global_table",
         "generateListResource": true,
         "identifier": ["TableName"]
@@ -1942,6 +2597,11 @@
         "resource": "awscc_dynamodb_table",
         "generateListResource": true,
         "identifier": ["TableName"]
+    },
+    {
+        "resource": "awscc_ec2_application_status_check",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_ec2_capacity_manager_data_export",
@@ -1962,6 +2622,23 @@
         "resource": "awscc_ec2_carrier_gateway",
         "generateListResource": true,
         "identifier": ["CarrierGatewayId"]
+    },
+    {
+        "resource": "awscc_ec2_client_vpn_authorization_rule",
+        "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_ec2_client_vpn_endpoint",
+        "generateListResource": true,
+        "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_ec2_client_vpn_route",
+        "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_ec2_client_vpn_target_network_association",
+        "identifier": ["ClientVpnEndpointId","AssociationId"]
     },
     {
         "resource": "awscc_ec2_customer_gateway",
@@ -1999,9 +2676,24 @@
         "identifier": ["CertificateArn","RoleArn"]
     },
     {
+        "resource": "awscc_ec2_fca_policy",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_ec2_fca_policy_association",
+        "generateListResource": true,
+        "identifier": ["FcaPolicyAssociationId"]
+    },
+    {
         "resource": "awscc_ec2_flow_log",
         "generateListResource": true,
         "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_ec2_fpga_image",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_ec2_gateway_route_table_association",
@@ -2011,11 +2703,6 @@
         "resource": "awscc_ec2_host",
         "generateListResource": true,
         "identifier": ["HostId"]
-    },
-    {
-        "resource": "awscc_ec2_ip_pool_route_table_association",
-        "generateListResource": true,
-        "identifier": ["AssociationId"]
     },
     {
         "resource": "awscc_ec2_ipam",
@@ -2061,6 +2748,11 @@
         "identifier": ["IpamScopeId"]
     },
     {
+        "resource": "awscc_ec2_i_pv_4_pool",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_ec2_instance",
         "generateListResource": true,
         "identifier": ["InstanceId"]
@@ -2071,9 +2763,29 @@
         "identifier": ["Id"]
     },
     {
+        "resource": "awscc_ec2_instance_event_window",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_ec2_internet_gateway",
         "generateListResource": true,
         "identifier": ["InternetGatewayId"]
+    },
+    {
+        "resource": "awscc_ec2_ip_pool_route_table_association",
+        "generateListResource": true,
+        "identifier": ["AssociationId"]
+    },
+    {
+        "resource": "awscc_ec2_ipam_external_resource_verification_token",
+        "generateListResource": true,
+        "identifier": ["IpamExternalResourceVerificationTokenArn"]
+    },
+    {
+        "resource": "awscc_ec2_ipam_internet_registry_association",
+        "generateListResource": true,
+        "identifier": ["IpamInternetRegistryAssociationArn"]
     },
     {
         "resource": "awscc_ec2_key_pair",
@@ -2205,6 +2917,11 @@
         "identifier": ["RouteTableId"]
     },
     {
+        "resource": "awscc_ec2_secondary_network",
+        "generateListResource": true,
+        "identifier": ["SecondaryNetworkArn"]
+    },
+    {
         "resource": "awscc_ec2_security_group",
         "generateListResource": true,
         "identifier": ["Id"]
@@ -2223,6 +2940,11 @@
         "resource": "awscc_ec2_security_group_vpc_association",
         "generateListResource": true,
         "identifier": ["GroupId","VpcId"]
+    },
+    {
+        "resource": "awscc_ec2_snapshot",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_ec2_snapshot_block_public_access",
@@ -2248,6 +2970,10 @@
         "resource": "awscc_ec2_subnet_cidr_block",
         "generateListResource": true,
         "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_ec2_subnet_cidr_reservation",
+        "identifier": ["SubnetId","SubnetCidrReservationId"]
     },
     {
         "resource": "awscc_ec2_subnet_network_acl_association",
@@ -2290,6 +3016,10 @@
         "identifier": ["Id"]
     },
     {
+        "resource": "awscc_ec2_transit_gateway_attachment_nat_configuration",
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_ec2_transit_gateway_connect",
         "generateListResource": true,
         "identifier": ["TransitGatewayAttachmentId"]
@@ -2329,6 +3059,11 @@
         "identifier": ["TransitGatewayMulticastDomainId","GroupIpAddress","NetworkInterfaceId"]
     },
     {
+        "resource": "awscc_ec2_transit_gateway_network_function_attachment",
+        "generateListResource": true,
+        "identifier": ["TransitGatewayAttachmentId"]
+    },
+    {
         "resource": "awscc_ec2_transit_gateway_peering_attachment",
         "generateListResource": true,
         "identifier": ["TransitGatewayAttachmentId"]
@@ -2337,6 +3072,14 @@
         "resource": "awscc_ec2_transit_gateway_policy_table",
         "generateListResource": true,
         "identifier": ["TransitGatewayPolicyTableId"]
+    },
+    {
+        "resource": "awscc_ec2_transit_gateway_policy_table_association",
+        "identifier": ["TransitGatewayPolicyTableId","TransitGatewayAttachmentId"]
+    },
+    {
+        "resource": "awscc_ec2_transit_gateway_policy_table_entry",
+        "identifier": ["TransitGatewayPolicyTableId","PolicyRuleNumber"]
     },
     {
         "resource": "awscc_ec2_transit_gateway_route",
@@ -2424,11 +3167,6 @@
         "identifier": ["VpnConcentratorId"]
     },
     {
-        "resource": "awscc_ec2_vpn_connection",
-        "generateListResource": true,
-        "identifier": ["VpnConnectionId"]
-    },
-    {
         "resource": "awscc_ec2_vpn_connection_route",
         "generateListResource": true,
         "identifier": ["DestinationCidrBlock","VpnConnectionId"]
@@ -2467,6 +3205,11 @@
         "resource": "awscc_ec2_volume_attachment",
         "generateListResource": true,
         "identifier": ["VolumeId","InstanceId"]
+    },
+    {
+        "resource": "awscc_ecr_public_premium_repository",
+        "generateListResource": true,
+        "identifier": ["RepositoryName"]
     },
     {
         "resource": "awscc_ecr_public_repository",
@@ -2534,8 +3277,23 @@
         "identifier": ["DaemonArn"]
     },
     {
+        "resource": "awscc_ecs_daemon_task_definition",
+        "generateListResource": true,
+        "identifier": ["DaemonTaskDefinitionArn"]
+    },
+    {
         "resource": "awscc_ecs_express_gateway_service",
         "identifier": ["ServiceArn"]
+    },
+    {
+        "resource": "awscc_ecs_gateway",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_ecs_gateway_cluster_associations",
+        "generateListResource": true,
+        "identifier": ["Gateway","Cluster"]
     },
     {
         "resource": "awscc_ecs_primary_task_set",
@@ -2580,6 +3338,10 @@
     {
         "resource": "awscc_eks_capability",
         "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_eks_certificate_authority",
+        "identifier": ["ClusterName","Id"]
     },
     {
         "resource": "awscc_eks_cluster",
@@ -2628,6 +3390,11 @@
         "identifier": ["ApplicationId"]
     },
     {
+        "resource": "awscc_evs_environment",
+        "generateListResource": true,
+        "identifier": ["EnvironmentId"]
+    },
+    {
         "resource": "awscc_elasticache_cache_cluster",
         "generateListResource": true,
         "identifier": ["ClusterName"]
@@ -2651,6 +3418,16 @@
         "resource": "awscc_elasticache_serverless_cache",
         "generateListResource": true,
         "identifier": ["ServerlessCacheName"]
+    },
+    {
+        "resource": "awscc_elasticache_serverless_cache_snapshot",
+        "generateListResource": true,
+        "identifier": ["ARN"]
+    },
+    {
+        "resource": "awscc_elasticache_snapshot",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_elasticache_subnet_group",
@@ -2691,6 +3468,15 @@
         "resource": "awscc_elasticloadbalancing_load_balancer",
         "generateListResource": true,
         "identifier": ["LoadBalancerName"]
+    },
+    {
+        "resource": "awscc_elasticloadbalancingproxy_certificate_association",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_elasticloadbalancingproxy_proxy",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_elasticloadbalancingv2_listener",
@@ -2809,6 +3595,26 @@
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_eventsv2_event_bus",
+        "generateListResource": true,
+        "identifier": ["EventBusArn"]
+    },
+    {
+        "resource": "awscc_eventsv2_event_source",
+        "generateListResource": true,
+        "identifier": ["EventSourceArn"]
+    },
+    {
+        "resource": "awscc_eventsv2_resource_policy",
+        "generateListResource": true,
+        "identifier": ["EventBusArn"]
+    },
+    {
+        "resource": "awscc_eventsv2_subscriber",
+        "generateListResource": true,
+        "identifier": ["SubscriberArn"]
+    },
+    {
         "resource": "awscc_evidently_experiment",
         "identifier": ["Arn"]
     },
@@ -2830,11 +3636,6 @@
         "identifier": ["Arn"]
     },
     {
-        "resource": "awscc_evs_environment",
-        "generateListResource": true,
-        "identifier": ["EnvironmentId"]
-    },
-    {
         "resource": "awscc_fis_experiment_template",
         "generateListResource": true,
         "identifier": ["Id"]
@@ -2842,6 +3643,11 @@
     {
         "resource": "awscc_fis_target_account_configuration",
         "identifier": ["ExperimentTemplateId","AccountId"]
+    },
+    {
+        "resource": "awscc_fms_applications_list",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_fms_notification_channel",
@@ -2852,6 +3658,11 @@
         "resource": "awscc_fms_policy",
         "generateListResource": true,
         "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_fms_protocols_list",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_fms_resource_set",
@@ -2867,6 +3678,21 @@
         "resource": "awscc_fsx_s3_access_point_attachment",
         "generateListResource": true,
         "identifier": ["Name"]
+    },
+    {
+        "resource": "awscc_fsx_snapshot",
+        "generateListResource": true,
+        "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_fsx_storage_virtual_machine",
+        "generateListResource": true,
+        "identifier": ["StorageVirtualMachineId"]
+    },
+    {
+        "resource": "awscc_fsx_volume",
+        "generateListResource": true,
+        "identifier": ["VolumeId"]
     },
     {
         "resource": "awscc_finspace_environment",
@@ -2994,9 +3820,28 @@
         "identifier": ["ListenerArn"]
     },
     {
+        "resource": "awscc_glue_blueprint",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_glue_catalog",
         "generateListResource": true,
         "identifier": ["ResourceArn"]
+    },
+    {
+        "resource": "awscc_glue_classifier",
+        "generateListResource": true,
+        "identifier": ["Name"]
+    },
+    {
+        "resource": "awscc_glue_connection",
+        "identifier": ["CatalogId","Name"]
+    },
+    {
+        "resource": "awscc_glue_connection_type",
+        "generateListResource": true,
+        "identifier": ["ConnectionTypeArn"]
     },
     {
         "resource": "awscc_glue_crawler",
@@ -3004,13 +3849,23 @@
         "identifier": ["Name"]
     },
     {
-        "resource": "awscc_glue_database",
+        "resource": "awscc_glue_custom_entity_type",
         "generateListResource": true,
-        "identifier": ["DatabaseName"]
+        "identifier": ["Name"]
     },
     {
         "resource": "awscc_glue_data_catalog_encryption_settings",
         "identifier": ["CatalogId"]
+    },
+    {
+        "resource": "awscc_glue_data_quality_ruleset",
+        "generateListResource": true,
+        "identifier": ["Name"]
+    },
+    {
+        "resource": "awscc_glue_database",
+        "generateListResource": true,
+        "identifier": ["DatabaseName"]
     },
     {
         "resource": "awscc_glue_identity_center_configuration",
@@ -3032,6 +3887,15 @@
         "identifier": ["Name"]
     },
     {
+        "resource": "awscc_glue_ml_transform",
+        "generateListResource": true,
+        "identifier": ["TransformId"]
+    },
+    {
+        "resource": "awscc_glue_partition",
+        "identifier": ["CatalogId","DatabaseName","TableName","IdentifierPartitionInputValues"]
+    },
+    {
         "resource": "awscc_glue_registry",
         "generateListResource": true,
         "identifier": ["Arn"]
@@ -3050,7 +3914,34 @@
         "identifier": ["SchemaVersionId","Key","Value"]
     },
     {
+        "resource": "awscc_glue_security_configuration",
+        "generateListResource": true,
+        "identifier": ["Name"]
+    },
+    {
+        "resource": "awscc_glue_session",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_glue_table",
+        "identifier": ["CatalogId","DatabaseName","Name"]
+    },
+    {
+        "resource": "awscc_glue_table_optimizer",
+        "identifier": ["TableName","DatabaseName","Type","CatalogId"]
+    },
+    {
         "resource": "awscc_glue_trigger",
+        "generateListResource": true,
+        "identifier": ["Name"]
+    },
+    {
+        "resource": "awscc_glue_user_defined_function",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_glue_workflow",
         "generateListResource": true,
         "identifier": ["Name"]
     },
@@ -3087,6 +3978,11 @@
         "resource": "awscc_groundstation_mission_profile",
         "generateListResource": true,
         "identifier": ["Id","Arn"]
+    },
+    {
+        "resource": "awscc_guardduty_custom_detection_rule_association",
+        "generateListResource": true,
+        "identifier": ["RuleId","AssociationId"]
     },
     {
         "resource": "awscc_guardduty_detector",
@@ -3139,9 +4035,18 @@
         "identifier": ["Id","DetectorId"]
     },
     {
+        "resource": "awscc_healthagent_domain",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_healthimaging_datastore",
         "generateListResource": true,
         "identifier": ["DatastoreId"]
+    },
+    {
+        "resource": "awscc_healthlake_data_transformation_profile",
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_healthlake_fhir_datastore",
@@ -3210,6 +4115,11 @@
         "identifier": ["SerialNumber"]
     },
     {
+        "resource": "awscc_ivs_ad_configuration",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_ivs_channel",
         "generateListResource": true,
         "identifier": ["Arn"]
@@ -3275,6 +4185,10 @@
     {
         "resource": "awscc_identitystore_group_membership",
         "identifier": ["MembershipId","IdentityStoreId"]
+    },
+    {
+        "resource": "awscc_identitystore_user",
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_imagebuilder_component",
@@ -3348,7 +4262,17 @@
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_inspectorv2_connector",
+        "generateListResource": true,
+        "identifier": ["ConnectorArn"]
+    },
+    {
         "resource": "awscc_inspectorv2_filter",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_interconnect_connection",
         "generateListResource": true,
         "identifier": ["Arn"]
     },
@@ -3363,9 +4287,9 @@
         "identifier": ["InvoiceUnitArn"]
     },
     {
-        "resource": "awscc_interconnect_connection",
+        "resource": "awscc_invoicing_procurement_portal_preference",
         "generateListResource": true,
-        "identifier": ["Arn"]
+        "identifier": ["ProcurementPortalPreferenceArn"]
     },
     {
         "resource": "awscc_iot_account_audit_configuration",
@@ -3428,6 +4352,11 @@
         "identifier": ["MetricName"]
     },
     {
+        "resource": "awscc_iot_job",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_iot_job_template",
         "generateListResource": true,
         "identifier": ["JobTemplateId"]
@@ -3443,9 +4372,18 @@
         "identifier": ["ActionName"]
     },
     {
+        "resource": "awscc_iot_ota_update",
+        "generateListResource": true,
+        "identifier": ["OtaUpdateArn"]
+    },
+    {
         "resource": "awscc_iot_policy",
         "generateListResource": true,
         "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_iot_policy_principal_attachment",
+        "identifier": ["PolicyName","Principal"]
     },
     {
         "resource": "awscc_iot_provisioning_template",
@@ -3483,6 +4421,11 @@
         "identifier": ["PackageName","VersionName"]
     },
     {
+        "resource": "awscc_iot_stream",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_iot_thing",
         "generateListResource": true,
         "identifier": ["ThingName"]
@@ -3491,6 +4434,10 @@
         "resource": "awscc_iot_thing_group",
         "generateListResource": true,
         "identifier": ["ThingGroupName"]
+    },
+    {
+        "resource": "awscc_iot_thing_principal_attachment",
+        "identifier": ["ThingName","Principal"]
     },
     {
         "resource": "awscc_iot_thing_type",
@@ -3583,9 +4530,19 @@
         "identifier": ["Name"]
     },
     {
+        "resource": "awscc_iotsecuretunneling_tunnel",
+        "generateListResource": true,
+        "identifier": ["TunnelArn"]
+    },
+    {
         "resource": "awscc_iotsitewise_access_policy",
         "generateListResource": true,
         "identifier": ["AccessPolicyId"]
+    },
+    {
+        "resource": "awscc_iotsitewise_application",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_iotsitewise_asset",
@@ -3613,6 +4570,10 @@
         "identifier": ["GatewayId"]
     },
     {
+        "resource": "awscc_iotsitewise_pipeline",
+        "identifier": ["PipelineArn"]
+    },
+    {
         "resource": "awscc_iotsitewise_portal",
         "generateListResource": true,
         "identifier": ["PortalId"]
@@ -3621,6 +4582,15 @@
         "resource": "awscc_iotsitewise_project",
         "generateListResource": true,
         "identifier": ["ProjectId"]
+    },
+    {
+        "resource": "awscc_iotsitewise_task",
+        "identifier": ["TaskArn"]
+    },
+    {
+        "resource": "awscc_iotsitewise_workspace",
+        "generateListResource": true,
+        "identifier": ["WorkspaceArn"]
     },
     {
         "resource": "awscc_iottwinmaker_scene",
@@ -3731,14 +4701,36 @@
         "identifier": ["Id","IndexId"]
     },
     {
+        "resource": "awscc_kendra_featured_results_set",
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_kendra_index",
         "generateListResource": true,
         "identifier": ["Id"]
     },
     {
+        "resource": "awscc_kendra_query_suggestions_block_list",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_kendra_thesaurus",
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_kendraranking_execution_plan",
         "generateListResource": true,
         "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_kinesis_channel",
+        "generateListResource": true,
+        "identifier": ["ChannelARN"]
+    },
+    {
+        "resource": "awscc_kinesis_queue",
+        "generateListResource": true,
+        "identifier": ["QueueARN"]
     },
     {
         "resource": "awscc_kinesis_resource_policy",
@@ -3758,6 +4750,11 @@
         "resource": "awscc_kinesisanalyticsv2_application",
         "generateListResource": true,
         "identifier": ["ApplicationName"]
+    },
+    {
+        "resource": "awscc_kinesisanalyticsv2_snapshot",
+        "generateListResource": true,
+        "identifier": ["SnapshotArn"]
     },
     {
         "resource": "awscc_kinesisfirehose_delivery_stream",
@@ -3780,6 +4777,11 @@
     {
         "resource": "awscc_lakeformation_principal_permissions",
         "identifier": ["PrincipalIdentifier","ResourceIdentifier"]
+    },
+    {
+        "resource": "awscc_lakeformation_resource",
+        "generateListResource": true,
+        "identifier": ["Id"]
     },
     {
         "resource": "awscc_lakeformation_tag",
@@ -3843,12 +4845,42 @@
         "identifier": ["FunctionName","Id"]
     },
     {
+        "resource": "awscc_lambda_resource_policy",
+        "identifier": ["ResourceArn"]
+    },
+    {
+        "resource": "awscc_lambda_runtime",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_lambda_runtime_alias",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_lambda_runtime_version",
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_lambda_url",
         "identifier": ["FunctionArn"]
     },
     {
         "resource": "awscc_lambda_version",
         "identifier": ["FunctionArn"]
+    },
+    {
+        "resource": "awscc_lambda_web_function",
+        "generateListResource": true,
+        "identifier": ["FunctionArn"]
+    },
+    {
+        "resource": "awscc_lambda_web_function_endpoint",
+        "identifier": ["EndpointArn"]
+    },
+    {
+        "resource": "awscc_lambda_web_function_revision",
+        "identifier": ["RevisionArn"]
     },
     {
         "resource": "awscc_launchwizard_deployment",
@@ -3886,6 +4918,36 @@
         "identifier": ["LicenseArn"]
     },
     {
+        "resource": "awscc_licensemanager_license_asset_group",
+        "generateListResource": true,
+        "identifier": ["LicenseAssetGroupArn"]
+    },
+    {
+        "resource": "awscc_licensemanager_license_asset_rule_set",
+        "generateListResource": true,
+        "identifier": ["LicenseAssetRulesetArn"]
+    },
+    {
+        "resource": "awscc_licensemanager_license_configuration",
+        "generateListResource": true,
+        "identifier": ["LicenseConfigurationArn"]
+    },
+    {
+        "resource": "awscc_licensemanager_report_generator",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_licensemanagerlinuxsubscriptions_subscription_provider",
+        "generateListResource": true,
+        "identifier": ["SubscriptionProviderArn"]
+    },
+    {
+        "resource": "awscc_licensemanagerusersubscriptions_license_server_endpoint",
+        "generateListResource": true,
+        "identifier": ["IdentityProviderArn","LicenseServerEndpointArn"]
+    },
+    {
         "resource": "awscc_lightsail_alarm",
         "generateListResource": true,
         "identifier": ["AlarmName"]
@@ -3899,6 +4961,11 @@
         "resource": "awscc_lightsail_certificate",
         "generateListResource": true,
         "identifier": ["CertificateName"]
+    },
+    {
+        "resource": "awscc_lightsail_contact_method",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_lightsail_container",
@@ -3944,6 +5011,11 @@
         "resource": "awscc_lightsail_instance_snapshot",
         "generateListResource": true,
         "identifier": ["InstanceSnapshotName"]
+    },
+    {
+        "resource": "awscc_lightsail_key_pair",
+        "generateListResource": true,
+        "identifier": ["KeyPairName"]
     },
     {
         "resource": "awscc_lightsail_load_balancer",
@@ -4059,6 +5131,11 @@
         "identifier": ["ScheduledQueryArn"]
     },
     {
+        "resource": "awscc_logs_storage_tier_policy",
+        "generateListResource": true,
+        "identifier": ["AccountId"]
+    },
+    {
         "resource": "awscc_logs_subscription_filter",
         "identifier": ["FilterName","LogGroupName"]
     },
@@ -4097,6 +5174,31 @@
         "identifier": ["EnvironmentArn"]
     },
     {
+        "resource": "awscc_mgn_application",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_mgn_connector",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_mgn_network_migration_definition",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_mgn_replication_configuration_template",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_mgn_wave",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_mpa_identity_source",
         "generateListResource": true,
         "identifier": ["IdentitySourceArn"]
@@ -4104,6 +5206,11 @@
     {
         "resource": "awscc_msk_batch_scram_secret",
         "identifier": ["ClusterArn"]
+    },
+    {
+        "resource": "awscc_msk_channel",
+        "generateListResource": true,
+        "identifier": ["ChannelArn"]
     },
     {
         "resource": "awscc_msk_cluster",
@@ -4165,6 +5272,11 @@
         "identifier": ["Id"]
     },
     {
+        "resource": "awscc_macie_member",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_macie_session",
         "generateListResource": true,
         "identifier": ["AwsAccountId"]
@@ -4188,6 +5300,11 @@
         "identifier": ["BridgeArn","Name"]
     },
     {
+        "resource": "awscc_mediaconnect_destination_endpoint",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_mediaconnect_flow",
         "generateListResource": true,
         "identifier": ["FlowArn"]
@@ -4196,6 +5313,10 @@
         "resource": "awscc_mediaconnect_flow_entitlement",
         "generateListResource": true,
         "identifier": ["EntitlementArn"]
+    },
+    {
+        "resource": "awscc_mediaconnect_flow_media_stream",
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_mediaconnect_flow_output",
@@ -4232,6 +5353,31 @@
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_mediaconnect_source_endpoint",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_mediaconvert_certificate_association",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_mediaconvert_job_template",
+        "generateListResource": true,
+        "identifier": ["Name"]
+    },
+    {
+        "resource": "awscc_mediaconvert_preset",
+        "generateListResource": true,
+        "identifier": ["Name"]
+    },
+    {
+        "resource": "awscc_mediaconvert_queue",
+        "generateListResource": true,
+        "identifier": ["Name"]
+    },
+    {
         "resource": "awscc_medialive_channel_placement_group",
         "identifier": ["Id","ClusterId"]
     },
@@ -4259,6 +5405,16 @@
         "resource": "awscc_medialive_event_bridge_rule_template_group",
         "generateListResource": true,
         "identifier": ["Identifier"]
+    },
+    {
+        "resource": "awscc_medialive_input",
+        "generateListResource": true,
+        "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_medialive_input_security_group",
+        "generateListResource": true,
+        "identifier": ["Id"]
     },
     {
         "resource": "awscc_medialive_multiplex",
@@ -4334,8 +5490,21 @@
         "identifier": ["ChannelName"]
     },
     {
+        "resource": "awscc_mediatailor_function",
+        "generateListResource": true,
+        "identifier": ["FunctionId"]
+    },
+    {
         "resource": "awscc_mediatailor_live_source",
         "identifier": ["LiveSourceName","SourceLocationName"]
+    },
+    {
+        "resource": "awscc_mediatailor_prefetch_schedule",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_mediatailor_program",
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_mediatailor_source_location",
@@ -4365,6 +5534,11 @@
         "resource": "awscc_memorydb_parameter_group",
         "generateListResource": true,
         "identifier": ["ParameterGroupName"]
+    },
+    {
+        "resource": "awscc_memorydb_snapshot",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_memorydb_subnet_group",
@@ -4427,6 +5601,11 @@
         "identifier": ["PrivateGraphEndpointIdentifier"]
     },
     {
+        "resource": "awscc_networkfirewall_container_association",
+        "generateListResource": true,
+        "identifier": ["ContainerAssociationArn"]
+    },
+    {
         "resource": "awscc_networkfirewall_firewall",
         "generateListResource": true,
         "identifier": ["FirewallArn"]
@@ -4457,6 +5636,21 @@
         "identifier": ["VpcEndpointAssociationArn"]
     },
     {
+        "resource": "awscc_networkflowmonitor_monitor",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_networkflowmonitor_performance_monitor",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_networkflowmonitor_scope",
+        "generateListResource": true,
+        "identifier": ["ScopeArn"]
+    },
+    {
         "resource": "awscc_networkmanager_connect_attachment",
         "generateListResource": true,
         "identifier": ["AttachmentId"]
@@ -4465,6 +5659,19 @@
         "resource": "awscc_networkmanager_connect_peer",
         "generateListResource": true,
         "identifier": ["ConnectPeerId"]
+    },
+    {
+        "resource": "awscc_networkmanager_connection",
+        "identifier": ["ConnectionArn"]
+    },
+    {
+        "resource": "awscc_networkmanager_context_store",
+        "generateListResource": true,
+        "identifier": ["ContextStoreId"]
+    },
+    {
+        "resource": "awscc_networkmanager_context_store_association",
+        "identifier": ["ContextStoreId","ResourceArn"]
     },
     {
         "resource": "awscc_networkmanager_core_network",
@@ -4489,40 +5696,6 @@
         "identifier": ["AttachmentId"]
     },
     {
-        "resource": "awscc_directconnect_connection",
-        "generateListResource": true,
-        "identifier": ["ConnectionArn"]
-    },
-    {
-        "resource": "awscc_directconnect_direct_connect_gateway",
-        "generateListResource": true,
-        "identifier": ["DirectConnectGatewayArn"]
-    },
-    {
-        "resource": "awscc_directconnect_direct_connect_gateway_association",
-        "identifier": ["AssociationId"]
-    },
-    {
-        "resource": "awscc_directconnect_lag",
-        "generateListResource": true,
-        "identifier": ["LagArn"]
-    },
-    {
-        "resource": "awscc_directconnect_private_virtual_interface",
-        "generateListResource": true,
-        "identifier": ["VirtualInterfaceArn"]
-    },
-    {
-        "resource": "awscc_directconnect_public_virtual_interface",
-        "generateListResource": true,
-        "identifier": ["VirtualInterfaceArn"]
-    },
-    {
-        "resource": "awscc_directconnect_transit_virtual_interface",
-        "generateListResource": true,
-        "identifier": ["VirtualInterfaceArn"]
-    },
-    {
         "resource": "awscc_networkmanager_global_network",
         "generateListResource": true,
         "identifier": ["Id"]
@@ -4545,6 +5718,16 @@
         "identifier": ["AttachmentId"]
     },
     {
+        "resource": "awscc_networkmanager_sse_connect",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_networkmanager_sse_connect_transit_gateway_attachment",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_networkmanager_transit_gateway_peering",
         "generateListResource": true,
         "identifier": ["PeeringId"]
@@ -4562,6 +5745,40 @@
         "resource": "awscc_networkmanager_vpc_attachment",
         "generateListResource": true,
         "identifier": ["AttachmentId"]
+    },
+    {
+        "resource": "awscc_networkmonitor_monitor",
+        "generateListResource": true,
+        "identifier": ["MonitorArn"]
+    },
+    {
+        "resource": "awscc_networkmonitor_probe",
+        "identifier": ["MonitorName","ProbeId"]
+    },
+    {
+        "resource": "awscc_networksecuritymanager_deployment",
+        "generateListResource": true,
+        "identifier": ["DeploymentArn"]
+    },
+    {
+        "resource": "awscc_networksecuritymanager_policy",
+        "generateListResource": true,
+        "identifier": ["PolicyArn"]
+    },
+    {
+        "resource": "awscc_networksecuritymanager_rule",
+        "generateListResource": true,
+        "identifier": ["RuleArn"]
+    },
+    {
+        "resource": "awscc_networksecuritymanager_scope",
+        "generateListResource": true,
+        "identifier": ["ScopeArn"]
+    },
+    {
+        "resource": "awscc_networksecuritymanager_template",
+        "generateListResource": true,
+        "identifier": ["TemplateArn"]
     },
     {
         "resource": "awscc_nimblestudio_launch_profile",
@@ -4617,31 +5834,6 @@
         "identifier": ["Arn"]
     },
     {
-        "resource": "awscc_observabilityadmin_organization_centralization_rule",
-        "generateListResource": true,
-        "identifier": ["RuleArn"]
-    },
-    {
-        "resource": "awscc_observabilityadmin_organization_telemetry_rule",
-        "generateListResource": true,
-        "identifier": ["RuleArn"]
-    },
-    {
-        "resource": "awscc_observabilityadmin_s3_table_integration",
-        "generateListResource": true,
-        "identifier": ["Arn"]
-    },
-    {
-        "resource": "awscc_observabilityadmin_telemetry_enrichment",
-        "generateListResource": true,
-        "identifier": ["Scope"]
-    },
-    {
-        "resource": "awscc_observabilityadmin_telemetry_rule",
-        "generateListResource": true,
-        "identifier": ["RuleArn"]
-    },
-    {
         "resource": "awscc_odb_cloud_autonomous_vm_cluster",
         "generateListResource": true,
         "identifier": ["CloudAutonomousVmClusterArn"]
@@ -4672,6 +5864,11 @@
         "identifier": ["PipelineArn"]
     },
     {
+        "resource": "awscc_osis_pipeline_endpoint",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_oam_link",
         "generateListResource": true,
         "identifier": ["Arn"]
@@ -4680,6 +5877,36 @@
         "resource": "awscc_oam_sink",
         "generateListResource": true,
         "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_observabilityadmin_dataset_integration",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_observabilityadmin_organization_centralization_rule",
+        "generateListResource": true,
+        "identifier": ["RuleArn"]
+    },
+    {
+        "resource": "awscc_observabilityadmin_organization_telemetry_rule",
+        "generateListResource": true,
+        "identifier": ["RuleArn"]
+    },
+    {
+        "resource": "awscc_observabilityadmin_s3_table_integration",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_observabilityadmin_telemetry_enrichment",
+        "generateListResource": true,
+        "identifier": ["Scope"]
+    },
+    {
+        "resource": "awscc_observabilityadmin_telemetry_rule",
+        "generateListResource": true,
+        "identifier": ["RuleArn"]
     },
     {
         "resource": "awscc_omics_annotation_store",
@@ -4695,6 +5922,11 @@
         "resource": "awscc_omics_reference_store",
         "generateListResource": true,
         "identifier": ["ReferenceStoreId"]
+    },
+    {
+        "resource": "awscc_omics_run_cache",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_omics_run_group",
@@ -4718,6 +5950,15 @@
     },
     {
         "resource": "awscc_omics_workflow_version",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_opensearch_data_source",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_opensearchmemory_space",
         "generateListResource": true,
         "identifier": ["Arn"]
     },
@@ -4766,6 +6007,11 @@
         "identifier": ["DomainName"]
     },
     {
+        "resource": "awscc_opensearchservice_replication_peer",
+        "generateListResource": true,
+        "identifier": ["DomainName","PeerDomainArn"]
+    },
+    {
         "resource": "awscc_opsworkscm_server",
         "generateListResource": true,
         "identifier": ["Id"]
@@ -4792,6 +6038,11 @@
         "resource": "awscc_organizations_resource_policy",
         "generateListResource": true,
         "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_outposts_outpost",
+        "generateListResource": true,
+        "identifier": ["OutpostArn"]
     },
     {
         "resource": "awscc_outposts_site",
@@ -4843,6 +6094,10 @@
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_pi_perf_reports",
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_panorama_application_instance",
         "generateListResource": true,
         "identifier": ["ApplicationInstanceId"]
@@ -4867,6 +6122,11 @@
         "identifier": ["KeyIdentifier"]
     },
     {
+        "resource": "awscc_personalize_campaign",
+        "generateListResource": true,
+        "identifier": ["CampaignArn"]
+    },
+    {
         "resource": "awscc_personalize_dataset",
         "generateListResource": true,
         "identifier": ["DatasetArn"]
@@ -4875,6 +6135,26 @@
         "resource": "awscc_personalize_dataset_group",
         "generateListResource": true,
         "identifier": ["DatasetGroupArn"]
+    },
+    {
+        "resource": "awscc_personalize_event_tracker",
+        "generateListResource": true,
+        "identifier": ["EventTrackerArn"]
+    },
+    {
+        "resource": "awscc_personalize_filter",
+        "generateListResource": true,
+        "identifier": ["FilterArn"]
+    },
+    {
+        "resource": "awscc_personalize_metric_attribution",
+        "generateListResource": true,
+        "identifier": ["MetricAttributionArn"]
+    },
+    {
+        "resource": "awscc_personalize_recommender",
+        "generateListResource": true,
+        "identifier": ["RecommenderArn"]
     },
     {
         "resource": "awscc_personalize_schema",
@@ -4895,6 +6175,16 @@
         "resource": "awscc_pipes_pipe",
         "generateListResource": true,
         "identifier": ["Name"]
+    },
+    {
+        "resource": "awscc_polly_lexicon",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_pricingplanmanager_subscription",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_proton_environment_account_connection",
@@ -4951,14 +6241,36 @@
         "identifier": ["ActionConnectorId","AwsAccountId"]
     },
     {
+        "resource": "awscc_quicksight_agent",
+        "identifier": ["AwsAccountId","AgentId"]
+    },
+    {
         "resource": "awscc_quicksight_analysis",
         "generateListResource": true,
         "identifier": ["AnalysisId","AwsAccountId"]
     },
     {
+        "resource": "awscc_quicksight_assignment",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_quicksight_brand",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_quicksight_custom_permissions",
         "generateListResource": true,
         "identifier": ["AwsAccountId","CustomPermissionsName"]
+    },
+    {
+        "resource": "awscc_quicksight_customization",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_quicksight_dlp_setting",
+        "generateListResource": true,
+        "identifier": ["AwsAccountId","DlpSettingId"]
     },
     {
         "resource": "awscc_quicksight_dashboard",
@@ -4975,9 +6287,28 @@
         "identifier": ["AwsAccountId","DataSourceId"]
     },
     {
+        "resource": "awscc_quicksight_flow",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_quicksight_folder",
         "generateListResource": true,
         "identifier": ["AwsAccountId","FolderId"]
+    },
+    {
+        "resource": "awscc_quicksight_group",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_quicksight_knowledge_base",
+        "generateListResource": true,
+        "identifier": ["AwsAccountId","KnowledgeBaseId"]
+    },
+    {
+        "resource": "awscc_quicksight_limits_profile",
+        "generateListResource": true,
+        "identifier": ["AccountId","ProfileId"]
     },
     {
         "resource": "awscc_quicksight_o_auth_client_application",
@@ -4988,6 +6319,10 @@
         "resource": "awscc_quicksight_refresh_schedule",
         "generateListResource": true,
         "identifier": ["AwsAccountId","DataSetId","ScheduleScheduleId"]
+    },
+    {
+        "resource": "awscc_quicksight_space",
+        "identifier": ["AwsAccountId","SpaceId"]
     },
     {
         "resource": "awscc_quicksight_template",
@@ -5003,6 +6338,11 @@
         "identifier": ["AwsAccountId","TopicId"]
     },
     {
+        "resource": "awscc_quicksight_topic_v2",
+        "generateListResource": true,
+        "identifier": ["AwsAccountId","TopicId"]
+    },
+    {
         "resource": "awscc_quicksight_vpc_connection",
         "generateListResource": true,
         "identifier": ["AwsAccountId","VPCConnectionId"]
@@ -5013,9 +6353,34 @@
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_ram_permission_association",
+        "generateListResource": true,
+        "identifier": ["ResourceShareArn","PermissionArn"]
+    },
+    {
+        "resource": "awscc_ram_principal_association",
+        "generateListResource": true,
+        "identifier": ["ResourceShareArn","Principal"]
+    },
+    {
+        "resource": "awscc_ram_resource_association",
+        "generateListResource": true,
+        "identifier": ["ResourceShareArn","ResourceArn"]
+    },
+    {
         "resource": "awscc_ram_resource_share",
         "generateListResource": true,
         "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_ram_source_association",
+        "generateListResource": true,
+        "identifier": ["ResourceShareArn","SourceId"]
+    },
+    {
+        "resource": "awscc_rds_cluster_snapshot",
+        "generateListResource": true,
+        "identifier": ["DBClusterSnapshotArn"]
     },
     {
         "resource": "awscc_rds_custom_db_engine_version",
@@ -5026,6 +6391,11 @@
         "resource": "awscc_rds_db_cluster",
         "generateListResource": true,
         "identifier": ["DBClusterIdentifier"]
+    },
+    {
+        "resource": "awscc_rds_db_cluster_endpoint",
+        "generateListResource": true,
+        "identifier": ["DBClusterEndpointArn"]
     },
     {
         "resource": "awscc_rds_db_cluster_parameter_group",
@@ -5063,9 +6433,19 @@
         "identifier": ["DBShardGroupIdentifier"]
     },
     {
+        "resource": "awscc_rds_db_snapshot",
+        "generateListResource": true,
+        "identifier": ["DBSnapshotArn"]
+    },
+    {
         "resource": "awscc_rds_db_subnet_group",
         "generateListResource": true,
         "identifier": ["DBSubnetGroupName"]
+    },
+    {
+        "resource": "awscc_rds_deployment",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_rds_event_subscription",
@@ -5086,6 +6466,32 @@
         "resource": "awscc_rds_option_group",
         "generateListResource": true,
         "identifier": ["OptionGroupName"]
+    },
+    {
+        "resource": "awscc_rtbfabric_inbound_external_link",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_rtbfabric_link",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_rtbfabric_link_routing_rule",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_rtbfabric_outbound_external_link",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_rtbfabric_requester_gateway",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_rtbfabric_responder_gateway",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_rum_app_monitor",
@@ -5132,9 +6538,44 @@
         "identifier": ["IntegrationArn"]
     },
     {
+        "resource": "awscc_redshift_qev2_idc_application",
+        "generateListResource": true,
+        "identifier": ["Qev2IdcApplicationArn"]
+    },
+    {
+        "resource": "awscc_redshift_redshift_idc_application",
+        "generateListResource": true,
+        "identifier": ["RedshiftIdcApplicationArn"]
+    },
+    {
         "resource": "awscc_redshift_scheduled_action",
         "generateListResource": true,
         "identifier": ["ScheduledActionName"]
+    },
+    {
+        "resource": "awscc_redshift_snapshot",
+        "generateListResource": true,
+        "identifier": ["SnapshotArn"]
+    },
+    {
+        "resource": "awscc_redshift_snapshot_copy_grant",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_redshift_snapshot_schedule",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_redshift_usage_limit",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_redshiftserverless_express_configuration",
+        "generateListResource": true,
+        "identifier": ["WorkgroupName"]
     },
     {
         "resource": "awscc_redshiftserverless_namespace",
@@ -5172,6 +6613,10 @@
         "resource": "awscc_rekognition_collection",
         "generateListResource": true,
         "identifier": ["CollectionId"]
+    },
+    {
+        "resource": "awscc_rekognition_dataset",
+        "identifier": ["DatasetArn"]
     },
     {
         "resource": "awscc_rekognition_project",
@@ -5289,9 +6734,19 @@
         "identifier": ["HostedZoneId"]
     },
     {
+        "resource": "awscc_route53_delegation_set",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_route53_health_check",
         "generateListResource": true,
         "identifier": ["HealthCheckId"]
+    },
+    {
+        "resource": "awscc_route53_health_check_source",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_route53_hosted_zone",
@@ -5304,12 +6759,40 @@
         "identifier": ["HostedZoneId","Name"]
     },
     {
+        "resource": "awscc_route53_query_logging_config",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_route53_record_set",
+        "identifier": ["Name","HostedZoneId","Type","SetIdentifier"]
+    },
+    {
+        "resource": "awscc_route53_record_set_protection",
+        "identifier": ["HostedZoneId","RecordName","RecordType"]
+    },
+    {
+        "resource": "awscc_route53_traffic_policy",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_route53_traffic_policy_instance",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_route53globalresolver_access_source",
         "identifier": ["AccessSourceId"]
     },
     {
         "resource": "awscc_route53globalresolver_access_token",
         "identifier": ["AccessTokenId"]
+    },
+    {
+        "resource": "awscc_route53globalresolver_core_network_endpoint",
+        "generateListResource": true,
+        "identifier": ["CoreNetworkEndpointId"]
     },
     {
         "resource": "awscc_route53globalresolver_dns_view",
@@ -5332,10 +6815,6 @@
     {
         "resource": "awscc_route53globalresolver_hosted_zone_association",
         "identifier": ["HostedZoneAssociationId"]
-    },
-    {
-        "resource": "awscc_route53_record_set",
-        "identifier": ["Id"]
     },
     {
         "resource": "awscc_route53profiles_profile",
@@ -5388,6 +6867,11 @@
         "resource": "awscc_route53recoveryreadiness_resource_set",
         "generateListResource": true,
         "identifier": ["ResourceSetName"]
+    },
+    {
+        "resource": "awscc_route53resolver_firewall_config",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_route53resolver_firewall_domain_list",
@@ -5443,32 +6927,6 @@
         "resource": "awscc_route53resolver_resolver_rule_association",
         "generateListResource": true,
         "identifier": ["ResolverRuleAssociationId"]
-    },
-    {
-        "resource": "awscc_rtbfabric_inbound_external_link",
-        "identifier": ["Arn"]
-    },
-    {
-        "resource": "awscc_rtbfabric_link",
-        "identifier": ["Arn"]
-    },
-    {
-        "resource": "awscc_rtbfabric_link_routing_rule",
-        "identifier": ["Arn"]
-    },
-    {
-        "resource": "awscc_rtbfabric_outbound_external_link",
-        "identifier": ["Arn"]
-    },
-    {
-        "resource": "awscc_rtbfabric_requester_gateway",
-        "generateListResource": true,
-        "identifier": ["Arn"]
-    },
-    {
-        "resource": "awscc_rtbfabric_responder_gateway",
-        "generateListResource": true,
-        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_s3_access_grant",
@@ -5585,6 +7043,11 @@
         "identifier": ["TableBucketARN","Namespace"]
     },
     {
+        "resource": "awscc_s3tables_storage_lens",
+        "generateListResource": true,
+        "identifier": ["StorageLensArn"]
+    },
+    {
         "resource": "awscc_s3tables_table",
         "identifier": ["TableARN"]
     },
@@ -5617,13 +7080,35 @@
         "identifier": ["VectorBucketArn"]
     },
     {
+        "resource": "awscc_scn_data_integration_flow",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_scn_dataset",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_scn_instance",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_scn_namespace",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_sdb_domain",
+        "generateListResource": true,
+        "identifier": ["Id"]
+    },
+    {
         "resource": "awscc_ses_configuration_set",
         "generateListResource": true,
         "identifier": ["Name"]
     },
     {
         "resource": "awscc_ses_configuration_set_event_destination",
-        "identifier": ["Id"]
+        "identifier": ["Id","ConfigurationSetName"]
     },
     {
         "resource": "awscc_ses_contact_list",
@@ -5646,6 +7131,10 @@
         "identifier": ["EmailIdentity"]
     },
     {
+        "resource": "awscc_ses_email_identity_certificate",
+        "identifier": ["EmailIdentity","FromAddress"]
+    },
+    {
         "resource": "awscc_ses_mail_manager_addon_instance",
         "generateListResource": true,
         "identifier": ["AddonInstanceId"]
@@ -5656,14 +7145,14 @@
         "identifier": ["AddonSubscriptionId"]
     },
     {
-        "resource": "awscc_ses_mail_manager_archive",
-        "generateListResource": true,
-        "identifier": ["ArchiveId"]
-    },
-    {
         "resource": "awscc_ses_mail_manager_address_list",
         "generateListResource": true,
         "identifier": ["AddressListId"]
+    },
+    {
+        "resource": "awscc_ses_mail_manager_archive",
+        "generateListResource": true,
+        "identifier": ["ArchiveId"]
     },
     {
         "resource": "awscc_ses_mail_manager_ingress_point",
@@ -5691,6 +7180,16 @@
         "identifier": ["EndpointName"]
     },
     {
+        "resource": "awscc_ses_receipt_filter",
+        "generateListResource": true,
+        "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_ses_receipt_rule_set",
+        "generateListResource": true,
+        "identifier": ["RuleSetName"]
+    },
+    {
         "resource": "awscc_ses_template",
         "generateListResource": true,
         "identifier": ["Id"]
@@ -5708,6 +7207,11 @@
         "resource": "awscc_smsvoice_configuration_set",
         "generateListResource": true,
         "identifier": ["ConfigurationSetName"]
+    },
+    {
+        "resource": "awscc_smsvoice_notify_configuration",
+        "generateListResource": true,
+        "identifier": ["NotifyConfigurationArn"]
     },
     {
         "resource": "awscc_smsvoice_opt_out_list",
@@ -5730,6 +7234,21 @@
         "identifier": ["ProtectConfigurationId"]
     },
     {
+        "resource": "awscc_smsvoice_rcs_agent",
+        "generateListResource": true,
+        "identifier": ["RcsAgentArn"]
+    },
+    {
+        "resource": "awscc_smsvoice_registration",
+        "generateListResource": true,
+        "identifier": ["RegistrationArn"]
+    },
+    {
+        "resource": "awscc_smsvoice_registration_attachment",
+        "generateListResource": true,
+        "identifier": ["RegistrationAttachmentArn"]
+    },
+    {
         "resource": "awscc_smsvoice_resource_policy",
         "generateListResource": true,
         "identifier": ["ResourceArn"]
@@ -5738,6 +7257,11 @@
         "resource": "awscc_smsvoice_sender_id",
         "generateListResource": true,
         "identifier": ["IsoCountryCode","SenderId"]
+    },
+    {
+        "resource": "awscc_smsvoice_verified_destination_number",
+        "generateListResource": true,
+        "identifier": ["VerifiedDestinationNumberArn"]
     },
     {
         "resource": "awscc_sns_subscription",
@@ -5768,6 +7292,16 @@
         "identifier": ["AssociationId"]
     },
     {
+        "resource": "awscc_ssm_cloud_connector",
+        "generateListResource": true,
+        "identifier": ["CloudConnectorArn"]
+    },
+    {
+        "resource": "awscc_ssm_default_host_management_configuration",
+        "generateListResource": true,
+        "identifier": ["SettingId"]
+    },
+    {
         "resource": "awscc_ssm_document",
         "generateListResource": true,
         "identifier": ["Name"]
@@ -5784,6 +7318,11 @@
     {
         "resource": "awscc_ssm_maintenance_window_task",
         "identifier": ["WindowId","WindowTaskId"]
+    },
+    {
+        "resource": "awscc_ssm_ops_item",
+        "generateListResource": true,
+        "identifier": ["OpsItemArn"]
     },
     {
         "resource": "awscc_ssm_parameter",
@@ -5806,6 +7345,10 @@
         "identifier": ["PolicyId","ResourceArn"]
     },
     {
+        "resource": "awscc_ssm_service_setting",
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_ssmcontacts_contact",
         "generateListResource": true,
         "identifier": ["Arn"]
@@ -5826,6 +7369,7 @@
     },
     {
         "resource": "awscc_ssmguiconnect_preferences",
+        "generateListResource": true,
         "identifier": ["AccountId"]
     },
     {
@@ -5877,6 +7421,16 @@
         "identifier": ["InstanceArn","PermissionSetArn"]
     },
     {
+        "resource": "awscc_sagemaker_ai_workload_config",
+        "generateListResource": true,
+        "identifier": ["AIWorkloadConfigArn"]
+    },
+    {
+        "resource": "awscc_sagemaker_action",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_sagemaker_algorithm",
         "generateListResource": true,
         "identifier": ["AlgorithmArn"]
@@ -5892,19 +7446,39 @@
         "identifier": ["AppImageConfigName"]
     },
     {
+        "resource": "awscc_sagemaker_artifact",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_sagemaker_cluster",
         "generateListResource": true,
         "identifier": ["ClusterArn"]
+    },
+    {
+        "resource": "awscc_sagemaker_cluster_scheduler_config",
+        "generateListResource": true,
+        "identifier": ["ClusterSchedulerConfigArn"]
+    },
+    {
+        "resource": "awscc_sagemaker_code_repository",
+        "generateListResource": true,
+        "identifier": ["CodeRepositoryArn"]
+    },
+    {
+        "resource": "awscc_sagemaker_compute_quota",
+        "generateListResource": true,
+        "identifier": ["ComputeQuotaArn"]
+    },
+    {
+        "resource": "awscc_sagemaker_context",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_sagemaker_data_quality_job_definition",
         "generateListResource": true,
         "identifier": ["JobDefinitionArn"]
-    },
-    {
-        "resource": "awscc_sagemaker_cluster",
-        "generateListResource": true,
-        "identifier": ["ClusterArn"]
     },
     {
         "resource": "awscc_sagemaker_device",
@@ -5925,6 +7499,29 @@
         "identifier": ["EndpointArn"]
     },
     {
+        "resource": "awscc_sagemaker_endpoint_config",
+        "generateListResource": true,
+        "identifier": ["EndpointConfigArn"]
+    },
+    {
+        "resource": "awscc_sagemaker_endpoint_policy",
+        "identifier": ["EndpointArn"]
+    },
+    {
+        "resource": "awscc_sagemaker_experiment",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_sagemaker_experiment_trial_component",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_sagemaker_extension",
+        "identifier": ["ExtensionArn"]
+    },
+    {
         "resource": "awscc_sagemaker_feature_group",
         "generateListResource": true,
         "identifier": ["FeatureGroupName"]
@@ -5933,6 +7530,11 @@
         "resource": "awscc_sagemaker_hub",
         "generateListResource": true,
         "identifier": ["HubArn"]
+    },
+    {
+        "resource": "awscc_sagemaker_human_task_ui",
+        "generateListResource": true,
+        "identifier": ["HumanTaskUiArn"]
     },
     {
         "resource": "awscc_sagemaker_image",
@@ -5952,6 +7554,11 @@
         "resource": "awscc_sagemaker_inference_experiment",
         "generateListResource": true,
         "identifier": ["Name"]
+    },
+    {
+        "resource": "awscc_sagemaker_inference_router",
+        "generateListResource": true,
+        "identifier": ["InferenceRouterArn"]
     },
     {
         "resource": "awscc_sagemaker_mlflow_app",
@@ -5999,6 +7606,16 @@
         "identifier": ["MonitoringScheduleArn"]
     },
     {
+        "resource": "awscc_sagemaker_notebook_instance",
+        "generateListResource": true,
+        "identifier": ["NotebookInstanceArn"]
+    },
+    {
+        "resource": "awscc_sagemaker_notebook_instance_lifecycle_config",
+        "generateListResource": true,
+        "identifier": ["NotebookInstanceLifecycleConfigArn"]
+    },
+    {
         "resource": "awscc_sagemaker_partner_app",
         "generateListResource": true,
         "identifier": ["Arn"]
@@ -6029,9 +7646,24 @@
         "identifier": ["StudioLifecycleConfigName"]
     },
     {
+        "resource": "awscc_sagemaker_trial_component",
+        "generateListResource": true,
+        "identifier": ["TrialComponentArn"]
+    },
+    {
         "resource": "awscc_sagemaker_user_profile",
         "generateListResource": true,
         "identifier": ["UserProfileName","DomainId"]
+    },
+    {
+        "resource": "awscc_sagemaker_workforce",
+        "generateListResource": true,
+        "identifier": ["WorkforceArn"]
+    },
+    {
+        "resource": "awscc_sagemaker_workteam",
+        "generateListResource": true,
+        "identifier": ["WorkteamArn"]
     },
     {
         "resource": "awscc_scheduler_schedule",
@@ -6074,8 +7706,22 @@
         "identifier": ["ApplicationId"]
     },
     {
+        "resource": "awscc_securityagent_artifact",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_securityagent_integration",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_securityagent_pentest",
         "identifier": ["PentestId","AgentSpaceId"]
+    },
+    {
+        "resource": "awscc_securityagent_private_connection",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_securityagent_security_requirement_pack",
@@ -6086,6 +7732,11 @@
         "resource": "awscc_securityagent_target_domain",
         "generateListResource": true,
         "identifier": ["TargetDomainId"]
+    },
+    {
+        "resource": "awscc_securityhub_action_target",
+        "generateListResource": true,
+        "identifier": ["ActionTargetArn"]
     },
     {
         "resource": "awscc_securityhub_aggregator_v2",
@@ -6178,6 +7829,11 @@
         "identifier": ["SubscriberArn"]
     },
     {
+        "resource": "awscc_serverlessrepo_application",
+        "generateListResource": true,
+        "identifier": ["ApplicationId"]
+    },
+    {
         "resource": "awscc_servicecatalog_accepted_portfolio_share",
         "generateListResource": true,
         "identifier": ["PortfolioId"]
@@ -6266,6 +7922,30 @@
         "identifier": ["ApplicationArn","ResourceArn","ResourceType"]
     },
     {
+        "resource": "awscc_servicediscovery_http_namespace",
+        "generateListResource": true,
+        "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_servicediscovery_instance",
+        "identifier": ["ServiceId","InstanceId"]
+    },
+    {
+        "resource": "awscc_servicediscovery_private_dns_namespace",
+        "generateListResource": true,
+        "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_servicediscovery_public_dns_namespace",
+        "generateListResource": true,
+        "identifier": ["Id"]
+    },
+    {
+        "resource": "awscc_servicediscovery_service",
+        "generateListResource": true,
+        "identifier": ["Id"]
+    },
+    {
         "resource": "awscc_shield_drt_access",
         "generateListResource": true,
         "identifier": ["AccountId"]
@@ -6319,6 +7999,30 @@
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_storagegateway_nfs_file_share",
+        "generateListResource": true,
+        "identifier": ["FileShareARN"]
+    },
+    {
+        "resource": "awscc_storagegateway_smb_file_share",
+        "generateListResource": true,
+        "identifier": ["FileShareARN"]
+    },
+    {
+        "resource": "awscc_storagegateway_tape",
+        "generateListResource": true,
+        "identifier": ["TapeARN"]
+    },
+    {
+        "resource": "awscc_storagegateway_tape_pool",
+        "generateListResource": true,
+        "identifier": ["PoolARN"]
+    },
+    {
+        "resource": "awscc_storagegateway_volume",
+        "identifier": ["VolumeARN"]
+    },
+    {
         "resource": "awscc_supportapp_account_alias",
         "generateListResource": true,
         "identifier": ["AccountAliasResourceId"]
@@ -6332,6 +8036,11 @@
         "resource": "awscc_supportapp_slack_workspace_configuration",
         "generateListResource": true,
         "identifier": ["TeamId"]
+    },
+    {
+        "resource": "awscc_supportauthz_support_permit",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_synthetics_canary",
@@ -6349,9 +8058,19 @@
         "identifier": ["Arn"]
     },
     {
+        "resource": "awscc_textract_adapter",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_timestream_database",
         "generateListResource": true,
         "identifier": ["DatabaseName"]
+    },
+    {
+        "resource": "awscc_timestream_influx_db_backup",
+        "generateListResource": true,
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_timestream_influx_db_cluster",
@@ -6374,6 +8093,26 @@
         "identifier": ["DatabaseName","TableName"]
     },
     {
+        "resource": "awscc_transcribe_call_analytics_category",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_transcribe_medical_vocabulary",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_transcribe_vocabulary",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_transcribe_vocabulary_filter",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_transfer_agreement",
         "identifier": ["AgreementId","ServerId"]
     },
@@ -6386,6 +8125,10 @@
         "resource": "awscc_transfer_connector",
         "generateListResource": true,
         "identifier": ["ConnectorId"]
+    },
+    {
+        "resource": "awscc_transfer_host_key",
+        "identifier": ["Arn"]
     },
     {
         "resource": "awscc_transfer_profile",
@@ -6408,6 +8151,16 @@
         "identifier": ["WorkflowId"]
     },
     {
+        "resource": "awscc_translate_parallel_data",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_translate_terminology",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_uxc_account_customization",
         "identifier": ["AccountId"]
     },
@@ -6425,13 +8178,13 @@
         "identifier": ["PolicyStoreId"]
     },
     {
-        "resource": "awscc_verifiedpermissions_policy_template",
-        "identifier": ["PolicyStoreId","PolicyTemplateId"]
-    },
-    {
         "resource": "awscc_verifiedpermissions_policy_store_alias",
         "generateListResource": true,
         "identifier": ["AliasName"]
+    },
+    {
+        "resource": "awscc_verifiedpermissions_policy_template",
+        "identifier": ["PolicyStoreId","PolicyTemplateId"]
     },
     {
         "resource": "awscc_voiceid_domain",
@@ -6511,6 +8264,53 @@
         "identifier": ["ResourceArn","WebACLArn"]
     },
     {
+        "resource": "awscc_wellarchitected_agent_context",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_wellarchitected_agent_goal",
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_wellarchitected_agent_organizational_profile",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_wellarchitected_agent_profile",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_wellarchitected_agent_profile_policy",
+        "identifier": ["ProfileArn"]
+    },
+    {
+        "resource": "awscc_wellarchitected_lens",
+        "generateListResource": true,
+        "identifier": ["LensArn"]
+    },
+    {
+        "resource": "awscc_wellarchitected_profile",
+        "generateListResource": true,
+        "identifier": ["ProfileArn"]
+    },
+    {
+        "resource": "awscc_wellarchitected_review_template",
+        "generateListResource": true,
+        "identifier": ["TemplateArn"]
+    },
+    {
+        "resource": "awscc_wellarchitected_workload",
+        "generateListResource": true,
+        "identifier": ["WorkloadArn"]
+    },
+    {
+        "resource": "awscc_wickr_network",
+        "generateListResource": true,
+        "identifier": ["NetworkArn"]
+    },
+    {
         "resource": "awscc_wisdom_ai_agent",
         "identifier": ["AIAgentId","AssistantId"]
     },
@@ -6544,6 +8344,14 @@
         "identifier": ["AssistantAssociationId","AssistantId"]
     },
     {
+        "resource": "awscc_wisdom_content",
+        "identifier": ["ContentArn"]
+    },
+    {
+        "resource": "awscc_wisdom_content_association",
+        "identifier": ["ContentAssociationArn"]
+    },
+    {
         "resource": "awscc_wisdom_knowledge_base",
         "generateListResource": true,
         "identifier": ["KnowledgeBaseId"]
@@ -6566,24 +8374,19 @@
         "identifier": ["AliasId"]
     },
     {
+        "resource": "awscc_workspaces_directory",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
+        "resource": "awscc_workspaces_workspace_ip_group",
+        "generateListResource": true,
+        "identifier": ["Arn"]
+    },
+    {
         "resource": "awscc_workspaces_workspaces_pool",
         "generateListResource": true,
         "identifier": ["PoolId"]
-    },
-    {
-        "resource": "awscc_workspacesinstances_volume",
-        "generateListResource": true,
-        "identifier": ["VolumeId"]
-    },
-    {
-        "resource": "awscc_workspacesinstances_volume_association",
-        "generateListResource": true,
-        "identifier": ["WorkspaceInstanceId","VolumeId","Device"]
-    },
-    {
-        "resource": "awscc_workspacesinstances_workspace_instance",
-        "generateListResource": true,
-        "identifier": ["WorkspaceInstanceId"]
     },
     {
         "resource": "awscc_workspacesthinclient_environment",
@@ -6638,6 +8441,21 @@
         "resource": "awscc_workspacesweb_user_settings",
         "generateListResource": true,
         "identifier": ["UserSettingsArn"]
+    },
+    {
+        "resource": "awscc_workspacesinstances_volume",
+        "generateListResource": true,
+        "identifier": ["VolumeId"]
+    },
+    {
+        "resource": "awscc_workspacesinstances_volume_association",
+        "generateListResource": true,
+        "identifier": ["WorkspaceInstanceId","VolumeId","Device"]
+    },
+    {
+        "resource": "awscc_workspacesinstances_workspace_instance",
+        "generateListResource": true,
+        "identifier": ["WorkspaceInstanceId"]
     },
     {
         "resource": "awscc_xray_group",

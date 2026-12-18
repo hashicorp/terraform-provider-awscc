@@ -1,6 +1,15 @@
 {
   "tagging": {
-    "taggable": true
+    "permissions": [
+      "redshift:CreateTags",
+      "redshift:DeleteTags",
+      "redshift:DescribeTags"
+    ],
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "tagProperty": "/properties/Tags",
+    "cloudFormationSystemTags": true
   },
   "typeName": "AWS::Redshift::Cluster",
   "readOnlyProperties": [
@@ -10,7 +19,7 @@
     "/properties/ClusterNamespaceArn",
     "/properties/MasterPasswordSecretArn"
   ],
-  "description": "An example resource schema demonstrating some basic constructs and validation rules.",
+  "description": "Resource Type definition for AWS::Redshift::Cluster",
   "createOnlyProperties": [
     "/properties/ClusterIdentifier",
     "/properties/OwnerAccount",
@@ -55,7 +64,18 @@
         "redshift:GetResourcePolicy",
         "redshift:PutResourcePolicy",
         "redshift:ModifyClusterMaintenance",
-        "ec2:Describe*",
+        "ec2:DescribeAddresses",
+        "ec2:DescribeAvailabilityZones",
+        "ec2:DescribeInternetGateways",
+        "ec2:DescribeNetworkAcls",
+        "ec2:DescribeNetworkInterfaces",
+        "ec2:DescribeRouteTables",
+        "ec2:DescribeSecurityGroupRules",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeVpcAttribute",
+        "ec2:DescribeVpcEndpoints",
+        "ec2:DescribeVpcs",
         "ec2:AssociateAddress",
         "ec2:CreateNetworkInterface",
         "ec2:ModifyNetworkInterfaceAttribute",
@@ -346,7 +366,7 @@
       "type": "boolean"
     },
     "NodeType": {
-      "description": "The node type to be provisioned for the cluster.Valid Values: ds2.xlarge | ds2.8xlarge | dc1.large | dc1.8xlarge | dc2.large | dc2.8xlarge | ra3.large | ra3.4xlarge | ra3.16xlarge",
+      "description": "The node type to be provisioned for the cluster.Valid Values: ds2.xlarge | ds2.8xlarge | dc1.large | dc1.8xlarge | dc2.large | dc2.8xlarge | ra3.large | ra3.4xlarge | ra3.16xlarge | rg.large | rg.xlarge | rg.4xlarge | rg.12xlarge",
       "type": "string"
     },
     "MasterUsername": {

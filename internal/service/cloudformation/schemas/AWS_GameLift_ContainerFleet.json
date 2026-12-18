@@ -232,7 +232,7 @@
           "minimum": 1
         },
         "MetricName": {
-          "description": "Name of the Amazon GameLift-defined metric that is used to trigger a scaling adjustment.",
+          "description": "Name of the Amazon GameLift-defined metric that is used to trigger a scaling adjustment. This is required for RuleBased and TargetBased policies.",
           "type": "string",
           "enum": [
             "ActivatingGameSessions",
@@ -260,7 +260,8 @@
           "type": "string",
           "enum": [
             "RuleBased",
-            "TargetBased"
+            "TargetBased",
+            "ManagedScaling"
           ]
         },
         "ScalingAdjustment": {
@@ -287,7 +288,6 @@
       },
       "additionalProperties": false,
       "required": [
-        "MetricName",
         "Name"
       ]
     },
@@ -470,7 +470,8 @@
         "ACTIVATING",
         "ACTIVE",
         "UPDATING",
-        "DELETING"
+        "DELETING",
+        "EXPIRED"
       ]
     },
     "DeploymentDetails": {
@@ -594,6 +595,7 @@
       "permissions": [
         "gamelift:CreateContainerFleet",
         "gamelift:DescribeContainerFleet",
+        "gamelift:DescribeFleetCapacity",
         "gamelift:DescribeFleetDeployment",
         "gamelift:DescribeFleetLocationAttributes",
         "gamelift:DescribeFleetLocationCapacity",
@@ -609,6 +611,7 @@
     "read": {
       "permissions": [
         "gamelift:DescribeContainerFleet",
+        "gamelift:DescribeFleetCapacity",
         "gamelift:DescribeFleetLocationAttributes",
         "gamelift:DescribeFleetLocationCapacity",
         "gamelift:DescribeScalingPolicies",
@@ -632,6 +635,7 @@
         "gamelift:DeleteFleetLocations",
         "gamelift:DeleteScalingPolicy",
         "gamelift:DescribeContainerFleet",
+        "gamelift:DescribeFleetCapacity",
         "gamelift:DescribeFleetDeployment",
         "gamelift:DescribeFleetLocationAttributes",
         "gamelift:DescribeFleetLocationCapacity",

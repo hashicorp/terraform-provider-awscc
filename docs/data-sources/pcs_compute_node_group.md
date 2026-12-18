@@ -29,11 +29,15 @@ Data Source schema for AWS::PCS::ComputeNodeGroup
 - `error_info` (Attributes List) The list of errors that occurred during compute node group provisioning. (see [below for nested schema](#nestedatt--error_info))
 - `iam_instance_profile_arn` (String) The Amazon Resource Name (ARN) of the IAM instance profile used to pass an IAM role when launching EC2 instances. The role contained in your instance profile must have pcs:RegisterComputeNodeGroupInstance permissions attached to provision instances correctly.
 - `instance_configs` (Attributes List) A list of EC2 instance configurations that AWS PCS can provision in the compute node group. (see [below for nested schema](#nestedatt--instance_configs))
+- `launch_template_mode` (String) How AWS PCS gets the launch template for the compute node group. CUSTOM uses CustomLaunchTemplate. MANAGED has AWS PCS generate and manage the launch template from the instance settings; omit CustomLaunchTemplate. Defaults to CUSTOM on create.
 - `name` (String) The name that identifies the compute node group.
+- `node_lifecycle_actions` (Attributes) Custom scripts that run at defined points in a compute node's lifecycle. (see [below for nested schema](#nestedatt--node_lifecycle_actions))
 - `purchase_option` (String) Specifies how EC2 instances are purchased on your behalf. AWS PCS supports On-Demand, Spot, Capacity Block, and Interruptible Capacity Reservation instances. For more information, see Instance purchasing options in the Amazon Elastic Compute Cloud User Guide. If you don't provide this option, it defaults to On-Demand.
 - `scaling_configuration` (Attributes) Specifies the boundaries of the compute node group auto scaling. (see [below for nested schema](#nestedatt--scaling_configuration))
+- `security_group_ids` (List of String) The IDs of the EC2 security groups configured directly on the compute node group. These replace the security groups from the custom launch template. A request cannot specify this property with a launch template that defines NetworkInterfaces. When not provided and a custom launch template is present, AWS PCS uses the security groups from the launch template.
 - `slurm_configuration` (Attributes) Additional options related to the Slurm scheduler. (see [below for nested schema](#nestedatt--slurm_configuration))
 - `spot_options` (Attributes) Additional configuration when you specify SPOT as the purchase option. (see [below for nested schema](#nestedatt--spot_options))
+- `ssh_key_name` (String) The name of the EC2 key pair configured directly on the compute node group. The key pair must exist in the caller's account and Region and overrides the key pair from the custom launch template. When not provided and a custom launch template is present, AWS PCS uses the key pair from the launch template.
 - `status` (String) The provisioning status of the compute node group. The provisioning status doesn't indicate the overall health of the compute node group.
 - `subnet_ids` (List of String) The list of subnet IDs where instances are provisioned by the compute node group. The subnets must be in the same VPC as the cluster.
 - `tags` (Map of String) 1 or more tags added to the resource. Each tag consists of a tag key and tag value. The tag value is optional and can be an empty string.
@@ -64,6 +68,68 @@ Read-Only:
 - `instance_type` (String) The EC2 instance type that AWS PCS can provision in the compute node group.
 
 
+<a id="nestedatt--node_lifecycle_actions"></a>
+### Nested Schema for `node_lifecycle_actions`
+
+Read-Only:
+
+- `script_caching_policy` (String) Controls whether lifecycle scripts are downloaded once at first boot (CACHE_ONCE) or re-downloaded on every reboot (REFRESH_ON_REBOOT). Defaults to CACHE_ONCE.
+- `stages` (Attributes) The ordered scripts to run at each compute node lifecycle stage. (see [below for nested schema](#nestedatt--node_lifecycle_actions--stages))
+
+<a id="nestedatt--node_lifecycle_actions--stages"></a>
+### Nested Schema for `node_lifecycle_actions.stages`
+
+Read-Only:
+
+- `node_bootstrapped` (Attributes List) Scripts to run after the node is bootstrapped, once the PCS configuration phase completes and before slurmd starts. (see [below for nested schema](#nestedatt--node_lifecycle_actions--stages--node_bootstrapped))
+- `node_ready` (Attributes List) Scripts to execute when the node becomes ready (every boot). (see [below for nested schema](#nestedatt--node_lifecycle_actions--stages--node_ready))
+
+<a id="nestedatt--node_lifecycle_actions--stages--node_bootstrapped"></a>
+### Nested Schema for `node_lifecycle_actions.stages.node_bootstrapped`
+
+Read-Only:
+
+- `arguments` (List of String) An ordered list of arguments passed to the script.
+- `execution_policy` (String) Whether the script runs only on the node's first boot (FIRST_BOOT_ONLY) or on every boot including reboots (EVERY_BOOT). Defaults to FIRST_BOOT_ONLY.
+- `name` (String) A human-readable name that identifies the script.
+- `on_error` (String) The behavior when the script exits with an error. Defaults to TERMINATE.
+- `script_source` (Attributes) The external location of a lifecycle script. (see [below for nested schema](#nestedatt--node_lifecycle_actions--stages--node_bootstrapped--script_source))
+
+<a id="nestedatt--node_lifecycle_actions--stages--node_bootstrapped--script_source"></a>
+### Nested Schema for `node_lifecycle_actions.stages.node_bootstrapped.script_source`
+
+Read-Only:
+
+- `checksum` (String) A 64-character hexadecimal SHA-256 digest used to verify script integrity.
+- `s3_version_id` (String) The S3 object version ID of the script, when stored in a versioned bucket.
+- `script_location` (String) The S3 URI or HTTPS URL where the script is stored.
+
+
+
+<a id="nestedatt--node_lifecycle_actions--stages--node_ready"></a>
+### Nested Schema for `node_lifecycle_actions.stages.node_ready`
+
+Read-Only:
+
+- `arguments` (List of String) An ordered list of arguments passed to the script.
+- `execution_policy` (String) Whether the script runs only on the node's first boot (FIRST_BOOT_ONLY) or on every boot including reboots (EVERY_BOOT). Defaults to FIRST_BOOT_ONLY.
+- `name` (String) A human-readable name that identifies the script.
+- `on_error` (String) The behavior when the script exits with an error. Defaults to TERMINATE.
+- `script_source` (Attributes) The external location of a lifecycle script. (see [below for nested schema](#nestedatt--node_lifecycle_actions--stages--node_ready--script_source))
+
+<a id="nestedatt--node_lifecycle_actions--stages--node_ready--script_source"></a>
+### Nested Schema for `node_lifecycle_actions.stages.node_ready.script_source`
+
+Read-Only:
+
+- `checksum` (String) A 64-character hexadecimal SHA-256 digest used to verify script integrity.
+- `s3_version_id` (String) The S3 object version ID of the script, when stored in a versioned bucket.
+- `script_location` (String) The S3 URI or HTTPS URL where the script is stored.
+
+
+
+
+
 <a id="nestedatt--scaling_configuration"></a>
 ### Nested Schema for `scaling_configuration`
 
@@ -78,6 +144,7 @@ Read-Only:
 
 Read-Only:
 
+- `gres_custom_settings` (List of Map of String) Additional Slurm gres.conf records for the compute node group. Each item is a map of gres.conf attribute names to values describing one gres.conf record (for example a GPU topology, MIG, MPS, or custom GRES entry). AWS PCS adds the NodeName= prefix and merges these records with the GPU record it derives from the instance type.
 - `scale_down_idle_time_in_seconds` (Number) The time before an idle node is scaled down.
 - `slurm_custom_settings` (Attributes List) Additional Slurm-specific configuration that directly maps to Slurm settings. (see [below for nested schema](#nestedatt--slurm_configuration--slurm_custom_settings))
 

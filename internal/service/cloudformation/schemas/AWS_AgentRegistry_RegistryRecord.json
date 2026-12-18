@@ -1,0 +1,781 @@
+{
+  "typeName": "AWS::AgentRegistry::RegistryRecord",
+  "description": "Definition of AWS::AgentRegistry::RegistryRecord Resource Type",
+  "definitions": {
+    "RecordType": {
+      "type": "string",
+      "description": "The type of the registry record.",
+      "enum": [
+        "MCP",
+        "AGENT",
+        "SKILL",
+        "CUSTOM",
+        "GATEWAY"
+      ]
+    },
+    "RegistryRecordStatus": {
+      "type": "string",
+      "description": "The lifecycle status of the registry record. CREATE_PENDING_AUTH and UPDATE_PENDING_AUTH mean that the record waits for a user to authorize access to a GitHub source. CloudFormation doesn't support GitHub sources, so a create or update that reaches one of these states fails.",
+      "enum": [
+        "DRAFT",
+        "PENDING_APPROVAL",
+        "APPROVED",
+        "REJECTED",
+        "DEPRECATED",
+        "CREATING",
+        "UPDATING",
+        "CREATE_FAILED",
+        "UPDATE_FAILED",
+        "CREATE_PENDING_AUTH",
+        "UPDATE_PENDING_AUTH"
+      ]
+    },
+    "Descriptors": {
+      "type": "object",
+      "description": "The typed set of descriptors for a registry record. Exactly one descriptor field is populated based on the record type.",
+      "properties": {
+        "McpServer": {
+          "$ref": "#/definitions/McpServerDescriptor"
+        },
+        "A2aAgentCard": {
+          "$ref": "#/definitions/A2aAgentCardDescriptor"
+        },
+        "AgentSkillsDefinition": {
+          "$ref": "#/definitions/AgentSkillsDefinitionDescriptor"
+        },
+        "Custom": {
+          "$ref": "#/definitions/CustomDescriptor"
+        },
+        "Http": {
+          "$ref": "#/definitions/HttpDescriptor"
+        },
+        "Agui": {
+          "$ref": "#/definitions/AgUiDescriptor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "McpServerDescriptor": {
+      "type": "object",
+      "description": "The MCP server descriptor, populated when the record type is MCP.",
+      "properties": {
+        "Data": {
+          "$ref": "#/definitions/DescriptorData"
+        },
+        "DataSchemaVersion": {
+          "type": "string",
+          "description": "Version of the descriptor type schema.",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "AdditionalData": {
+          "$ref": "#/definitions/McpServerAdditionalData"
+        },
+        "Source": {
+          "$ref": "#/definitions/DescriptorSource"
+        }
+      },
+      "additionalProperties": false
+    },
+    "McpServerAdditionalData": {
+      "type": "object",
+      "description": "Additional data associated with an MCP server descriptor.",
+      "properties": {
+        "Tools": {
+          "$ref": "#/definitions/McpToolsDescriptor"
+        }
+      },
+      "additionalProperties": false
+    },
+    "McpToolsDescriptor": {
+      "type": "object",
+      "description": "The MCP tools descriptor.",
+      "properties": {
+        "Data": {
+          "$ref": "#/definitions/DescriptorData"
+        },
+        "DataSchemaVersion": {
+          "type": "string",
+          "description": "Version of the tools descriptor schema.",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "additionalProperties": false
+    },
+    "A2aAgentCardDescriptor": {
+      "type": "object",
+      "description": "The A2A agent card descriptor, populated when the record type is AGENT.",
+      "properties": {
+        "Data": {
+          "$ref": "#/definitions/DescriptorData"
+        },
+        "DataSchemaVersion": {
+          "type": "string",
+          "description": "Version of the descriptor type schema.",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "Source": {
+          "$ref": "#/definitions/DescriptorSource"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AgentSkillsDefinitionDescriptor": {
+      "type": "object",
+      "description": "The agent skills definition descriptor, populated when the record type is SKILL.",
+      "properties": {
+        "Data": {
+          "$ref": "#/definitions/DescriptorData"
+        },
+        "DataSchemaVersion": {
+          "type": "string",
+          "description": "Version of the descriptor type schema.",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "AdditionalData": {
+          "$ref": "#/definitions/AgentSkillsAdditionalData"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AgentSkillsAdditionalData": {
+      "type": "object",
+      "description": "Additional data associated with an agent skills definition descriptor.",
+      "properties": {
+        "SkillMd": {
+          "$ref": "#/definitions/AgentSkillsMdDescriptor"
+        },
+        "SkillPackage": {
+          "$ref": "#/definitions/AgentSkillsPackageDescriptor",
+          "description": "The source that the registry synchronizes the full skill package from. You can't set it together with SkillMd.Source or SkillMd Data."
+        },
+        "SourceConfiguration": {
+          "$ref": "#/definitions/AgentSkillsSourceConfiguration",
+          "description": "The provider-specific settings of the record's skill source."
+        }
+      },
+      "additionalProperties": false
+    },
+    "AgentSkillsMdDescriptor": {
+      "type": "object",
+      "description": "Markdown-format descriptor containing an agent skills document.",
+      "properties": {
+        "Source": {
+          "$ref": "#/definitions/SkillMdSource"
+        },
+        "Data": {
+          "$ref": "#/definitions/DescriptorData"
+        },
+        "DataSchemaVersion": {
+          "type": "string",
+          "description": "Version of the descriptor type schema.",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "additionalProperties": false
+    },
+    "AgentSkillsPackageDescriptor": {
+      "type": "object",
+      "description": "The skill package descriptor. It names the source that the registry synchronizes a skill package (a ZIP archive that follows the Agent Skills specification) from. The registry validates the package, stores it, and sets SkillMd Data from the package's SKILL.md.",
+      "properties": {
+        "Source": {
+          "$ref": "#/definitions/SkillMdSource",
+          "description": "The source of the skill package, as an s3:// URL of a ZIP object."
+        }
+      },
+      "additionalProperties": false
+    },
+    "AgentSkillsSourceConfiguration": {
+      "type": "object",
+      "description": "The provider-specific settings of a skill source. Specify the member that matches the source's provider, such as S3 for an Amazon S3 source.",
+      "properties": {
+        "S3": {
+          "$ref": "#/definitions/S3SourceConfiguration",
+          "description": "The settings of an Amazon S3 source."
+        }
+      },
+      "required": [
+        "S3"
+      ],
+      "additionalProperties": false
+    },
+    "S3SourceConfiguration": {
+      "type": "object",
+      "description": "The settings of a skill source that the registry reads from Amazon S3.",
+      "properties": {
+        "BucketOwnerAccountId": {
+          "type": "string",
+          "description": "The ID of the AWS account that owns the source bucket. The registry checks that the bucket belongs to this account each time it reads the source. If you omit it for a source that uses an IAM role, the registry expects the bucket in the role's account. A source without a credential provider, which the registry reads as a public object, requires it.",
+          "minLength": 12,
+          "maxLength": 12,
+          "pattern": "^[0-9]{12}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RegistryRecordArtifact": {
+      "type": "object",
+      "description": "The skill package that the registry stores for the record.",
+      "properties": {
+        "Sha256": {
+          "type": "string",
+          "description": "The SHA-256 checksum of the skill package, as 64 lowercase hexadecimal characters.",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RegistryRecordSynchronizedSource": {
+      "type": "object",
+      "description": "The source that the registry last synchronized the record's skill content from.",
+      "properties": {
+        "S3": {
+          "$ref": "#/definitions/S3SynchronizedSource",
+          "description": "The Amazon S3 source that the registry read."
+        }
+      },
+      "required": [
+        "S3"
+      ],
+      "additionalProperties": false
+    },
+    "S3SynchronizedSource": {
+      "type": "object",
+      "description": "An Amazon S3 source that the registry synchronized the skill content from, and the object version that it read. At most one of VersionId and ETag is set.",
+      "properties": {
+        "VersionId": {
+          "type": "string",
+          "description": "The version ID of the object that the registry read. Absent when the bucket isn't versioned.",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "ETag": {
+          "type": "string",
+          "description": "The entity tag (ETag) of the object that the registry read, without quotes, when the object has no version ID. Not recorded for a SKILL.md source on a registry that is encrypted with a customer managed key.",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "SynchronizedAt": {
+          "type": "string",
+          "description": "The timestamp when the registry read the source.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "SynchronizedAt"
+      ],
+      "additionalProperties": false
+    },
+    "CustomDescriptor": {
+      "type": "object",
+      "description": "The custom descriptor, populated when the record type is CUSTOM.",
+      "properties": {
+        "Data": {
+          "$ref": "#/definitions/DescriptorData"
+        }
+      },
+      "additionalProperties": false
+    },
+    "HttpDescriptor": {
+      "type": "object",
+      "description": "The HTTP descriptor, populated for records detected from an HTTP protocol source. This descriptor is source-only: its content is synchronized from the configured source URL rather than supplied inline.",
+      "properties": {
+        "Source": {
+          "$ref": "#/definitions/SourceOnlyDescriptorSource"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AgUiDescriptor": {
+      "type": "object",
+      "description": "The AG-UI (Agent-User Interaction) descriptor, populated for records detected from an AG-UI protocol source. This descriptor is source-only: its content is synchronized from the configured source URL rather than supplied inline.",
+      "properties": {
+        "Source": {
+          "$ref": "#/definitions/SourceOnlyDescriptorSource"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DescriptorData": {
+      "type": "string",
+      "description": "Descriptor payload data.",
+      "minLength": 1,
+      "maxLength": 102400
+    },
+    "DescriptorSource": {
+      "type": "object",
+      "description": "The source configuration that defines where descriptor content is retrieved from.",
+      "properties": {
+        "FromUrl": {
+          "$ref": "#/definitions/DescriptorSourceFromUrl"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DescriptorSourceFromUrl": {
+      "type": "object",
+      "description": "URL-based descriptor source configuration, with credential provider configurations for authenticated URL retrieval.",
+      "properties": {
+        "Url": {
+          "type": "string",
+          "description": "URL source for descriptor content.",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^https://.*$"
+        },
+        "CredentialProviderConfigurations": {
+          "type": "array",
+          "description": "The credential providers used to authenticate when fetching descriptor content from the source URL.",
+          "items": {
+            "$ref": "#/definitions/RegistryRecordCredentialProviderConfiguration"
+          },
+          "maxItems": 1
+        }
+      },
+      "required": [
+        "Url"
+      ],
+      "additionalProperties": false
+    },
+    "SourceOnlyDescriptorSource": {
+      "type": "object",
+      "description": "Source configuration for a source-only descriptor. Unlike mcpServer/a2aAgentCard sources, source-only descriptors do not support credential providers.",
+      "properties": {
+        "FromUrl": {
+          "$ref": "#/definitions/SourceOnlyDescriptorSourceFromUrl"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SourceOnlyDescriptorSourceFromUrl": {
+      "type": "object",
+      "description": "URL-based source configuration for a source-only descriptor.",
+      "properties": {
+        "Url": {
+          "type": "string",
+          "description": "URL source for descriptor content.",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^https://.*$"
+        }
+      },
+      "required": [
+        "Url"
+      ],
+      "additionalProperties": false
+    },
+    "RegistryRecordCredentialProviderConfiguration": {
+      "type": "object",
+      "description": "A credential provider configuration used for authenticated descriptor retrieval.",
+      "properties": {
+        "CredentialProviderType": {
+          "type": "string",
+          "enum": [
+            "OAUTH",
+            "IAM"
+          ]
+        },
+        "CredentialProvider": {
+          "$ref": "#/definitions/RegistryRecordCredentialProviderUnion"
+        }
+      },
+      "required": [
+        "CredentialProviderType",
+        "CredentialProvider"
+      ],
+      "additionalProperties": false
+    },
+    "RegistryRecordCredentialProviderUnion": {
+      "type": "object",
+      "description": "The credential provider details. Specify exactly one member.",
+      "properties": {
+        "OauthCredentialProvider": {
+          "$ref": "#/definitions/RegistryRecordOAuthCredentialProvider"
+        },
+        "IamCredentialProvider": {
+          "$ref": "#/definitions/RegistryRecordIamCredentialProvider"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RegistryRecordOAuthCredentialProvider": {
+      "type": "object",
+      "description": "OAuth credential provider configuration.",
+      "properties": {
+        "ProviderArn": {
+          "type": "string",
+          "description": "The ARN of the OAuth credential provider.",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^arn:aws(-[^:]+)?:bedrock-agentcore:[a-z0-9-]+:[0-9]{12}:.*$"
+        },
+        "GrantType": {
+          "type": "string",
+          "enum": [
+            "CLIENT_CREDENTIALS"
+          ]
+        },
+        "Scopes": {
+          "type": "array",
+          "description": "OAuth scopes to request.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "CustomParameters": {
+          "type": "object",
+          "description": "Additional custom parameters for the OAuth flow.",
+          "patternProperties": {
+            "": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "ProviderArn"
+      ],
+      "additionalProperties": false
+    },
+    "RegistryRecordIamCredentialProvider": {
+      "type": "object",
+      "description": "IAM credential provider configuration.",
+      "properties": {
+        "RoleArn": {
+          "type": "string",
+          "description": "The ARN of the IAM role.",
+          "minLength": 20,
+          "maxLength": 2048,
+          "pattern": "^arn:aws(-[^:]+)?:iam::[0-9]{12}:role/.+$"
+        },
+        "Service": {
+          "type": "string",
+          "description": "The SigV4 signing service name.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "Region": {
+          "type": "string",
+          "description": "The SigV4 signing region.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Tag": {
+      "type": "object",
+      "description": "A tag to assign to the registry record.",
+      "properties": {
+        "Key": {
+          "type": "string",
+          "description": "The key of the tag.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9\\s._:/=+@-]*$"
+        },
+        "Value": {
+          "type": "string",
+          "description": "The value of the tag.",
+          "minLength": 0,
+          "maxLength": 256,
+          "pattern": "^[a-zA-Z0-9\\s._:/=+@-]*$"
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "additionalProperties": false
+    },
+    "SkillMdSourceFromUrl": {
+      "type": "object",
+      "description": "URL-based source of agent skills content. With an s3:// URL, the registry reads the Amazon S3 object when the record is created, and again whenever the URL, the credential provider or the bucket owner changes. Each read replaces the SKILL.md Data and sets the record's Name and Description from the name and description in the SKILL.md frontmatter, so set Name and Description to the same values and don't set SkillMd Data. An https:// URL is a reference URL that the registry doesn't synchronize from: where Amazon S3 skill synchronization is available, the registry accepts an https:// URL only on a record that already stores it, with the content provided inline in SkillMd Data.",
+      "properties": {
+        "Url": {
+          "type": "string",
+          "description": "The URL of the source. For synchronization, specify an s3://<bucket>/<key> URL that names one object in a bucket in the same AWS Region as the registry: a SKILL.md object for SkillMd, or a skill package ZIP object for SkillPackage.",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^(https|s3)://.*$"
+        },
+        "CredentialProviderConfigurations": {
+          "type": "array",
+          "description": "The credential provider that the registry uses to read the source. For an Amazon S3 source, specify an IAM role in your account that the agent-registry.amazonaws.com service principal can assume and that can read the object. Omit it to read a public object, and set SourceConfiguration.S3.BucketOwnerAccountId instead.",
+          "items": {
+            "$ref": "#/definitions/SkillSourceCredentialProviderConfiguration"
+          },
+          "maxItems": 1
+        }
+      },
+      "required": [
+        "Url"
+      ],
+      "additionalProperties": false
+    },
+    "SkillSourceCredentialProviderConfiguration": {
+      "type": "object",
+      "description": "A credential provider configuration that the registry uses to read an agent skills source. An Amazon S3 source takes an IAM role.",
+      "properties": {
+        "CredentialProviderType": {
+          "type": "string",
+          "description": "The type of the credential provider.",
+          "enum": [
+            "IAM"
+          ]
+        },
+        "CredentialProvider": {
+          "$ref": "#/definitions/SkillSourceCredentialProviderUnion",
+          "description": "The credential provider details."
+        }
+      },
+      "required": [
+        "CredentialProviderType",
+        "CredentialProvider"
+      ],
+      "additionalProperties": false
+    },
+    "SkillSourceCredentialProviderUnion": {
+      "type": "object",
+      "description": "The credential provider details of an agent skills source. Specify IamCredentialProvider.",
+      "properties": {
+        "IamCredentialProvider": {
+          "$ref": "#/definitions/RegistryRecordIamCredentialProvider",
+          "description": "The IAM role that the registry assumes to read the source. For an Amazon S3 source, omit Service or set it to s3, and omit Region or set it to the registry's Region."
+        }
+      },
+      "additionalProperties": false
+    },
+    "SkillMdSource": {
+      "type": "object",
+      "description": "The source that the registry synchronizes agent skills content from: a SKILL.md document in SkillMd.Source, or a skill package in SkillPackage.Source.",
+      "properties": {
+        "FromUrl": {
+          "$ref": "#/definitions/SkillMdSourceFromUrl"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "RegistryId": {
+      "type": "string",
+      "description": "The identifier of the registry in which to create the record. You can specify either the registry ID or the registry Amazon Resource Name (ARN). Use the ARN form to reference a registry shared from another account via AWS Resource Access Manager (RAM).",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^(arn:aws(-[^:]+)?:agent-registry:[a-z0-9-]+:[0-9]{12}:registry/)?[a-zA-Z0-9]{12,16}$"
+    },
+    "RecordId": {
+      "type": "string",
+      "description": "The unique identifier of the registry record.",
+      "minLength": 12,
+      "maxLength": 12,
+      "pattern": "^[a-zA-Z0-9]{12}$"
+    },
+    "RecordArn": {
+      "type": "string",
+      "description": "The Amazon Resource Name (ARN) of the registry record.",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^arn:aws(-[^:]+)?:agent-registry:[a-z0-9-]+:[0-9]{12}:registry/[a-zA-Z0-9]{12,16}/record/[a-zA-Z0-9]{12}$"
+    },
+    "RegistryArn": {
+      "type": "string",
+      "description": "The Amazon Resource Name (ARN) of the registry containing the record.",
+      "minLength": 46,
+      "maxLength": 2048,
+      "pattern": "^arn:aws(-[^:]+)?:agent-registry:[a-z0-9-]+:[0-9]{12}:registry/[a-zA-Z0-9]{12,16}$"
+    },
+    "Name": {
+      "type": "string",
+      "description": "The name of the registry record.",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_\\-\\.\\/]*$"
+    },
+    "DisplayName": {
+      "type": "string",
+      "description": "The human-readable display name of the registry record.",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "Description": {
+      "type": "string",
+      "description": "The description of the registry record.",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "RecordType": {
+      "$ref": "#/definitions/RecordType"
+    },
+    "Descriptors": {
+      "$ref": "#/definitions/Descriptors"
+    },
+    "RecordVersion": {
+      "type": "string",
+      "description": "The version of the registry record.",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[a-zA-Z0-9.-]+$"
+    },
+    "Status": {
+      "$ref": "#/definitions/RegistryRecordStatus"
+    },
+    "CreatedAt": {
+      "type": "string",
+      "description": "The timestamp when the registry record was created.",
+      "format": "date-time"
+    },
+    "UpdatedAt": {
+      "type": "string",
+      "description": "The timestamp when the registry record was last updated.",
+      "format": "date-time"
+    },
+    "Tags": {
+      "type": "array",
+      "description": "Tags to assign to the registry record.",
+      "items": {
+        "$ref": "#/definitions/Tag"
+      },
+      "maxItems": 50,
+      "insertionOrder": false
+    },
+    "CreatedBy": {
+      "type": "string",
+      "description": "The identifier of the AWS account that created the registry record.",
+      "minLength": 12,
+      "maxLength": 12,
+      "pattern": "^[0-9]{12}$"
+    },
+    "CustomMetadata": {
+      "type": "object",
+      "description": "The custom metadata to attach to the registry record. Each key must match a property defined in the registry's custom metadata schema. Values can be strings (maximum 128 characters) or native JSON booleans (true or false)."
+    },
+    "Artifact": {
+      "$ref": "#/definitions/RegistryRecordArtifact",
+      "description": "The skill package that the registry stores for a skill record that synchronizes a skill package. The package's download URL isn't returned."
+    },
+    "SynchronizedSource": {
+      "$ref": "#/definitions/RegistryRecordSynchronizedSource",
+      "description": "The source that the registry last synchronized the record's skill content from, and the version that it read. Absent until the first successful synchronization."
+    }
+  },
+  "required": [
+    "Name",
+    "RecordType",
+    "Descriptors"
+  ],
+  "readOnlyProperties": [
+    "/properties/RecordId",
+    "/properties/RecordArn",
+    "/properties/RegistryArn",
+    "/properties/Status",
+    "/properties/CreatedAt",
+    "/properties/UpdatedAt",
+    "/properties/CreatedBy",
+    "/properties/Artifact",
+    "/properties/SynchronizedSource"
+  ],
+  "createOnlyProperties": [
+    "/properties/RegistryId",
+    "/properties/RecordType"
+  ],
+  "primaryIdentifier": [
+    "/properties/RecordArn"
+  ],
+  "additionalIdentifiers": [
+    [
+      "/properties/RegistryArn",
+      "/properties/RecordId"
+    ]
+  ],
+  "writeOnlyProperties": [
+    "/properties/RegistryId"
+  ],
+  "additionalProperties": false,
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "agent-registry:TagResource",
+      "agent-registry:UntagResource",
+      "agent-registry:ListTagsForResource"
+    ]
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "agent-registry:CreateRegistryRecord",
+        "agent-registry:GetRegistryRecord",
+        "agent-registry:TagResource",
+        "agent-registry:ListTagsForResource",
+        "iam:PassRole",
+        "bedrock-agentcore:GetWorkloadAccessToken",
+        "bedrock-agentcore:GetResourceOauth2Token",
+        "secretsmanager:GetSecretValue",
+        "kms:Decrypt",
+        "kms:GenerateDataKey"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "agent-registry:GetRegistryRecord",
+        "agent-registry:ListTagsForResource",
+        "kms:Decrypt"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "agent-registry:UpdateRegistryRecord",
+        "agent-registry:GetRegistryRecord",
+        "agent-registry:TagResource",
+        "agent-registry:UntagResource",
+        "agent-registry:ListTagsForResource",
+        "iam:PassRole",
+        "bedrock-agentcore:GetWorkloadAccessToken",
+        "bedrock-agentcore:GetResourceOauth2Token",
+        "secretsmanager:GetSecretValue",
+        "kms:Decrypt",
+        "kms:GenerateDataKey"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "agent-registry:DeleteRegistryRecord",
+        "agent-registry:GetRegistryRecord",
+        "agent-registry:ListTagsForResource",
+        "kms:Decrypt"
+      ]
+    },
+    "list": {
+      "handlerSchema": {
+        "properties": {
+          "RegistryId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "pattern": "^(arn:aws(-[^:]+)?:agent-registry:[a-z0-9-]+:[0-9]{12}:registry/)?[a-zA-Z0-9]{12,16}$"
+          }
+        },
+        "required": [
+          "RegistryId"
+        ]
+      },
+      "permissions": [
+        "agent-registry:ListRegistryRecords"
+      ]
+    }
+  }
+}

@@ -3,6 +3,23 @@
   "description": "The AWS::ElastiCache::ServerlessCache resource creates an Amazon ElastiCache Serverless Cache.",
   "sourceUrl": "https://github.com/aws-cloudformation/aws-cloudformation-resource-providers-elasticache",
   "definitions": {
+    "NetworkType": {
+      "description": "The network type for the serverless cache. Valid values are ipv4, ipv6, or dual_stack.",
+      "type": "string",
+      "enum": [
+        "ipv4",
+        "ipv6",
+        "dual_stack"
+      ]
+    },
+    "ConnectionType": {
+      "description": "The connection type for the serverless cache. Valid values are vpc or public.",
+      "type": "string",
+      "enum": [
+        "vpc",
+        "public"
+      ]
+    },
     "CacheUsageLimits": {
       "description": "The cache capacity limit of the Serverless Cache.",
       "type": "object",
@@ -172,6 +189,12 @@
       "description": "The daily time range (in UTC) during which the service takes automatic snapshot of the Serverless Cache.",
       "type": "string"
     },
+    "NetworkType": {
+      "$ref": "#/definitions/NetworkType"
+    },
+    "ConnectionType": {
+      "$ref": "#/definitions/ConnectionType"
+    },
     "CreateTime": {
       "description": "The creation time of the Serverless Cache.",
       "type": "string"
@@ -225,7 +248,9 @@
     "/properties/ServerlessCacheName",
     "/properties/KmsKeyId",
     "/properties/SnapshotArnsToRestore",
-    "/properties/SubnetIds"
+    "/properties/SubnetIds",
+    "/properties/NetworkType",
+    "/properties/ConnectionType"
   ],
   "required": [
     "ServerlessCacheName",

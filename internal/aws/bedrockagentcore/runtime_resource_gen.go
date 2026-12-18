@@ -139,7 +139,7 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 		//	          "description": "The ECR URI of the container",
 		//	          "maxLength": 1024,
 		//	          "minLength": 1,
-		//	          "pattern": "^\\d{12}\\.dkr\\.ecr\\.([a-z0-9-]+)\\.amazonaws\\.com/((?:[a-z0-9]+(?:[._-][a-z0-9]+)*/)*[a-z0-9]+(?:[._-][a-z0-9]+)*)([:@]\\S+)$",
+		//	          "pattern": "^(([0-9]{12})\\.dkr\\.ecr\\.([a-z0-9-]+)\\.([a-z0-9-]+(?:\\.[a-z0-9-]+)+)|public\\.ecr\\.aws)/((?:[a-z0-9]+(?:[._-][a-z0-9]+)*/)*[a-z0-9]+(?:[._-][a-z0-9]+)*)(?::([^:@]{1,300}))?(?:@(.+))?$",
 		//	          "type": "string"
 		//	        }
 		//	      },
@@ -181,7 +181,7 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.String{ /*START VALIDATORS*/
-												stringvalidator.LengthBetween(1, 1024),
+												stringvalidator.UTF8LengthBetween(1, 1024),
 												fwvalidators.NotNullString(),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -194,7 +194,7 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.String{ /*START VALIDATORS*/
-												stringvalidator.LengthBetween(3, 1024),
+												stringvalidator.UTF8LengthBetween(3, 1024),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 												stringplanmodifier.UseStateForUnknown(),
@@ -270,8 +270,8 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 							Optional:    true,
 							Computed:    true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(1, 1024),
-								stringvalidator.RegexMatches(regexp.MustCompile("^\\d{12}\\.dkr\\.ecr\\.([a-z0-9-]+)\\.amazonaws\\.com/((?:[a-z0-9]+(?:[._-][a-z0-9]+)*/)*[a-z0-9]+(?:[._-][a-z0-9]+)*)([:@]\\S+)$"), ""),
+								stringvalidator.UTF8LengthBetween(1, 1024),
+								stringvalidator.RegexMatches(regexp.MustCompile("^(([0-9]{12})\\.dkr\\.ecr\\.([a-z0-9-]+)\\.([a-z0-9-]+(?:\\.[a-z0-9-]+)+)|public\\.ecr\\.aws)/((?:[a-z0-9]+(?:[._-][a-z0-9]+)*/)*[a-z0-9]+(?:[._-][a-z0-9]+)*)(?::([^:@]{1,300}))?(?:@(.+))?$"), ""),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -381,6 +381,52 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 		//	          "minItems": 1,
 		//	          "type": "array"
 		//	        },
+		//	        "AllowedWorkloadConfiguration": {
+		//	          "additionalProperties": false,
+		//	          "description": "Allow-list of upstream workloads permitted to reach this resource via the workload identity chain. When set, the data plane enforces that the introspected workload chain's caller matches one of the configured hosting environments or workload identities; absent means no chain enforcement.",
+		//	          "properties": {
+		//	            "HostingEnvironments": {
+		//	              "description": "List of allow-listed hosting environments",
+		//	              "insertionOrder": false,
+		//	              "items": {
+		//	                "additionalProperties": false,
+		//	                "description": "An upstream workload identified by the ARN of its hosting environment (for example a Gateway or Runtime ARN)",
+		//	                "properties": {
+		//	                  "Arn": {
+		//	                    "description": "The ARN of the bedrock-agentcore hosting environment",
+		//	                    "maxLength": 1011,
+		//	                    "minLength": 20,
+		//	                    "type": "string"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "Arn"
+		//	                ],
+		//	                "type": "object"
+		//	              },
+		//	              "maxItems": 10,
+		//	              "minItems": 1,
+		//	              "type": "array",
+		//	              "uniqueItems": true
+		//	            },
+		//	            "WorkloadIdentities": {
+		//	              "description": "List of allow-listed workload identity names",
+		//	              "insertionOrder": false,
+		//	              "items": {
+		//	                "description": "Allowed workload identity name",
+		//	                "maxLength": 255,
+		//	                "minLength": 3,
+		//	                "pattern": "^[A-Za-z0-9_.-]+$",
+		//	                "type": "string"
+		//	              },
+		//	              "maxItems": 10,
+		//	              "minItems": 1,
+		//	              "type": "array",
+		//	              "uniqueItems": true
+		//	            }
+		//	          },
+		//	          "type": "object"
+		//	        },
 		//	        "CustomClaims": {
 		//	          "description": "List of required custom claims",
 		//	          "insertionOrder": false,
@@ -457,9 +503,183 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 		//	          "type": "array"
 		//	        },
 		//	        "DiscoveryUrl": {
-		//	          "description": "OpenID Connect discovery URL",
-		//	          "pattern": "^.+/\\.well-known/openid-configuration$",
+		//	          "description": "OpenID Connect discovery URL or OAuth 2.0 authorization server metadata URL",
+		//	          "pattern": "^[^\\s?#]+/\\.well-known/(openid-configuration|oauth-authorization-server)(/[^\\s?#]+)?$",
 		//	          "type": "string"
+		//	        },
+		//	        "PrivateEndpoint": {
+		//	          "description": "Private endpoint configuration. Exactly one of SelfManagedLatticeResource or ManagedVpcResource must be specified.",
+		//	          "properties": {
+		//	            "ManagedVpcResource": {
+		//	              "additionalProperties": false,
+		//	              "description": "Managed VPC resource configuration",
+		//	              "properties": {
+		//	                "EndpointIpAddressType": {
+		//	                  "description": "The IP address type for the endpoint",
+		//	                  "enum": [
+		//	                    "IPV4",
+		//	                    "IPV6"
+		//	                  ],
+		//	                  "type": "string"
+		//	                },
+		//	                "RoutingDomain": {
+		//	                  "description": "An intermediate domain to use as the resource configuration endpoint instead of the actual target domain",
+		//	                  "type": "string"
+		//	                },
+		//	                "SecurityGroupIds": {
+		//	                  "description": "The security group IDs",
+		//	                  "insertionOrder": false,
+		//	                  "items": {
+		//	                    "type": "string"
+		//	                  },
+		//	                  "type": "array"
+		//	                },
+		//	                "SubnetIds": {
+		//	                  "description": "The subnet IDs",
+		//	                  "insertionOrder": false,
+		//	                  "items": {
+		//	                    "type": "string"
+		//	                  },
+		//	                  "minItems": 1,
+		//	                  "type": "array"
+		//	                },
+		//	                "Tags": {
+		//	                  "additionalProperties": false,
+		//	                  "description": "Tags to apply to the managed VPC Lattice resource gateway",
+		//	                  "patternProperties": {
+		//	                    "": {
+		//	                      "type": "string"
+		//	                    }
+		//	                  },
+		//	                  "type": "object"
+		//	                },
+		//	                "VpcIdentifier": {
+		//	                  "description": "The VPC identifier",
+		//	                  "type": "string"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "VpcIdentifier",
+		//	                "SubnetIds",
+		//	                "EndpointIpAddressType"
+		//	              ],
+		//	              "type": "object"
+		//	            },
+		//	            "SelfManagedLatticeResource": {
+		//	              "additionalProperties": false,
+		//	              "description": "Self-managed VPC Lattice resource configuration",
+		//	              "properties": {
+		//	                "ResourceConfigurationIdentifier": {
+		//	                  "description": "The identifier of the VPC Lattice resource configuration",
+		//	                  "type": "string"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "ResourceConfigurationIdentifier"
+		//	              ],
+		//	              "type": "object"
+		//	            }
+		//	          },
+		//	          "type": "object"
+		//	        },
+		//	        "PrivateEndpointOverrides": {
+		//	          "description": "List of private endpoint overrides",
+		//	          "insertionOrder": false,
+		//	          "items": {
+		//	            "additionalProperties": false,
+		//	            "description": "Override mapping of a domain to a private endpoint",
+		//	            "properties": {
+		//	              "Domain": {
+		//	                "description": "The domain to override",
+		//	                "maxLength": 253,
+		//	                "minLength": 1,
+		//	                "type": "string"
+		//	              },
+		//	              "PrivateEndpoint": {
+		//	                "description": "Private endpoint configuration. Exactly one of SelfManagedLatticeResource or ManagedVpcResource must be specified.",
+		//	                "properties": {
+		//	                  "ManagedVpcResource": {
+		//	                    "additionalProperties": false,
+		//	                    "description": "Managed VPC resource configuration",
+		//	                    "properties": {
+		//	                      "EndpointIpAddressType": {
+		//	                        "description": "The IP address type for the endpoint",
+		//	                        "enum": [
+		//	                          "IPV4",
+		//	                          "IPV6"
+		//	                        ],
+		//	                        "type": "string"
+		//	                      },
+		//	                      "RoutingDomain": {
+		//	                        "description": "An intermediate domain to use as the resource configuration endpoint instead of the actual target domain",
+		//	                        "type": "string"
+		//	                      },
+		//	                      "SecurityGroupIds": {
+		//	                        "description": "The security group IDs",
+		//	                        "insertionOrder": false,
+		//	                        "items": {
+		//	                          "type": "string"
+		//	                        },
+		//	                        "type": "array"
+		//	                      },
+		//	                      "SubnetIds": {
+		//	                        "description": "The subnet IDs",
+		//	                        "insertionOrder": false,
+		//	                        "items": {
+		//	                          "type": "string"
+		//	                        },
+		//	                        "minItems": 1,
+		//	                        "type": "array"
+		//	                      },
+		//	                      "Tags": {
+		//	                        "additionalProperties": false,
+		//	                        "description": "Tags to apply to the managed VPC Lattice resource gateway",
+		//	                        "patternProperties": {
+		//	                          "": {
+		//	                            "type": "string"
+		//	                          }
+		//	                        },
+		//	                        "type": "object"
+		//	                      },
+		//	                      "VpcIdentifier": {
+		//	                        "description": "The VPC identifier",
+		//	                        "type": "string"
+		//	                      }
+		//	                    },
+		//	                    "required": [
+		//	                      "VpcIdentifier",
+		//	                      "SubnetIds",
+		//	                      "EndpointIpAddressType"
+		//	                    ],
+		//	                    "type": "object"
+		//	                  },
+		//	                  "SelfManagedLatticeResource": {
+		//	                    "additionalProperties": false,
+		//	                    "description": "Self-managed VPC Lattice resource configuration",
+		//	                    "properties": {
+		//	                      "ResourceConfigurationIdentifier": {
+		//	                        "description": "The identifier of the VPC Lattice resource configuration",
+		//	                        "type": "string"
+		//	                      }
+		//	                    },
+		//	                    "required": [
+		//	                      "ResourceConfigurationIdentifier"
+		//	                    ],
+		//	                    "type": "object"
+		//	                  }
+		//	                },
+		//	                "type": "object"
+		//	              }
+		//	            },
+		//	            "required": [
+		//	              "Domain",
+		//	              "PrivateEndpoint"
+		//	            ],
+		//	            "type": "object"
+		//	          },
+		//	          "maxItems": 5,
+		//	          "minItems": 0,
+		//	          "type": "array"
 		//	        }
 		//	      },
 		//	      "required": [
@@ -518,6 +738,63 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								generic.Multiset(),
 								listplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: AllowedWorkloadConfiguration
+						"allowed_workload_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: HostingEnvironments
+								"hosting_environments": schema.SetNestedAttribute{ /*START ATTRIBUTE*/
+									NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: Arn
+											"arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Description: "The ARN of the bedrock-agentcore hosting environment",
+												Optional:    true,
+												Computed:    true,
+												Validators: []validator.String{ /*START VALIDATORS*/
+													stringvalidator.UTF8LengthBetween(20, 1011),
+													fwvalidators.NotNullString(),
+												}, /*END VALIDATORS*/
+												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+													stringplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+									}, /*END NESTED OBJECT*/
+									Description: "List of allow-listed hosting environments",
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.Set{ /*START VALIDATORS*/
+										setvalidator.SizeBetween(1, 10),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.Set{ /*START PLAN MODIFIERS*/
+										setplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: WorkloadIdentities
+								"workload_identities": schema.SetAttribute{ /*START ATTRIBUTE*/
+									ElementType: types.StringType,
+									Description: "List of allow-listed workload identity names",
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.Set{ /*START VALIDATORS*/
+										setvalidator.SizeBetween(1, 10),
+										setvalidator.ValueStringsAre(
+											stringvalidator.UTF8LengthBetween(3, 255),
+											stringvalidator.RegexMatches(regexp.MustCompile("^[A-Za-z0-9_.-]+$"), ""),
+										),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.Set{ /*START PLAN MODIFIERS*/
+										setplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "Allow-list of upstream workloads permitted to reach this resource via the workload identity chain. When set, the data plane enforces that the introspected workload chain's caller matches one of the configured hosting environments or workload identities; absent means no chain enforcement.",
+							Optional:    true,
+							Computed:    true,
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
 							}, /*END PLAN MODIFIERS*/
 						}, /*END ATTRIBUTE*/
 						// Property: CustomClaims
@@ -642,15 +919,286 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 						}, /*END ATTRIBUTE*/
 						// Property: DiscoveryUrl
 						"discovery_url": schema.StringAttribute{ /*START ATTRIBUTE*/
-							Description: "OpenID Connect discovery URL",
+							Description: "OpenID Connect discovery URL or OAuth 2.0 authorization server metadata URL",
 							Optional:    true,
 							Computed:    true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.RegexMatches(regexp.MustCompile("^.+/\\.well-known/openid-configuration$"), ""),
+								stringvalidator.RegexMatches(regexp.MustCompile("^[^\\s?#]+/\\.well-known/(openid-configuration|oauth-authorization-server)(/[^\\s?#]+)?$"), ""),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 								stringplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: PrivateEndpoint
+						"private_endpoint": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: ManagedVpcResource
+								"managed_vpc_resource": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: EndpointIpAddressType
+										"endpoint_ip_address_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "The IP address type for the endpoint",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												stringvalidator.OneOf(
+													"IPV4",
+													"IPV6",
+												),
+												fwvalidators.NotNullString(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: RoutingDomain
+										"routing_domain": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "An intermediate domain to use as the resource configuration endpoint instead of the actual target domain",
+											Optional:    true,
+											Computed:    true,
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: SecurityGroupIds
+										"security_group_ids": schema.ListAttribute{ /*START ATTRIBUTE*/
+											ElementType: types.StringType,
+											Description: "The security group IDs",
+											Optional:    true,
+											Computed:    true,
+											PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+												generic.Multiset(),
+												listplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: SubnetIds
+										"subnet_ids": schema.ListAttribute{ /*START ATTRIBUTE*/
+											ElementType: types.StringType,
+											Description: "The subnet IDs",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.List{ /*START VALIDATORS*/
+												listvalidator.SizeAtLeast(1),
+												fwvalidators.NotNullList(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+												generic.Multiset(),
+												listplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: Tags
+										"tags":              // Pattern: ""
+										schema.MapAttribute{ /*START ATTRIBUTE*/
+											ElementType: types.StringType,
+											Description: "Tags to apply to the managed VPC Lattice resource gateway",
+											Optional:    true,
+											Computed:    true,
+											PlanModifiers: []planmodifier.Map{ /*START PLAN MODIFIERS*/
+												mapplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: VpcIdentifier
+										"vpc_identifier": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "The VPC identifier",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												fwvalidators.NotNullString(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "Managed VPC resource configuration",
+									Optional:    true,
+									Computed:    true,
+									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+										objectplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: SelfManagedLatticeResource
+								"self_managed_lattice_resource": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: ResourceConfigurationIdentifier
+										"resource_configuration_identifier": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "The identifier of the VPC Lattice resource configuration",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												fwvalidators.NotNullString(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "Self-managed VPC Lattice resource configuration",
+									Optional:    true,
+									Computed:    true,
+									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+										objectplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "Private endpoint configuration. Exactly one of SelfManagedLatticeResource or ManagedVpcResource must be specified.",
+							Optional:    true,
+							Computed:    true,
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: PrivateEndpointOverrides
+						"private_endpoint_overrides": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+							NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: Domain
+									"domain": schema.StringAttribute{ /*START ATTRIBUTE*/
+										Description: "The domain to override",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.String{ /*START VALIDATORS*/
+											stringvalidator.UTF8LengthBetween(1, 253),
+											fwvalidators.NotNullString(),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+											stringplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+									// Property: PrivateEndpoint
+									"private_endpoint": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: ManagedVpcResource
+											"managed_vpc_resource": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+												Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+													// Property: EndpointIpAddressType
+													"endpoint_ip_address_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+														Description: "The IP address type for the endpoint",
+														Optional:    true,
+														Computed:    true,
+														Validators: []validator.String{ /*START VALIDATORS*/
+															stringvalidator.OneOf(
+																"IPV4",
+																"IPV6",
+															),
+															fwvalidators.NotNullString(),
+														}, /*END VALIDATORS*/
+														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+															stringplanmodifier.UseStateForUnknown(),
+														}, /*END PLAN MODIFIERS*/
+													}, /*END ATTRIBUTE*/
+													// Property: RoutingDomain
+													"routing_domain": schema.StringAttribute{ /*START ATTRIBUTE*/
+														Description: "An intermediate domain to use as the resource configuration endpoint instead of the actual target domain",
+														Optional:    true,
+														Computed:    true,
+														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+															stringplanmodifier.UseStateForUnknown(),
+														}, /*END PLAN MODIFIERS*/
+													}, /*END ATTRIBUTE*/
+													// Property: SecurityGroupIds
+													"security_group_ids": schema.ListAttribute{ /*START ATTRIBUTE*/
+														ElementType: types.StringType,
+														Description: "The security group IDs",
+														Optional:    true,
+														Computed:    true,
+														PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+															generic.Multiset(),
+															listplanmodifier.UseStateForUnknown(),
+														}, /*END PLAN MODIFIERS*/
+													}, /*END ATTRIBUTE*/
+													// Property: SubnetIds
+													"subnet_ids": schema.ListAttribute{ /*START ATTRIBUTE*/
+														ElementType: types.StringType,
+														Description: "The subnet IDs",
+														Optional:    true,
+														Computed:    true,
+														Validators: []validator.List{ /*START VALIDATORS*/
+															listvalidator.SizeAtLeast(1),
+															fwvalidators.NotNullList(),
+														}, /*END VALIDATORS*/
+														PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+															generic.Multiset(),
+															listplanmodifier.UseStateForUnknown(),
+														}, /*END PLAN MODIFIERS*/
+													}, /*END ATTRIBUTE*/
+													// Property: Tags
+													"tags":              // Pattern: ""
+													schema.MapAttribute{ /*START ATTRIBUTE*/
+														ElementType: types.StringType,
+														Description: "Tags to apply to the managed VPC Lattice resource gateway",
+														Optional:    true,
+														Computed:    true,
+														PlanModifiers: []planmodifier.Map{ /*START PLAN MODIFIERS*/
+															mapplanmodifier.UseStateForUnknown(),
+														}, /*END PLAN MODIFIERS*/
+													}, /*END ATTRIBUTE*/
+													// Property: VpcIdentifier
+													"vpc_identifier": schema.StringAttribute{ /*START ATTRIBUTE*/
+														Description: "The VPC identifier",
+														Optional:    true,
+														Computed:    true,
+														Validators: []validator.String{ /*START VALIDATORS*/
+															fwvalidators.NotNullString(),
+														}, /*END VALIDATORS*/
+														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+															stringplanmodifier.UseStateForUnknown(),
+														}, /*END PLAN MODIFIERS*/
+													}, /*END ATTRIBUTE*/
+												}, /*END SCHEMA*/
+												Description: "Managed VPC resource configuration",
+												Optional:    true,
+												Computed:    true,
+												PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+													objectplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+											// Property: SelfManagedLatticeResource
+											"self_managed_lattice_resource": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+												Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+													// Property: ResourceConfigurationIdentifier
+													"resource_configuration_identifier": schema.StringAttribute{ /*START ATTRIBUTE*/
+														Description: "The identifier of the VPC Lattice resource configuration",
+														Optional:    true,
+														Computed:    true,
+														Validators: []validator.String{ /*START VALIDATORS*/
+															fwvalidators.NotNullString(),
+														}, /*END VALIDATORS*/
+														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+															stringplanmodifier.UseStateForUnknown(),
+														}, /*END PLAN MODIFIERS*/
+													}, /*END ATTRIBUTE*/
+												}, /*END SCHEMA*/
+												Description: "Self-managed VPC Lattice resource configuration",
+												Optional:    true,
+												Computed:    true,
+												PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+													objectplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+										Description: "Private endpoint configuration. Exactly one of SelfManagedLatticeResource or ManagedVpcResource must be specified.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.Object{ /*START VALIDATORS*/
+											fwvalidators.NotNullObject(),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+											objectplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+							}, /*END NESTED OBJECT*/
+							Description: "List of private endpoint overrides",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.List{ /*START VALIDATORS*/
+								listvalidator.SizeBetween(0, 5),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+								generic.Multiset(),
+								listplanmodifier.UseStateForUnknown(),
 							}, /*END PLAN MODIFIERS*/
 						}, /*END ATTRIBUTE*/
 					}, /*END SCHEMA*/
@@ -663,6 +1211,49 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 				}, /*END ATTRIBUTE*/
 			}, /*END SCHEMA*/
 			Description: "Authorizer configuration for the agent runtime",
+			Optional:    true,
+			Computed:    true,
+			PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+				objectplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: CapacityProviderConfiguration
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "additionalProperties": false,
+		//	  "description": "Capacity provider configuration for the agent runtime",
+		//	  "properties": {
+		//	    "CapacityProviderArn": {
+		//	      "description": "ARN of the capacity provider",
+		//	      "maxLength": 2048,
+		//	      "pattern": "^arn:aws(-[^:]+)?:bedrock-agentcore:[a-z0-9-]+:[0-9]{12}:capacity-provider/[a-zA-Z][a-zA-Z0-9_]{0,47}-[a-zA-Z0-9]{10}$",
+		//	      "type": "string"
+		//	    }
+		//	  },
+		//	  "required": [
+		//	    "CapacityProviderArn"
+		//	  ],
+		//	  "type": "object"
+		//	}
+		"capacity_provider_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: CapacityProviderArn
+				"capacity_provider_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Description: "ARN of the capacity provider",
+					Optional:    true,
+					Computed:    true,
+					Validators: []validator.String{ /*START VALIDATORS*/
+						stringvalidator.UTF8LengthAtMost(2048),
+						stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws(-[^:]+)?:bedrock-agentcore:[a-z0-9-]+:[0-9]{12}:capacity-provider/[a-zA-Z][a-zA-Z0-9_]{0,47}-[a-zA-Z0-9]{10}$"), ""),
+						fwvalidators.NotNullString(),
+					}, /*END VALIDATORS*/
+					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+						stringplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Description: "Capacity provider configuration for the agent runtime",
 			Optional:    true,
 			Computed:    true,
 			PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
@@ -697,7 +1288,7 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 1200),
+				stringvalidator.UTF8LengthBetween(1, 1200),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -752,6 +1343,31 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 		//	    "additionalProperties": false,
 		//	    "description": "Filesystem configuration for the runtime",
 		//	    "properties": {
+		//	      "CapacityProviderVolume": {
+		//	        "additionalProperties": false,
+		//	        "description": "Configuration for a CapacityProvider-managed volume to mount into the agent runtime",
+		//	        "properties": {
+		//	          "MountPath": {
+		//	            "description": "Mount path for filesystem configuration",
+		//	            "maxLength": 200,
+		//	            "minLength": 6,
+		//	            "pattern": "^/mnt/[a-zA-Z0-9._-]+/?$",
+		//	            "type": "string"
+		//	          },
+		//	          "VolumeName": {
+		//	            "description": "Name of the capacity provider volume",
+		//	            "maxLength": 48,
+		//	            "minLength": 1,
+		//	            "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,47}$",
+		//	            "type": "string"
+		//	          }
+		//	        },
+		//	        "required": [
+		//	          "VolumeName",
+		//	          "MountPath"
+		//	        ],
+		//	        "type": "object"
+		//	      },
 		//	      "EfsAccessPoint": {
 		//	        "additionalProperties": false,
 		//	        "description": "Configuration for EFS access point filesystem",
@@ -772,6 +1388,49 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 		//	        },
 		//	        "required": [
 		//	          "AccessPointArn",
+		//	          "MountPath"
+		//	        ],
+		//	        "type": "object"
+		//	      },
+		//	      "S3BucketMount": {
+		//	        "additionalProperties": false,
+		//	        "description": "Configuration for mounting an S3 bucket into the session with Mountpoint for Amazon S3",
+		//	        "properties": {
+		//	          "Bucket": {
+		//	            "description": "Name of the S3 bucket to mount",
+		//	            "maxLength": 63,
+		//	            "minLength": 3,
+		//	            "type": "string"
+		//	          },
+		//	          "MountPath": {
+		//	            "description": "Mount path for filesystem configuration",
+		//	            "maxLength": 200,
+		//	            "minLength": 6,
+		//	            "pattern": "^/mnt/[a-zA-Z0-9._-]+/?$",
+		//	            "type": "string"
+		//	          },
+		//	          "Prefix": {
+		//	            "description": "S3 key prefix to mount. A trailing / is added if missing. May contain the {runtimeSessionId} placeholder, which is replaced with the session ID; that session ID must be 33-256 letters, digits, - or _, starting with a letter or digit. If omitted, the whole bucket is mounted",
+		//	            "maxLength": 1024,
+		//	            "minLength": 1,
+		//	            "pattern": "^[a-zA-Z0-9{][a-zA-Z0-9!_.*'()/{}-]*$",
+		//	            "type": "string"
+		//	          },
+		//	          "S3BucketOwner": {
+		//	            "description": "AWS account ID of the expected bucket owner. Defaults to the runtime's account",
+		//	            "pattern": "^[0-9]{12}$",
+		//	            "type": "string"
+		//	          },
+		//	          "S3BucketRegion": {
+		//	            "description": "Region of the S3 bucket. Defaults to the runtime's region",
+		//	            "maxLength": 32,
+		//	            "minLength": 1,
+		//	            "pattern": "^([a-z]+-){2,3}\\d+$",
+		//	            "type": "string"
+		//	          }
+		//	        },
+		//	        "required": [
+		//	          "Bucket",
 		//	          "MountPath"
 		//	        ],
 		//	        "type": "object"
@@ -827,6 +1486,45 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 		"filesystem_configurations": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
 			NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
 				Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+					// Property: CapacityProviderVolume
+					"capacity_provider_volume": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+							// Property: MountPath
+							"mount_path": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "Mount path for filesystem configuration",
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.String{ /*START VALIDATORS*/
+									stringvalidator.UTF8LengthBetween(6, 200),
+									stringvalidator.RegexMatches(regexp.MustCompile("^/mnt/[a-zA-Z0-9._-]+/?$"), ""),
+									fwvalidators.NotNullString(),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+									stringplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: VolumeName
+							"volume_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "Name of the capacity provider volume",
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.String{ /*START VALIDATORS*/
+									stringvalidator.UTF8LengthBetween(1, 48),
+									stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9_-]{0,47}$"), ""),
+									fwvalidators.NotNullString(),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+									stringplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+						}, /*END SCHEMA*/
+						Description: "Configuration for a CapacityProvider-managed volume to mount into the agent runtime",
+						Optional:    true,
+						Computed:    true,
+						PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+							objectplanmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
 					// Property: EfsAccessPoint
 					"efs_access_point": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
@@ -836,7 +1534,7 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthAtMost(128),
+									stringvalidator.UTF8LengthAtMost(128),
 									stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws[-a-z]*:elasticfilesystem:[0-9a-z-:]+:access-point/fsap-[0-9a-f]{8,40}$"), ""),
 									fwvalidators.NotNullString(),
 								}, /*END VALIDATORS*/
@@ -850,7 +1548,7 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthBetween(6, 200),
+									stringvalidator.UTF8LengthBetween(6, 200),
 									stringvalidator.RegexMatches(regexp.MustCompile("^/mnt/[a-zA-Z0-9._-]+/?$"), ""),
 									fwvalidators.NotNullString(),
 								}, /*END VALIDATORS*/
@@ -866,6 +1564,82 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 							objectplanmodifier.UseStateForUnknown(),
 						}, /*END PLAN MODIFIERS*/
 					}, /*END ATTRIBUTE*/
+					// Property: S3BucketMount
+					"s3_bucket_mount": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+							// Property: Bucket
+							"bucket": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "Name of the S3 bucket to mount",
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.String{ /*START VALIDATORS*/
+									stringvalidator.UTF8LengthBetween(3, 63),
+									fwvalidators.NotNullString(),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+									stringplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: MountPath
+							"mount_path": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "Mount path for filesystem configuration",
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.String{ /*START VALIDATORS*/
+									stringvalidator.UTF8LengthBetween(6, 200),
+									stringvalidator.RegexMatches(regexp.MustCompile("^/mnt/[a-zA-Z0-9._-]+/?$"), ""),
+									fwvalidators.NotNullString(),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+									stringplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: Prefix
+							"prefix": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "S3 key prefix to mount. A trailing / is added if missing. May contain the {runtimeSessionId} placeholder, which is replaced with the session ID; that session ID must be 33-256 letters, digits, - or _, starting with a letter or digit. If omitted, the whole bucket is mounted",
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.String{ /*START VALIDATORS*/
+									stringvalidator.UTF8LengthBetween(1, 1024),
+									stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9{][a-zA-Z0-9!_.*'()/{}-]*$"), ""),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+									stringplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: S3BucketOwner
+							"s3_bucket_owner": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "AWS account ID of the expected bucket owner. Defaults to the runtime's account",
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.String{ /*START VALIDATORS*/
+									stringvalidator.RegexMatches(regexp.MustCompile("^[0-9]{12}$"), ""),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+									stringplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: S3BucketRegion
+							"s3_bucket_region": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "Region of the S3 bucket. Defaults to the runtime's region",
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.String{ /*START VALIDATORS*/
+									stringvalidator.UTF8LengthBetween(1, 32),
+									stringvalidator.RegexMatches(regexp.MustCompile("^([a-z]+-){2,3}\\d+$"), ""),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+									stringplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+						}, /*END SCHEMA*/
+						Description: "Configuration for mounting an S3 bucket into the session with Mountpoint for Amazon S3",
+						Optional:    true,
+						Computed:    true,
+						PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+							objectplanmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
 					// Property: S3FilesAccessPoint
 					"s3_files_access_point": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
@@ -875,7 +1649,7 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthAtMost(256),
+									stringvalidator.UTF8LengthAtMost(256),
 									stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws[-a-z]*:s3files:[0-9a-z-:]+:file-system/fs-[0-9a-f]{17,40}/access-point/fsap-[0-9a-f]{17,40}$"), ""),
 									fwvalidators.NotNullString(),
 								}, /*END VALIDATORS*/
@@ -889,7 +1663,7 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthBetween(6, 200),
+									stringvalidator.UTF8LengthBetween(6, 200),
 									stringvalidator.RegexMatches(regexp.MustCompile("^/mnt/[a-zA-Z0-9._-]+/?$"), ""),
 									fwvalidators.NotNullString(),
 								}, /*END VALIDATORS*/
@@ -914,7 +1688,7 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthBetween(6, 200),
+									stringvalidator.UTF8LengthBetween(6, 200),
 									stringvalidator.RegexMatches(regexp.MustCompile("^/mnt/[a-zA-Z0-9._-]+/?$"), ""),
 									fwvalidators.NotNullString(),
 								}, /*END VALIDATORS*/
@@ -943,6 +1717,152 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 				listplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
+		// Property: HooksConfiguration
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "additionalProperties": false,
+		//	  "description": "Lifecycle hooks for the agent runtime",
+		//	  "properties": {
+		//	    "Build": {
+		//	      "additionalProperties": false,
+		//	      "description": "Hooks that run while the platform builds a runtime version, before any session exists",
+		//	      "properties": {
+		//	        "Warmup": {
+		//	          "additionalProperties": false,
+		//	          "description": "A lifecycle hook and the action it runs",
+		//	          "properties": {
+		//	            "Action": {
+		//	              "additionalProperties": false,
+		//	              "description": "The action a lifecycle hook runs. HttpPost is the only action.",
+		//	              "properties": {
+		//	                "HttpPost": {
+		//	                  "additionalProperties": false,
+		//	                  "description": "Sends an HTTP POST to the agent's container. Any 2xx response ends the hook; anything else fails it. The path and port must not be a route the platform already calls on the container, such as the protocol's invocation path or the default health check.",
+		//	                  "properties": {
+		//	                    "Path": {
+		//	                      "description": "Path the platform sends the POST to. Must start with a slash.",
+		//	                      "maxLength": 32,
+		//	                      "minLength": 1,
+		//	                      "pattern": "^/[A-Za-z0-9._~/-]*$",
+		//	                      "type": "string"
+		//	                    },
+		//	                    "Port": {
+		//	                      "description": "Port in the agent's container the platform sends the POST to. Defaults to the runtime's server port.",
+		//	                      "maximum": 12000,
+		//	                      "minimum": 8000,
+		//	                      "type": "integer"
+		//	                    }
+		//	                  },
+		//	                  "required": [
+		//	                    "Path"
+		//	                  ],
+		//	                  "type": "object"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "HttpPost"
+		//	              ],
+		//	              "type": "object"
+		//	            }
+		//	          },
+		//	          "required": [
+		//	            "Action"
+		//	          ],
+		//	          "type": "object"
+		//	        }
+		//	      },
+		//	      "type": "object"
+		//	    }
+		//	  },
+		//	  "type": "object"
+		//	}
+		"hooks_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: Build
+				"build": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: Warmup
+						"warmup": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: Action
+								"action": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: HttpPost
+										"http_post": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+											Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+												// Property: Path
+												"path": schema.StringAttribute{ /*START ATTRIBUTE*/
+													Description: "Path the platform sends the POST to. Must start with a slash.",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.String{ /*START VALIDATORS*/
+														stringvalidator.UTF8LengthBetween(1, 32),
+														stringvalidator.RegexMatches(regexp.MustCompile("^/[A-Za-z0-9._~/-]*$"), ""),
+														fwvalidators.NotNullString(),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+														stringplanmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
+												// Property: Port
+												"port": schema.Int64Attribute{ /*START ATTRIBUTE*/
+													Description: "Port in the agent's container the platform sends the POST to. Defaults to the runtime's server port.",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.Int64{ /*START VALIDATORS*/
+														int64validator.Between(8000, 12000),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+														int64planmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
+											}, /*END SCHEMA*/
+											Description: "Sends an HTTP POST to the agent's container. Any 2xx response ends the hook; anything else fails it. The path and port must not be a route the platform already calls on the container, such as the protocol's invocation path or the default health check.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.Object{ /*START VALIDATORS*/
+												fwvalidators.NotNullObject(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+												objectplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "The action a lifecycle hook runs. HttpPost is the only action.",
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.Object{ /*START VALIDATORS*/
+										fwvalidators.NotNullObject(),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+										objectplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "A lifecycle hook and the action it runs",
+							Optional:    true,
+							Computed:    true,
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "Hooks that run while the platform builds a runtime version, before any session exists",
+					Optional:    true,
+					Computed:    true,
+					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+						objectplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Description: "Lifecycle hooks for the agent runtime",
+			Optional:    true,
+			Computed:    true,
+			PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+				objectplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
 		// Property: LastUpdatedAt
 		// CloudFormation resource type schema:
 		//
@@ -966,13 +1886,13 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 		//	  "properties": {
 		//	    "IdleRuntimeSessionTimeout": {
 		//	      "description": "Timeout in seconds for idle runtime sessions",
-		//	      "maximum": 28800,
+		//	      "maximum": 1209600,
 		//	      "minimum": 60,
 		//	      "type": "integer"
 		//	    },
 		//	    "MaxLifetime": {
 		//	      "description": "Maximum lifetime in seconds for runtime sessions",
-		//	      "maximum": 28800,
+		//	      "maximum": 1209600,
 		//	      "minimum": 60,
 		//	      "type": "integer"
 		//	    }
@@ -987,7 +1907,7 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.Int64{ /*START VALIDATORS*/
-						int64validator.Between(60, 28800),
+						int64validator.Between(60, 1209600),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
 						int64planmodifier.UseStateForUnknown(),
@@ -999,7 +1919,7 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.Int64{ /*START VALIDATORS*/
-						int64validator.Between(60, 28800),
+						int64validator.Between(60, 1209600),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
 						int64planmodifier.UseStateForUnknown(),
@@ -1074,13 +1994,18 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 				// Property: NetworkMode
 				"network_mode": schema.StringAttribute{ /*START ATTRIBUTE*/
 					Description: "Network mode configuration type",
-					Required:    true,
+					Optional:    true,
+					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
 						stringvalidator.OneOf(
 							"PUBLIC",
 							"VPC",
 						),
+						fwvalidators.NotNullString(),
 					}, /*END VALIDATORS*/
+					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+						stringplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
 				// Property: NetworkModeConfig
 				"network_mode_config": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
@@ -1131,7 +2056,33 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 				}, /*END ATTRIBUTE*/
 			}, /*END SCHEMA*/
 			Description: "Network access configuration for the Agent",
-			Required:    true,
+			Optional:    true,
+			Computed:    true,
+			PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+				objectplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: PlatformVersion
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The version of the runtime platform",
+		//	  "maxLength": 128,
+		//	  "minLength": 1,
+		//	  "pattern": "^[^\\s]+$",
+		//	  "type": "string"
+		//	}
+		"platform_version": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The version of the runtime platform",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.String{ /*START VALIDATORS*/
+				stringvalidator.UTF8LengthBetween(1, 128),
+				stringvalidator.RegexMatches(regexp.MustCompile("^[^\\s]+$"), ""),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
 		// Property: ProtocolConfiguration
 		// CloudFormation resource type schema:
@@ -1198,7 +2149,7 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 					Validators: []validator.Set{ /*START VALIDATORS*/
 						setvalidator.SizeBetween(1, 20),
 						setvalidator.ValueStringsAre(
-							stringvalidator.LengthBetween(1, 256),
+							stringvalidator.UTF8LengthBetween(1, 256),
 							stringvalidator.RegexMatches(regexp.MustCompile("^[A-Za-z][A-Za-z0-9_-]{0,255}$"), ""),
 						),
 					}, /*END VALIDATORS*/
@@ -1212,6 +2163,58 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 			Computed:    true,
 			PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
 				objectplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: ResourceConfigurations
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "Resource configurations for the agent runtime",
+		//	  "insertionOrder": false,
+		//	  "items": {
+		//	    "additionalProperties": false,
+		//	    "description": "Resource configuration for an agent runtime",
+		//	    "properties": {
+		//	      "MinimumMemoryInMiB": {
+		//	        "description": "The minimum amount of memory in MiB to allocate to the agent runtime",
+		//	        "type": "integer"
+		//	      }
+		//	    },
+		//	    "required": [
+		//	      "MinimumMemoryInMiB"
+		//	    ],
+		//	    "type": "object"
+		//	  },
+		//	  "maxItems": 1,
+		//	  "minItems": 0,
+		//	  "type": "array"
+		//	}
+		"resource_configurations": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+			NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+				Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+					// Property: MinimumMemoryInMiB
+					"minimum_memory_in_mi_b": schema.Int64Attribute{ /*START ATTRIBUTE*/
+						Description: "The minimum amount of memory in MiB to allocate to the agent runtime",
+						Optional:    true,
+						Computed:    true,
+						Validators: []validator.Int64{ /*START VALIDATORS*/
+							fwvalidators.NotNullInt64(),
+						}, /*END VALIDATORS*/
+						PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+							int64planmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
+				}, /*END SCHEMA*/
+			}, /*END NESTED OBJECT*/
+			Description: "Resource configurations for the agent runtime",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.List{ /*START VALIDATORS*/
+				listvalidator.SizeBetween(0, 1),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+				generic.Multiset(),
+				listplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
 		// Property: RoleArn
@@ -1240,7 +2243,8 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 		//	    "UPDATING",
 		//	    "UPDATE_FAILED",
 		//	    "READY",
-		//	    "DELETING"
+		//	    "DELETING",
+		//	    "DELETE_FAILED"
 		//	  ],
 		//	  "type": "string"
 		//	}
@@ -1340,67 +2344,99 @@ func runtimeResource(ctx context.Context) (resource.Resource, error) {
 		})
 
 	opts = opts.WithAttributeNameMap(map[string]string{
-		"access_point_arn":               "AccessPointArn",
-		"agent_runtime_arn":              "AgentRuntimeArn",
-		"agent_runtime_artifact":         "AgentRuntimeArtifact",
-		"agent_runtime_id":               "AgentRuntimeId",
-		"agent_runtime_name":             "AgentRuntimeName",
-		"agent_runtime_version":          "AgentRuntimeVersion",
-		"allowed_audience":               "AllowedAudience",
-		"allowed_clients":                "AllowedClients",
-		"allowed_scopes":                 "AllowedScopes",
-		"authorizer_configuration":       "AuthorizerConfiguration",
-		"authorizing_claim_match_value":  "AuthorizingClaimMatchValue",
-		"bucket":                         "Bucket",
-		"claim_match_operator":           "ClaimMatchOperator",
-		"claim_match_value":              "ClaimMatchValue",
-		"code":                           "Code",
-		"code_configuration":             "CodeConfiguration",
-		"container_configuration":        "ContainerConfiguration",
-		"container_uri":                  "ContainerUri",
-		"created_at":                     "CreatedAt",
-		"custom_claims":                  "CustomClaims",
-		"custom_jwt_authorizer":          "CustomJWTAuthorizer",
-		"description":                    "Description",
-		"discovery_url":                  "DiscoveryUrl",
-		"efs_access_point":               "EfsAccessPoint",
-		"entry_point":                    "EntryPoint",
-		"environment_variables":          "EnvironmentVariables",
-		"failure_reason":                 "FailureReason",
-		"filesystem_configurations":      "FilesystemConfigurations",
-		"idle_runtime_session_timeout":   "IdleRuntimeSessionTimeout",
-		"inbound_token_claim_name":       "InboundTokenClaimName",
-		"inbound_token_claim_value_type": "InboundTokenClaimValueType",
-		"last_updated_at":                "LastUpdatedAt",
-		"lifecycle_configuration":        "LifecycleConfiguration",
-		"match_value_string":             "MatchValueString",
-		"match_value_string_list":        "MatchValueStringList",
-		"max_lifetime":                   "MaxLifetime",
-		"mount_path":                     "MountPath",
-		"network_configuration":          "NetworkConfiguration",
-		"network_mode":                   "NetworkMode",
-		"network_mode_config":            "NetworkModeConfig",
-		"prefix":                         "Prefix",
-		"protocol_configuration":         "ProtocolConfiguration",
-		"request_header_allowlist":       "RequestHeaderAllowlist",
-		"request_header_configuration":   "RequestHeaderConfiguration",
-		"role_arn":                       "RoleArn",
-		"runtime":                        "Runtime",
-		"s3":                             "S3",
-		"s3_files_access_point":          "S3FilesAccessPoint",
-		"security_groups":                "SecurityGroups",
-		"session_storage":                "SessionStorage",
-		"status":                         "Status",
-		"subnets":                        "Subnets",
-		"tags":                           "Tags",
-		"version_id":                     "VersionId",
-		"workload_identity_arn":          "WorkloadIdentityArn",
-		"workload_identity_details":      "WorkloadIdentityDetails",
+		"access_point_arn":                  "AccessPointArn",
+		"action":                            "Action",
+		"agent_runtime_arn":                 "AgentRuntimeArn",
+		"agent_runtime_artifact":            "AgentRuntimeArtifact",
+		"agent_runtime_id":                  "AgentRuntimeId",
+		"agent_runtime_name":                "AgentRuntimeName",
+		"agent_runtime_version":             "AgentRuntimeVersion",
+		"allowed_audience":                  "AllowedAudience",
+		"allowed_clients":                   "AllowedClients",
+		"allowed_scopes":                    "AllowedScopes",
+		"allowed_workload_configuration":    "AllowedWorkloadConfiguration",
+		"arn":                               "Arn",
+		"authorizer_configuration":          "AuthorizerConfiguration",
+		"authorizing_claim_match_value":     "AuthorizingClaimMatchValue",
+		"bucket":                            "Bucket",
+		"build":                             "Build",
+		"capacity_provider_arn":             "CapacityProviderArn",
+		"capacity_provider_configuration":   "CapacityProviderConfiguration",
+		"capacity_provider_volume":          "CapacityProviderVolume",
+		"claim_match_operator":              "ClaimMatchOperator",
+		"claim_match_value":                 "ClaimMatchValue",
+		"code":                              "Code",
+		"code_configuration":                "CodeConfiguration",
+		"container_configuration":           "ContainerConfiguration",
+		"container_uri":                     "ContainerUri",
+		"created_at":                        "CreatedAt",
+		"custom_claims":                     "CustomClaims",
+		"custom_jwt_authorizer":             "CustomJWTAuthorizer",
+		"description":                       "Description",
+		"discovery_url":                     "DiscoveryUrl",
+		"domain":                            "Domain",
+		"efs_access_point":                  "EfsAccessPoint",
+		"endpoint_ip_address_type":          "EndpointIpAddressType",
+		"entry_point":                       "EntryPoint",
+		"environment_variables":             "EnvironmentVariables",
+		"failure_reason":                    "FailureReason",
+		"filesystem_configurations":         "FilesystemConfigurations",
+		"hooks_configuration":               "HooksConfiguration",
+		"hosting_environments":              "HostingEnvironments",
+		"http_post":                         "HttpPost",
+		"idle_runtime_session_timeout":      "IdleRuntimeSessionTimeout",
+		"inbound_token_claim_name":          "InboundTokenClaimName",
+		"inbound_token_claim_value_type":    "InboundTokenClaimValueType",
+		"last_updated_at":                   "LastUpdatedAt",
+		"lifecycle_configuration":           "LifecycleConfiguration",
+		"managed_vpc_resource":              "ManagedVpcResource",
+		"match_value_string":                "MatchValueString",
+		"match_value_string_list":           "MatchValueStringList",
+		"max_lifetime":                      "MaxLifetime",
+		"minimum_memory_in_mi_b":            "MinimumMemoryInMiB",
+		"mount_path":                        "MountPath",
+		"network_configuration":             "NetworkConfiguration",
+		"network_mode":                      "NetworkMode",
+		"network_mode_config":               "NetworkModeConfig",
+		"path":                              "Path",
+		"platform_version":                  "PlatformVersion",
+		"port":                              "Port",
+		"prefix":                            "Prefix",
+		"private_endpoint":                  "PrivateEndpoint",
+		"private_endpoint_overrides":        "PrivateEndpointOverrides",
+		"protocol_configuration":            "ProtocolConfiguration",
+		"request_header_allowlist":          "RequestHeaderAllowlist",
+		"request_header_configuration":      "RequestHeaderConfiguration",
+		"resource_configuration_identifier": "ResourceConfigurationIdentifier",
+		"resource_configurations":           "ResourceConfigurations",
+		"role_arn":                          "RoleArn",
+		"routing_domain":                    "RoutingDomain",
+		"runtime":                           "Runtime",
+		"s3":                                "S3",
+		"s3_bucket_mount":                   "S3BucketMount",
+		"s3_bucket_owner":                   "S3BucketOwner",
+		"s3_bucket_region":                  "S3BucketRegion",
+		"s3_files_access_point":             "S3FilesAccessPoint",
+		"security_group_ids":                "SecurityGroupIds",
+		"security_groups":                   "SecurityGroups",
+		"self_managed_lattice_resource":     "SelfManagedLatticeResource",
+		"session_storage":                   "SessionStorage",
+		"status":                            "Status",
+		"subnet_ids":                        "SubnetIds",
+		"subnets":                           "Subnets",
+		"tags":                              "Tags",
+		"version_id":                        "VersionId",
+		"volume_name":                       "VolumeName",
+		"vpc_identifier":                    "VpcIdentifier",
+		"warmup":                            "Warmup",
+		"workload_identities":               "WorkloadIdentities",
+		"workload_identity_arn":             "WorkloadIdentityArn",
+		"workload_identity_details":         "WorkloadIdentityDetails",
 	})
 
-	opts = opts.WithCreateTimeoutInMinutes(0).WithDeleteTimeoutInMinutes(0)
+	opts = opts.WithCreateTimeoutInMinutes(35).WithDeleteTimeoutInMinutes(130)
 
-	opts = opts.WithUpdateTimeoutInMinutes(0)
+	opts = opts.WithUpdateTimeoutInMinutes(35)
 
 	v, err := generic.NewResource(ctx, opts...)
 

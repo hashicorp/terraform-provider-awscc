@@ -8,6 +8,7 @@ package timestream
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -130,6 +131,20 @@ func influxDBClusterDataSource(ctx context.Context) (datasource.DataSource, erro
 			Description: "Deployment type of the InfluxDB cluster.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
+		// Property: EffectiveDbParameterGroupIdentifier
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The parameter group actually applied to the InfluxDB cluster. When the service applies optimized defaults it creates a system-managed parameter group and this field reflects that effective parameter group, while DbParameterGroupIdentifier continues to reflect the customer-provided parameter group. When no service-managed parameter group is applied, this equals DbParameterGroupIdentifier.",
+		//	  "maxLength": 64,
+		//	  "minLength": 3,
+		//	  "pattern": "^[a-zA-Z0-9]+$",
+		//	  "type": "string"
+		//	}
+		"effective_db_parameter_group_identifier": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The parameter group actually applied to the InfluxDB cluster. When the service applies optimized defaults it creates a system-managed parameter group and this field reflects that effective parameter group, while DbParameterGroupIdentifier continues to reflect the customer-provided parameter group. When no service-managed parameter group is applied, this equals DbParameterGroupIdentifier.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 		// Property: Endpoint
 		// CloudFormation resource type schema:
 		//
@@ -191,11 +206,25 @@ func influxDBClusterDataSource(ctx context.Context) (datasource.DataSource, erro
 		//
 		//	{
 		//	  "description": "The Auth parameters secret Amazon Resource name (ARN) that is associated with the InfluxDB cluster.",
-		//	  "pattern": "^arn:[a-z]*:secretsmanager:[a-z\\-0-9]*:[0-9]*:secret:[a-zA-Z0-9\\-]*",
+		//	  "pattern": "^arn:aws[a-z\\-]*:secretsmanager:[a-z\\-0-9]*:[0-9]*:secret:[a-zA-Z0-9\\-]*",
 		//	  "type": "string"
 		//	}
 		"influx_auth_parameters_secret_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Description: "The Auth parameters secret Amazon Resource name (ARN) that is associated with the InfluxDB cluster.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
+		// Property: KmsKeyId
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The customer managed key used to encrypt data in the InfluxDB cluster.",
+		//	  "maxLength": 2048,
+		//	  "minLength": 1,
+		//	  "pattern": "^[a-zA-Z0-9:/_\\-]+$",
+		//	  "type": "string"
+		//	}
+		"kms_key_id": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The customer managed key used to encrypt data in the InfluxDB cluster.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
 		// Property: LogDeliveryConfiguration
@@ -256,6 +285,118 @@ func influxDBClusterDataSource(ctx context.Context) (datasource.DataSource, erro
 			Description: "Configuration for sending logs to customer account from the InfluxDB cluster.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
+		// Property: MaintenanceSchedule
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "additionalProperties": false,
+		//	  "description": "The maintenance schedule for the InfluxDB cluster.",
+		//	  "properties": {
+		//	    "PreferredMaintenanceWindow": {
+		//	      "description": "The preferred maintenance window in format ddd:HH:MM-ddd:HH:MM.",
+		//	      "maxLength": 19,
+		//	      "minLength": 0,
+		//	      "pattern": "^$|^(Mon|Tue|Wed|Thu|Fri|Sat|Sun):([01]\\d|2[0-3]):[0-5]\\d-(Mon|Tue|Wed|Thu|Fri|Sat|Sun):([01]\\d|2[0-3]):[0-5]\\d$",
+		//	      "type": "string"
+		//	    },
+		//	    "Timezone": {
+		//	      "description": "The IANA timezone identifier for the maintenance schedule.",
+		//	      "maxLength": 64,
+		//	      "minLength": 1,
+		//	      "pattern": "^(UTC|[A-Za-z_]+/[A-Za-z0-9_]+(/[A-Za-z0-9_]+)?)$",
+		//	      "type": "string"
+		//	    }
+		//	  },
+		//	  "required": [
+		//	    "Timezone",
+		//	    "PreferredMaintenanceWindow"
+		//	  ],
+		//	  "type": "object"
+		//	}
+		"maintenance_schedule": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: PreferredMaintenanceWindow
+				"preferred_maintenance_window": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Description: "The preferred maintenance window in format ddd:HH:MM-ddd:HH:MM.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+				// Property: Timezone
+				"timezone": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Description: "The IANA timezone identifier for the maintenance schedule.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Description: "The maintenance schedule for the InfluxDB cluster.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
+		// Property: MemberCount
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The number of DB instances that belong to the InfluxDB cluster.",
+		//	  "minimum": 0,
+		//	  "type": "integer"
+		//	}
+		"member_count": schema.Int64Attribute{ /*START ATTRIBUTE*/
+			Description: "The number of DB instances that belong to the InfluxDB cluster.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
+		// Property: MemberModeCounts
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "DB cluster member counts grouped by instance mode.",
+		//	  "insertionOrder": true,
+		//	  "items": {
+		//	    "additionalProperties": false,
+		//	    "description": "The number of DB cluster members reporting one instance mode.",
+		//	    "properties": {
+		//	      "Count": {
+		//	        "description": "The number of DB cluster members reporting this instance mode.",
+		//	        "minimum": 1,
+		//	        "type": "integer"
+		//	      },
+		//	      "Mode": {
+		//	        "description": "The instance mode reported by DB cluster members.",
+		//	        "enum": [
+		//	          "PRIMARY",
+		//	          "STANDBY",
+		//	          "REPLICA",
+		//	          "INGEST",
+		//	          "QUERY",
+		//	          "COMPACT",
+		//	          "PROCESS"
+		//	        ],
+		//	        "type": "string"
+		//	      }
+		//	    },
+		//	    "required": [
+		//	      "Mode",
+		//	      "Count"
+		//	    ],
+		//	    "type": "object"
+		//	  },
+		//	  "maxItems": 7,
+		//	  "type": "array"
+		//	}
+		"member_mode_counts": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+			NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+				Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+					// Property: Count
+					"count": schema.Int64Attribute{ /*START ATTRIBUTE*/
+						Description: "The number of DB cluster members reporting this instance mode.",
+						Computed:    true,
+					}, /*END ATTRIBUTE*/
+					// Property: Mode
+					"mode": schema.StringAttribute{ /*START ATTRIBUTE*/
+						Description: "The instance mode reported by DB cluster members.",
+						Computed:    true,
+					}, /*END ATTRIBUTE*/
+				}, /*END SCHEMA*/
+			}, /*END NESTED OBJECT*/
+			Description: "DB cluster member counts grouped by instance mode.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 		// Property: Name
 		// CloudFormation resource type schema:
 		//
@@ -283,6 +424,19 @@ func influxDBClusterDataSource(ctx context.Context) (datasource.DataSource, erro
 		//	}
 		"network_type": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Description: "Network type of the InfluxDB cluster.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
+		// Property: NextMaintenanceTime
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The timestamp of the next scheduled maintenance event.",
+		//	  "format": "date-time",
+		//	  "type": "string"
+		//	}
+		"next_maintenance_time": schema.StringAttribute{ /*START ATTRIBUTE*/
+			CustomType:  timetypes.RFC3339Type{},
+			Description: "The timestamp of the next scheduled maintenance event.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
 		// Property: Organization
@@ -489,14 +643,16 @@ func influxDBClusterDataSource(ctx context.Context) (datasource.DataSource, erro
 	opts = opts.WithCloudFormationTypeName("AWS::Timestream::InfluxDBCluster").WithTerraformTypeName("awscc_timestream_influx_db_cluster")
 	opts = opts.WithTerraformSchema(schema)
 	opts = opts.WithAttributeNameMap(map[string]string{
-		"allocated_storage":                 "AllocatedStorage",
-		"arn":                               "Arn",
-		"bucket":                            "Bucket",
-		"bucket_name":                       "BucketName",
-		"db_instance_type":                  "DbInstanceType",
-		"db_parameter_group_identifier":     "DbParameterGroupIdentifier",
-		"db_storage_type":                   "DbStorageType",
-		"deployment_type":                   "DeploymentType",
+		"allocated_storage":             "AllocatedStorage",
+		"arn":                           "Arn",
+		"bucket":                        "Bucket",
+		"bucket_name":                   "BucketName",
+		"count":                         "Count",
+		"db_instance_type":              "DbInstanceType",
+		"db_parameter_group_identifier": "DbParameterGroupIdentifier",
+		"db_storage_type":               "DbStorageType",
+		"deployment_type":               "DeploymentType",
+		"effective_db_parameter_group_identifier": "EffectiveDbParameterGroupIdentifier",
 		"enabled":                           "Enabled",
 		"endpoint":                          "Endpoint",
 		"engine_type":                       "EngineType",
@@ -504,17 +660,25 @@ func influxDBClusterDataSource(ctx context.Context) (datasource.DataSource, erro
 		"influx_auth_parameters_secret_arn": "InfluxAuthParametersSecretArn",
 		"influx_db_cluster_id":              "Id",
 		"key":                               "Key",
+		"kms_key_id":                        "KmsKeyId",
 		"log_delivery_configuration":        "LogDeliveryConfiguration",
+		"maintenance_schedule":              "MaintenanceSchedule",
+		"member_count":                      "MemberCount",
+		"member_mode_counts":                "MemberModeCounts",
+		"mode":                              "Mode",
 		"name":                              "Name",
 		"network_type":                      "NetworkType",
+		"next_maintenance_time":             "NextMaintenanceTime",
 		"organization":                      "Organization",
 		"password":                          "Password",
 		"port":                              "Port",
+		"preferred_maintenance_window":      "PreferredMaintenanceWindow",
 		"publicly_accessible":               "PubliclyAccessible",
 		"reader_endpoint":                   "ReaderEndpoint",
 		"s3_configuration":                  "S3Configuration",
 		"status":                            "Status",
 		"tags":                              "Tags",
+		"timezone":                          "Timezone",
 		"username":                          "Username",
 		"value":                             "Value",
 		"vpc_security_group_ids":            "VpcSecurityGroupIds",

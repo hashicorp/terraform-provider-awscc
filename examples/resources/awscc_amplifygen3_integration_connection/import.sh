@@ -1,0 +1,1 @@
+$ terraform import awscc_amplifygen3_integration_connection.example "connection_id"

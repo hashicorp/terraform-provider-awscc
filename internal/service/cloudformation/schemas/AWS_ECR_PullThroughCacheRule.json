@@ -26,6 +26,9 @@
         "CustomRoleArn": {
           "$ref": "#/definitions/CustomRoleArn"
         },
+        "UpstreamRoleArn": {
+          "$ref": "#/definitions/UpstreamRoleArn"
+        },
         "UpstreamRepositoryPrefix": {
           "$ref": "#/definitions/UpstreamRepositoryPrefix"
         }
@@ -69,6 +72,11 @@
       "description": "The ARN of the IAM role to be assumed by Amazon ECR to authenticate to ECR upstream registry. This role must be in the same account as the registry that you are configuring.",
       "maxLength": 2048
     },
+    "UpstreamRoleArn": {
+      "type": "string",
+      "description": "The ARN of the IAM role that Amazon ECR assumes through the CustomRoleArn to authenticate to the ECR Public Premium upstream registry. This role can be in a different account from the registry that you are configuring.",
+      "maxLength": 2048
+    },
     "UpstreamRepositoryPrefix": {
       "type": "string",
       "description": "The repository name prefix of upstream registry to match with the upstream repository name. When this field isn't specified, Amazon ECR will use the `ROOT`.",
@@ -98,6 +106,10 @@
       "$ref": "#/definitions/CustomRoleArn",
       "description": "The ARN of the IAM role associated with the pull through cache rule."
     },
+    "UpstreamRoleArn": {
+      "$ref": "#/definitions/UpstreamRoleArn",
+      "description": ""
+    },
     "UpstreamRepositoryPrefix": {
       "$ref": "#/definitions/UpstreamRepositoryPrefix",
       "description": "The upstream repository prefix associated with the pull through cache rule."
@@ -115,12 +127,14 @@
     "/properties/CredentialArn",
     "/properties/UpstreamRegistry",
     "/properties/CustomRoleArn",
+    "/properties/UpstreamRoleArn",
     "/properties/UpstreamRepositoryPrefix"
   ],
   "writeOnlyProperties": [
     "/properties/CredentialArn",
     "/properties/UpstreamRegistry",
-    "/properties/CustomRoleArn"
+    "/properties/CustomRoleArn",
+    "/properties/UpstreamRoleArn"
   ],
   "handlers": {
     "create": {

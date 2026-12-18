@@ -21,6 +21,7 @@ Data Source schema for AWS::CloudWatch::Alarm
 
 ### Read-Only
 
+- `action_configuration` (Attributes) (see [below for nested schema](#nestedatt--action_configuration))
 - `actions_enabled` (Boolean) Indicates whether actions should be executed during any changes to the alarm state. The default is TRUE.
 - `alarm_actions` (List of String) The list of actions to execute when this alarm transitions into an ALARM state from any other state. Specify each action as an Amazon Resource Name (ARN). For more information about creating alarms and the actions that you can specify, see [PutMetricAlarm](https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html) in the *API Reference*.
 - `alarm_description` (String) The description of the alarm.
@@ -36,6 +37,7 @@ Data Source schema for AWS::CloudWatch::Alarm
 - `evaluation_interval` (Number) The frequency, in seconds, at which the alarm is evaluated.
 - `evaluation_periods` (Number) The number of periods over which data is compared to the specified threshold. If you are setting an alarm that requires that a number of consecutive data points be breaching to trigger the alarm, this value specifies that number. If you are setting an "M out of N" alarm, this value is the N, and ``DatapointsToAlarm`` is the M.
  For more information, see [Evaluating an Alarm](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html#alarm-evaluation) in the *User Guide*.
+- `evaluation_window` (Attributes) The evaluation window that the alarm uses to select the range of metric data that it evaluates. This is either a sliding window or a wall clock window. For more information, see [Alarm evaluation windows](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-evaluation-window.html) in the *CloudWatch User Guide*. (see [below for nested schema](#nestedatt--evaluation_window))
 - `extended_statistic` (String) The percentile statistic for the metric associated with the alarm. Specify a value between p0.0 and p100.
  For an alarm based on a metric, you must specify either ``Statistic`` or ``ExtendedStatistic`` but not both.
  For an alarm based on a math expression, you can't specify ``ExtendedStatistic``. Instead, you use ``Metrics``.
@@ -60,14 +62,34 @@ Data Source schema for AWS::CloudWatch::Alarm
  If you omit this parameter, the default behavior of ``missing`` is used.
 - `unit` (String) The unit of the metric associated with the alarm. Specify this only if you are creating an alarm based on a single metric. Do not specify this if you are specifying a ``Metrics`` array.
   You can specify the following values: Seconds, Microseconds, Milliseconds, Bytes, Kilobytes, Megabytes, Gigabytes, Terabytes, Bits, Kilobits, Megabits, Gigabits, Terabits, Percent, Count, Bytes/Second, Kilobytes/Second, Megabytes/Second, Gigabytes/Second, Terabytes/Second, Bits/Second, Kilobits/Second, Megabits/Second, Gigabits/Second, Terabits/Second, Count/Second, or None.
+- `warm_up_configuration` (Attributes) The warm-up configuration for the alarm. A warm-up period delays alarm evaluation after you create or update the alarm. During the warm-up period, the alarm stays in ``INSUFFICIENT_DATA`` and does not perform alarm actions.
+ For more information, see [Alarm warm-up periods](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-warm-up.html) in the *Amazon CloudWatch User Guide*. (see [below for nested schema](#nestedatt--warm_up_configuration))
+
+<a id="nestedatt--action_configuration"></a>
+### Nested Schema for `action_configuration`
+
+Read-Only:
+
+- `alarm_tags_propagation` (Attributes) Whether the alarm's tags are included in its action notifications and state-change events. (see [below for nested schema](#nestedatt--action_configuration--alarm_tags_propagation))
+
+<a id="nestedatt--action_configuration--alarm_tags_propagation"></a>
+### Nested Schema for `action_configuration.alarm_tags_propagation`
+
+Read-Only:
+
+- `enabled` (Boolean) Whether the alarm's tags are included in its action notifications and state-change events.
+- `excluded_tag_keys` (Set of String) The tag keys to leave out. Cannot be specified together with IncludedTagKeys.
+- `included_tag_keys` (Set of String) The only tag keys to include. Cannot be specified together with ExcludedTagKeys.
+
+
 
 <a id="nestedatt--dimensions"></a>
 ### Nested Schema for `dimensions`
 
 Read-Only:
 
-- `name` (String) The name of the dimension, from 1?255 characters in length. This dimension name must have been included when the metric was published.
-- `value` (String) The value for the dimension, from 1?255 characters in length.
+- `name` (String) The name of the dimension, from 1–255 characters in length. This dimension name must have been included when the metric was published.
+- `value` (String) The value for the dimension, from 1–255 characters in length.
 
 
 <a id="nestedatt--evaluation_criteria"></a>
@@ -85,6 +107,24 @@ Read-Only:
 - `pending_period` (Number) The duration, in seconds, that a contributor must be continuously breaching before it transitions to the ``ALARM`` state.
 - `query` (String) The PromQL query that the alarm evaluates. The query must return a result of vector type. Each entry in the vector result represents an alarm contributor.
 - `recovery_period` (Number) The duration, in seconds, that a contributor must continuously not be breaching before it transitions back to the ``OK`` state.
+
+
+
+<a id="nestedatt--evaluation_window"></a>
+### Nested Schema for `evaluation_window`
+
+Read-Only:
+
+- `sliding_window` (String) A sliding window, which advances each time the alarm is evaluated, forming a rolling time window. This is the default evaluation window.
+- `wall_clock_window` (Attributes) A wall clock window, which aligns the evaluated range to fixed clock boundaries that match the alarm's period, such as the top of the hour, midnight, or the start of the calendar week. (see [below for nested schema](#nestedatt--evaluation_window--wall_clock_window))
+
+<a id="nestedatt--evaluation_window--wall_clock_window"></a>
+### Nested Schema for `evaluation_window.wall_clock_window`
+
+Read-Only:
+
+- `timezone` (String) The time zone to use when the alarm aligns the evaluation window to clock boundaries. You can specify an IANA time zone name (for example, ``America/New_York``), a fixed UTC offset (for example, ``+05:30``), or an offset-prefixed identifier (for example, ``UTC+05:30``). The offset must be aligned to a multiple of 5 minutes. If you don't specify a time zone, CloudWatch uses ``UTC``.
+ The time zone affects window alignment for all periods, including periods of one hour or shorter.
 
 
 
@@ -134,8 +174,8 @@ Read-Only:
 
 Read-Only:
 
-- `name` (String) The name of the dimension, from 1?255 characters in length. This dimension name must have been included when the metric was published.
-- `value` (String) The value for the dimension, from 1?255 characters in length.
+- `name` (String) The name of the dimension, from 1–255 characters in length. This dimension name must have been included when the metric was published.
+- `value` (String) The value for the dimension, from 1–255 characters in length.
 
 
 
@@ -148,3 +188,13 @@ Read-Only:
 
 - `key` (String) A string that you can use to assign a value. The combination of tag keys and values can help you organize and categorize your resources.
 - `value` (String) The value for the specified tag key.
+
+
+<a id="nestedatt--warm_up_configuration"></a>
+### Nested Schema for `warm_up_configuration`
+
+Read-Only:
+
+- `only_start_evaluating_after_warm_up_period_ends` (Boolean) Specifies whether the alarm waits for the full warm-up period before it starts to evaluate. The default is ``false``. If ``true``, the alarm waits the entire ``WarmUpPeriodDurationInMinutes`` before it starts to evaluate, even if metric data arrives earlier. If ``false``, the alarm ends the warm-up period early. Evaluation begins as soon as the alarm has enough metric data to fill its evaluation window.
+- `warm_up_period_duration_in_minutes` (Number) The length of the warm-up period, in minutes. After you create or update the alarm, the alarm stays in ``INSUFFICIENT_DATA`` for this duration. During this time, the alarm does not perform alarm actions.
+ You can change this value at any time, including after the warm-up period ends. If you change it after the warm-up period ends, the new value does not restart the warm-up period.

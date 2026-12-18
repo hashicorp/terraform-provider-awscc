@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -60,7 +61,7 @@ func capabilityResource(ctx context.Context) (resource.Resource, error) {
 			Description: "A unique name for the capability. The name must be unique within your cluster and can contain alphanumeric characters, hyphens, and underscores.",
 			Required:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 100),
+				stringvalidator.UTF8LengthBetween(1, 100),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.RequiresReplace(),
@@ -79,7 +80,7 @@ func capabilityResource(ctx context.Context) (resource.Resource, error) {
 			Description: "The name of the EKS cluster where you want to create the capability.",
 			Required:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 100),
+				stringvalidator.UTF8LengthBetween(1, 100),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.RequiresReplace(),
@@ -92,6 +93,25 @@ func capabilityResource(ctx context.Context) (resource.Resource, error) {
 		//	  "additionalProperties": false,
 		//	  "description": "The configuration settings for the capability. The structure of this object varies depending on the capability type. For Argo CD capabilities, you can configure IAM Identity Center integration, RBAC role mappings, and network access settings.",
 		//	  "properties": {
+		//	    "Ack": {
+		//	      "additionalProperties": false,
+		//	      "description": "Configuration settings for an ACK (AWS Controllers for Kubernetes) capability.",
+		//	      "properties": {
+		//	        "DisabledServices": {
+		//	          "description": "A list of ACK service names to disable. Controllers for services in this list are not installed or managed.",
+		//	          "insertionOrder": false,
+		//	          "items": {
+		//	            "type": "string"
+		//	          },
+		//	          "type": "array"
+		//	        },
+		//	        "EnableCrossNamespace": {
+		//	          "description": "Whether cross-namespace references are enabled for ACK controllers. When not specified, the service default applies.",
+		//	          "type": "boolean"
+		//	        }
+		//	      },
+		//	      "type": "object"
+		//	    },
 		//	    "ArgoCd": {
 		//	      "additionalProperties": false,
 		//	      "description": "Configuration settings for an Argo CD capability. This includes the Kubernetes namespace, IAM Identity Center integration, RBAC role mappings, and network access configuration.",
@@ -117,6 +137,13 @@ func capabilityResource(ctx context.Context) (resource.Resource, error) {
 		//	            "IdcInstanceArn"
 		//	          ],
 		//	          "type": "object"
+		//	        },
+		//	        "EndpointPrefix": {
+		//	          "description": "An optional prefix for the Argo CD server endpoint. When specified, EKS uses this prefix to generate the server endpoint; otherwise, the endpoint is generated automatically. This value cannot be changed after the capability is created.",
+		//	          "maxLength": 50,
+		//	          "minLength": 1,
+		//	          "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
+		//	          "type": "string"
 		//	        },
 		//	        "Namespace": {
 		//	          "description": "The Kubernetes namespace where Argo CD resources will be created. If not specified, the default namespace is used.",
@@ -205,6 +232,37 @@ func capabilityResource(ctx context.Context) (resource.Resource, error) {
 		//	}
 		"configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: Ack
+				"ack": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: DisabledServices
+						"disabled_services": schema.ListAttribute{ /*START ATTRIBUTE*/
+							ElementType: types.StringType,
+							Description: "A list of ACK service names to disable. Controllers for services in this list are not installed or managed.",
+							Optional:    true,
+							Computed:    true,
+							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+								generic.Multiset(),
+								listplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: EnableCrossNamespace
+						"enable_cross_namespace": schema.BoolAttribute{ /*START ATTRIBUTE*/
+							Description: "Whether cross-namespace references are enabled for ACK controllers. When not specified, the service default applies.",
+							Optional:    true,
+							Computed:    true,
+							PlanModifiers: []planmodifier.Bool{ /*START PLAN MODIFIERS*/
+								boolplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "Configuration settings for an ACK (AWS Controllers for Kubernetes) capability.",
+					Optional:    true,
+					Computed:    true,
+					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+						objectplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
 				// Property: ArgoCd
 				"argo_cd": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
@@ -250,6 +308,20 @@ func capabilityResource(ctx context.Context) (resource.Resource, error) {
 							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
 								objectplanmodifier.UseStateForUnknown(),
 								objectplanmodifier.RequiresReplaceIfConfigured(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: EndpointPrefix
+						"endpoint_prefix": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "An optional prefix for the Argo CD server endpoint. When specified, EKS uses this prefix to generate the server endpoint; otherwise, the endpoint is generated automatically. This value cannot be changed after the capability is created.",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.String{ /*START VALIDATORS*/
+								stringvalidator.UTF8LengthBetween(1, 50),
+								stringvalidator.RegexMatches(regexp.MustCompile("^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"), ""),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+								stringplanmodifier.UseStateForUnknown(),
+								stringplanmodifier.RequiresReplaceIfConfigured(),
 							}, /*END PLAN MODIFIERS*/
 						}, /*END ATTRIBUTE*/
 						// Property: Namespace
@@ -501,7 +573,7 @@ func capabilityResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -514,7 +586,7 @@ func capabilityResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 256),
+							stringvalidator.UTF8LengthBetween(0, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -599,6 +671,7 @@ func capabilityResource(ctx context.Context) (resource.Resource, error) {
 		})
 
 	opts = opts.WithAttributeNameMap(map[string]string{
+		"ack":                         "Ack",
 		"argo_cd":                     "ArgoCd",
 		"arn":                         "Arn",
 		"aws_idc":                     "AwsIdc",
@@ -607,6 +680,9 @@ func capabilityResource(ctx context.Context) (resource.Resource, error) {
 		"configuration":               "Configuration",
 		"created_at":                  "CreatedAt",
 		"delete_propagation_policy":   "DeletePropagationPolicy",
+		"disabled_services":           "DisabledServices",
+		"enable_cross_namespace":      "EnableCrossNamespace",
+		"endpoint_prefix":             "EndpointPrefix",
 		"id":                          "Id",
 		"idc_instance_arn":            "IdcInstanceArn",
 		"idc_managed_application_arn": "IdcManagedApplicationArn",

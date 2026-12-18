@@ -21,27 +21,57 @@ Data Source schema for AWS::BedrockAgentCore::PaymentConnector
 
 ### Read-Only
 
+- `authorization_url` (String) The URL the user must open to complete OAuth consent. Only present when ConnectorStatus is PENDING_AUTHENTICATION.
+- `aws_billing_iam_role_arn` (String) The ARN of the AWS Marketplace service-linked role in the payment manager's account, set by the service. Only present for AwsBilling connectors.
 - `connector_created_at` (String) The timestamp when the connector was created
 - `connector_last_updated_at` (String) The timestamp when the connector was last updated
 - `connector_name` (String) The name of the payment connector
 - `connector_status` (String)
 - `connector_type` (String)
-- `credential_provider_configurations` (Attributes List) The credential provider configurations for the connector (see [below for nested schema](#nestedatt--credential_provider_configurations))
+- `credential_provider_configurations` (Attributes List) The credential provider configurations for the connector. Required when ProvisionMode is MANUAL or not specified. Empty for QUICK_CREATE until provisioning completes. (see [below for nested schema](#nestedatt--credential_provider_configurations))
 - `description` (String) A description of the payment connector
 - `payment_connector_arn` (String) Synthetic ARN for the payment connector (used for engine resolution)
 - `payment_connector_id` (String) The unique identifier for the payment connector
 - `payment_manager_id` (String) The identifier of the parent payment manager
+- `provision_mode` (String) The provision mode for creating the connector. MANUAL requires CredentialProviderConfigurations; QUICK_CREATE orchestrates OAuth consent and credential provisioning.
 
 <a id="nestedatt--credential_provider_configurations"></a>
 ### Nested Schema for `credential_provider_configurations`
 
 Read-Only:
 
+- `amazon_pay` (Attributes) (see [below for nested schema](#nestedatt--credential_provider_configurations--amazon_pay))
 - `coinbase_cdp` (Attributes) (see [below for nested schema](#nestedatt--credential_provider_configurations--coinbase_cdp))
+- `pay_pal` (Attributes) (see [below for nested schema](#nestedatt--credential_provider_configurations--pay_pal))
+- `stripe` (Attributes) (see [below for nested schema](#nestedatt--credential_provider_configurations--stripe))
 - `stripe_privy` (Attributes) (see [below for nested schema](#nestedatt--credential_provider_configurations--stripe_privy))
+
+<a id="nestedatt--credential_provider_configurations--amazon_pay"></a>
+### Nested Schema for `credential_provider_configurations.amazon_pay`
+
+Read-Only:
+
+- `credential_provider_arn` (String) The ARN of the payment credential provider
+
 
 <a id="nestedatt--credential_provider_configurations--coinbase_cdp"></a>
 ### Nested Schema for `credential_provider_configurations.coinbase_cdp`
+
+Read-Only:
+
+- `credential_provider_arn` (String) The ARN of the payment credential provider
+
+
+<a id="nestedatt--credential_provider_configurations--pay_pal"></a>
+### Nested Schema for `credential_provider_configurations.pay_pal`
+
+Read-Only:
+
+- `credential_provider_arn` (String) The ARN of the payment credential provider
+
+
+<a id="nestedatt--credential_provider_configurations--stripe"></a>
+### Nested Schema for `credential_provider_configurations.stripe`
 
 Read-Only:
 

@@ -88,6 +88,7 @@ resource "awscc_mediapackagev2_origin_endpoint" "example" {
 - `mss_manifests` (Attributes List) <p>The Microsoft Smooth Streaming (MSS) manifest configurations associated with this origin endpoint.</p> (see [below for nested schema](#nestedatt--mss_manifests))
 - `segment` (Attributes) <p>The segment configuration, including the segment name, duration, and other configuration values.</p> (see [below for nested schema](#nestedatt--segment))
 - `startover_window_seconds` (Number) <p>The size of the window (in seconds) to create a window of the live stream that's available for on-demand viewing. Viewers can start-over or catch-up on content that falls within the window. The maximum startover window is 1,209,600 seconds (14 days).</p>
+- `stream_name_output_mode` (String)
 - `tags` (Attributes List) (see [below for nested schema](#nestedatt--tags))
 - `uri_separator` (String)
 
@@ -108,7 +109,8 @@ resource "awscc_mediapackagev2_origin_endpoint" "example" {
 Optional:
 
 - `audio_timeline_pattern` (String)
-- `availability_start_time_configuration` (Attributes) (see [below for nested schema](#nestedatt--dash_manifests--availability_start_time_configuration))
+- `availability_start_time_configuration` (Attributes) <p>The configuration for the DASH <code>availabilityStartTime</code> attribute of the Media Presentation Description (MPD). Use this configuration to set a custom availability start time for your DASH manifest.</p> (see [below for nested schema](#nestedatt--dash_manifests--availability_start_time_configuration))
+- `bandwidth_reporting_mode` (String)
 - `base_urls` (Attributes List) <p>The base URL to use for retrieving segments.</p> (see [below for nested schema](#nestedatt--dash_manifests--base_urls))
 - `compactness` (String)
 - `drm_signaling` (String)
@@ -133,7 +135,7 @@ Optional:
 
 Optional:
 
-- `fixed_availability_start_time` (String)
+- `fixed_availability_start_time` (String) <p>The fixed availability start time for the DASH manifest, in ISO 8601 date-time format. The value must have hourly granularity, meaning that the minutes, seconds, and fractional seconds must be zero. The value must be on or after <code>2024-01-01T00:00:00Z</code> and must be at least 14 days before the current time.</p>
 
 
 <a id="nestedatt--dash_manifests--base_urls"></a>
@@ -184,8 +186,18 @@ Optional:
 - `drm_settings` (String) <p>Optionally specify one or more DRM settings for all of your manifest egress requests. When you include a DRM setting, note that you cannot use an identical DRM setting query parameter for this manifest's endpoint URL.</p>
 - `end` (String) <p>Optionally specify the end time for all of your manifest egress requests. When you include end time, note that you cannot use end time query parameters for this manifest's endpoint URL.</p>
 - `manifest_filter` (String) <p>Optionally specify one or more manifest filters for all of your manifest egress requests. When you include a manifest filter, note that you cannot use an identical manifest filter query parameter for this manifest's endpoint URL.</p>
+- `multiview` (Attributes) <p>The multiview combination for a pinned manifest. MediaPackage serves the manifest with this layout and these sources, so players request it without an <code>aws.multiview</code> query parameter.</p> <p>If a request for a pinned manifest also includes an <code>aws.multiview</code> query parameter, MediaPackage rejects the request, even when that parameter requests the same combination.</p> (see [below for nested schema](#nestedatt--dash_manifests--filter_configuration--multiview))
 - `start` (String) <p>Optionally specify the start time for all of your manifest egress requests. When you include start time, note that you cannot use start time query parameters for this manifest's endpoint URL.</p>
 - `time_delay_seconds` (Number) <p>Optionally specify the time delay for all of your manifest egress requests. Enter a value that is smaller than your endpoint's startover window. When you include time delay, note that you cannot use time delay query parameters for this manifest's endpoint URL.</p>
+
+<a id="nestedatt--dash_manifests--filter_configuration--multiview"></a>
+### Nested Schema for `dash_manifests.filter_configuration.multiview`
+
+Optional:
+
+- `layout` (String) <p>A tile layout for a multiview channel. Each layout determines how many source tiles are composited into the output and how those tiles are arranged.</p> <p>The allowed values are:</p> <ul> <li> <p> <code>LAYOUT_2EH</code> ? Two tiles of equal size, arranged horizontally.</p> </li> <li> <p> <code>LAYOUT_2PL</code> ? Two tiles, with one larger primary tile.</p> </li> <li> <p> <code>LAYOUT_3EL</code> ? Three tiles of equal size, arranged in two columns.</p> </li> <li> <p> <code>LAYOUT_3PL</code> ? Three tiles, with one larger primary tile on the left and two stacked on the right.</p> </li> <li> <p> <code>LAYOUT_4E</code> ? Four tiles of equal size, arranged in a two-by-two grid.</p> </li> <li> <p> <code>LAYOUT_4PL</code> ? Four tiles, with one larger primary tile on the left and three stacked on the right.</p> </li> </ul>
+- `sources` (List of String) <p>The source channels to composite, in tile order. Each channel must be one of the <code>AvailableSources</code> of the channel that this origin endpoint is on, and the number of channels must equal the number of tiles in <code>Layout</code>.</p>
+
 
 
 <a id="nestedatt--dash_manifests--program_information"></a>
@@ -268,8 +280,18 @@ Optional:
 - `drm_settings` (String) <p>Optionally specify one or more DRM settings for all of your manifest egress requests. When you include a DRM setting, note that you cannot use an identical DRM setting query parameter for this manifest's endpoint URL.</p>
 - `end` (String) <p>Optionally specify the end time for all of your manifest egress requests. When you include end time, note that you cannot use end time query parameters for this manifest's endpoint URL.</p>
 - `manifest_filter` (String) <p>Optionally specify one or more manifest filters for all of your manifest egress requests. When you include a manifest filter, note that you cannot use an identical manifest filter query parameter for this manifest's endpoint URL.</p>
+- `multiview` (Attributes) <p>The multiview combination for a pinned manifest. MediaPackage serves the manifest with this layout and these sources, so players request it without an <code>aws.multiview</code> query parameter.</p> <p>If a request for a pinned manifest also includes an <code>aws.multiview</code> query parameter, MediaPackage rejects the request, even when that parameter requests the same combination.</p> (see [below for nested schema](#nestedatt--hls_manifests--filter_configuration--multiview))
 - `start` (String) <p>Optionally specify the start time for all of your manifest egress requests. When you include start time, note that you cannot use start time query parameters for this manifest's endpoint URL.</p>
 - `time_delay_seconds` (Number) <p>Optionally specify the time delay for all of your manifest egress requests. Enter a value that is smaller than your endpoint's startover window. When you include time delay, note that you cannot use time delay query parameters for this manifest's endpoint URL.</p>
+
+<a id="nestedatt--hls_manifests--filter_configuration--multiview"></a>
+### Nested Schema for `hls_manifests.filter_configuration.multiview`
+
+Optional:
+
+- `layout` (String) <p>A tile layout for a multiview channel. Each layout determines how many source tiles are composited into the output and how those tiles are arranged.</p> <p>The allowed values are:</p> <ul> <li> <p> <code>LAYOUT_2EH</code> ? Two tiles of equal size, arranged horizontally.</p> </li> <li> <p> <code>LAYOUT_2PL</code> ? Two tiles, with one larger primary tile.</p> </li> <li> <p> <code>LAYOUT_3EL</code> ? Three tiles of equal size, arranged in two columns.</p> </li> <li> <p> <code>LAYOUT_3PL</code> ? Three tiles, with one larger primary tile on the left and two stacked on the right.</p> </li> <li> <p> <code>LAYOUT_4E</code> ? Four tiles of equal size, arranged in a two-by-two grid.</p> </li> <li> <p> <code>LAYOUT_4PL</code> ? Four tiles, with one larger primary tile on the left and three stacked on the right.</p> </li> </ul>
+- `sources` (List of String) <p>The source channels to composite, in tile order. Each channel must be one of the <code>AvailableSources</code> of the channel that this origin endpoint is on, and the number of channels must equal the number of tiles in <code>Layout</code>.</p>
+
 
 
 <a id="nestedatt--hls_manifests--scte_hls"></a>
@@ -370,6 +392,7 @@ Optional:
 
 - `encryption` (Attributes) <p>The parameters for encrypting content.</p> (see [below for nested schema](#nestedatt--segment--encryption))
 - `include_iframe_only_streams` (Boolean) <p>When selected, the stream set includes an additional I-frame only stream, along with the other tracks. If false, this extra stream is not included. MediaPackage generates an I-frame only stream from the first rendition in the manifest. The service inserts EXT-I-FRAMES-ONLY tags in the output manifest, and then generates and includes an I-frames only playlist in the stream. This playlist permits player functionality like fast forward and rewind.</p>
+- `output_timestamp_mode` (String)
 - `scte` (Attributes) <p>The SCTE configuration.</p> (see [below for nested schema](#nestedatt--segment--scte))
 - `segment_duration_seconds` (Number) <p>The duration (in seconds) of each segment. Enter a value equal to, or a multiple of, the input segment duration. If the value that you enter is different from the input segment duration, MediaPackage rounds segments to the nearest multiple of the input segment duration.</p>
 - `segment_name` (String) <p>The name that describes the segment. The name is the base name of the segment used in all content manifests inside of the endpoint. You can't use spaces in the name.</p>
@@ -403,11 +426,21 @@ Optional:
 Optional:
 
 - `certificate_arn` (String) <p>The ARN for the certificate that you imported to Amazon Web Services Certificate Manager to add content key encryption to this endpoint. For this feature to work, your DRM key provider must support content key encryption.</p>
+- `content_key_period_configuration` (Attributes) <p>The configuration that controls the content key period timing information that MediaPackage signals to your DRM key provider.</p> (see [below for nested schema](#nestedatt--segment--encryption--speke_key_provider--content_key_period_configuration))
 - `drm_systems` (List of String) <p>The DRM solution provider you're using to protect your content during distribution.</p>
 - `encryption_contract_configuration` (Attributes) <p>Configure one or more content encryption keys for your endpoints that use SPEKE Version 2.0. The encryption contract defines which content keys are used to encrypt the audio and video tracks in your stream. To configure the encryption contract, specify which audio and video encryption presets to use.</p> (see [below for nested schema](#nestedatt--segment--encryption--speke_key_provider--encryption_contract_configuration))
 - `resource_id` (String) <p>The unique identifier for the content. The service sends this to the key server to identify the current endpoint. How unique you make this depends on how fine-grained you want access controls to be. The service does not permit you to use the same ID for two simultaneous encryption processes. The resource ID is also known as the content ID.</p> <p>The following example shows a resource ID: <code>MovieNight20171126093045</code> </p>
 - `role_arn` (String) <p>The ARN for the IAM role granted by the key provider that provides access to the key provider API. This role must have a trust policy that allows MediaPackage to assume the role, and it must have a sufficient permissions policy to allow access to the specific key retrieval URL. Get this from your DRM solution provider.</p> <p>Valid format: <code>arn:aws:iam::{accountID}:role/{name}</code>. The following example shows a role ARN: <code>arn:aws:iam::444455556666:role/SpekeAccess</code> </p>
+- `speke_version` (String)
 - `url` (String) <p>The URL of the API Gateway proxy that you set up to talk to your key server. The API Gateway proxy must reside in the same AWS Region as MediaPackage and must start with https://.</p> <p>The following example shows a URL: <code>https://1wm2dx1f33.execute-api.us-west-2.amazonaws.com/SpekeSample/copyProtection</code> </p>
+
+<a id="nestedatt--segment--encryption--speke_key_provider--content_key_period_configuration"></a>
+### Nested Schema for `segment.encryption.speke_key_provider.content_key_period_configuration`
+
+Optional:
+
+- `content_key_period_timing` (String)
+
 
 <a id="nestedatt--segment--encryption--speke_key_provider--encryption_contract_configuration"></a>
 ### Nested Schema for `segment.encryption.speke_key_provider.encryption_contract_configuration`

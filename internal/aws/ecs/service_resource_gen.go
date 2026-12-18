@@ -216,7 +216,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//	          "type": "boolean"
 		//	        },
 		//	        "ResetOnHealthyTask": {
-		//	          "description": "",
+		//	          "description": "Specifies whether the deployment circuit breaker resets its failure count when a task reaches a healthy state. When set to ``true``, a task that reaches a healthy state resets the failure count to ``0``. When set to ``false``, Amazon ECS does not reset the failure count. The default is ``true``.",
 		//	          "type": "boolean"
 		//	        },
 		//	        "Rollback": {
@@ -225,9 +225,10 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//	        },
 		//	        "ThresholdConfiguration": {
 		//	          "additionalProperties": false,
-		//	          "description": "",
+		//	          "description": "The threshold configuration that controls when the deployment circuit breaker triggers. The ``type`` and ``value`` together determine how many task failures are tolerated before the circuit breaker activates.",
 		//	          "properties": {
 		//	            "Type": {
+		//	              "description": "Determines how Amazon ECS uses ``value`` to calculate the failure threshold. For the percentage types (``BOUNDED_PERCENT`` and ``UNBOUNDED_PERCENT``), Amazon ECS multiplies ``value`` by the latest service desired count. For ``COUNT``, Amazon ECS uses ``value`` directly as the threshold. The default is ``BOUNDED_PERCENT``.",
 		//	              "enum": [
 		//	                "COUNT",
 		//	                "BOUNDED_PERCENT",
@@ -236,6 +237,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//	              "type": "string"
 		//	            },
 		//	            "Value": {
+		//	              "description": "Specifies the integer that Amazon ECS uses to calculate the failure threshold. When ``type`` is ``COUNT``, this value is the failure threshold itself. When ``type`` is a percentage type, Amazon ECS multiplies this value by the latest service desired count to produce the failure threshold. The default is ``50``.",
 		//	              "type": "integer"
 		//	            }
 		//	          },
@@ -250,6 +252,31 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//	        "Enable",
 		//	        "Rollback"
 		//	      ],
+		//	      "type": "object"
+		//	    },
+		//	    "EarlySuccessCriteria": {
+		//	      "additionalProperties": false,
+		//	      "description": "The early success criteria configuration for a rolling deployment. With early success criteria, you can configure an Amazon ECS deployment to complete faster. Amazon ECS declares a deployment successful once a target percentage of tasks are healthy, instead of waiting for the service to fully stabilize.",
+		//	      "properties": {
+		//	        "Enable": {
+		//	          "description": "Specifies whether to use the early success criteria for the service deployment. When set to ``false``, the deployment uses the default behavior, where Amazon ECS considers the deployment successful when the target service revision fully stabilizes and the previous tasks are removed. The default value is ``false``.\n When set to ``true``, Amazon ECS monitors the deployment to meet early success criteria. You must also specify ``healthyPercent`` and ``sourceServiceRevisionCleanup``.",
+		//	          "type": "boolean"
+		//	        },
+		//	        "HealthyPercent": {
+		//	          "description": "The percentage of healthy tasks that the target service revision must reach before Amazon ECS considers the deployment successful. This percentage is relative to the service's ``desiredCount`` and must be an integer between ``0`` and ``100``. This value must be greater than or equal to the ``minimumHealthyPercent`` value.\n After this percentage of tasks is healthy and the bake time elapses, Amazon ECS completes the deployment. Amazon ECS continues to scale the target service revision to 100 percent in the background.",
+		//	          "maximum": 100,
+		//	          "minimum": 0,
+		//	          "type": "integer"
+		//	        },
+		//	        "SourceServiceRevisionCleanup": {
+		//	          "description": "The time when Amazon ECS removes the source revisions' tasks relative to deployment completion. The valid values are:\n  +  ``BLOCKING``—Amazon ECS removes the previous tasks before it marks the deployment as successful.\n  +  ``DEFERRED``—Amazon ECS marks the deployment successful, and then removes the previous tasks in the background.",
+		//	          "enum": [
+		//	            "BLOCKING",
+		//	            "DEFERRED"
+		//	          ],
+		//	          "type": "string"
+		//	        }
+		//	      },
 		//	      "type": "object"
 		//	    },
 		//	    "LifecycleHooks": {
@@ -479,7 +506,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 						}, /*END ATTRIBUTE*/
 						// Property: ResetOnHealthyTask
 						"reset_on_healthy_task": schema.BoolAttribute{ /*START ATTRIBUTE*/
-							Description: "",
+							Description: "Specifies whether the deployment circuit breaker resets its failure count when a task reaches a healthy state. When set to ``true``, a task that reaches a healthy state resets the failure count to ``0``. When set to ``false``, Amazon ECS does not reset the failure count. The default is ``true``.",
 							Optional:    true,
 							Computed:    true,
 							PlanModifiers: []planmodifier.Bool{ /*START PLAN MODIFIERS*/
@@ -503,8 +530,9 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
 								// Property: Type
 								"type": schema.StringAttribute{ /*START ATTRIBUTE*/
-									Optional: true,
-									Computed: true,
+									Description: "Determines how Amazon ECS uses ``value`` to calculate the failure threshold. For the percentage types (``BOUNDED_PERCENT`` and ``UNBOUNDED_PERCENT``), Amazon ECS multiplies ``value`` by the latest service desired count. For ``COUNT``, Amazon ECS uses ``value`` directly as the threshold. The default is ``BOUNDED_PERCENT``.",
+									Optional:    true,
+									Computed:    true,
 									Validators: []validator.String{ /*START VALIDATORS*/
 										stringvalidator.OneOf(
 											"COUNT",
@@ -519,8 +547,9 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 								}, /*END ATTRIBUTE*/
 								// Property: Value
 								"value": schema.Int64Attribute{ /*START ATTRIBUTE*/
-									Optional: true,
-									Computed: true,
+									Description: "Specifies the integer that Amazon ECS uses to calculate the failure threshold. When ``type`` is ``COUNT``, this value is the failure threshold itself. When ``type`` is a percentage type, Amazon ECS multiplies this value by the latest service desired count to produce the failure threshold. The default is ``50``.",
+									Optional:    true,
+									Computed:    true,
 									Validators: []validator.Int64{ /*START VALIDATORS*/
 										fwvalidators.NotNullInt64(),
 									}, /*END VALIDATORS*/
@@ -529,7 +558,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 									}, /*END PLAN MODIFIERS*/
 								}, /*END ATTRIBUTE*/
 							}, /*END SCHEMA*/
-							Description: "",
+							Description: "The threshold configuration that controls when the deployment circuit breaker triggers. The ``type`` and ``value`` together determine how many task failures are tolerated before the circuit breaker activates.",
 							Optional:    true,
 							Computed:    true,
 							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
@@ -538,6 +567,53 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 						}, /*END ATTRIBUTE*/
 					}, /*END SCHEMA*/
 					Description: "The deployment circuit breaker can only be used for services using the rolling update (``ECS``) deployment type.\n  The *deployment circuit breaker* determines whether a service deployment will fail if the service can't reach a steady state. If you use the deployment circuit breaker, a service deployment will transition to a failed state and stop launching new tasks. If you use the rollback option, when a service deployment fails, the service is rolled back to the last deployment that completed successfully. For more information, see [Rolling update](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html) in the *Amazon Elastic Container Service Developer Guide*",
+					Optional:    true,
+					Computed:    true,
+					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+						objectplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+				// Property: EarlySuccessCriteria
+				"early_success_criteria": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: Enable
+						"enable": schema.BoolAttribute{ /*START ATTRIBUTE*/
+							Description: "Specifies whether to use the early success criteria for the service deployment. When set to ``false``, the deployment uses the default behavior, where Amazon ECS considers the deployment successful when the target service revision fully stabilizes and the previous tasks are removed. The default value is ``false``.\n When set to ``true``, Amazon ECS monitors the deployment to meet early success criteria. You must also specify ``healthyPercent`` and ``sourceServiceRevisionCleanup``.",
+							Optional:    true,
+							Computed:    true,
+							PlanModifiers: []planmodifier.Bool{ /*START PLAN MODIFIERS*/
+								boolplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: HealthyPercent
+						"healthy_percent": schema.Int64Attribute{ /*START ATTRIBUTE*/
+							Description: "The percentage of healthy tasks that the target service revision must reach before Amazon ECS considers the deployment successful. This percentage is relative to the service's ``desiredCount`` and must be an integer between ``0`` and ``100``. This value must be greater than or equal to the ``minimumHealthyPercent`` value.\n After this percentage of tasks is healthy and the bake time elapses, Amazon ECS completes the deployment. Amazon ECS continues to scale the target service revision to 100 percent in the background.",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.Int64{ /*START VALIDATORS*/
+								int64validator.Between(0, 100),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+								int64planmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: SourceServiceRevisionCleanup
+						"source_service_revision_cleanup": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "The time when Amazon ECS removes the source revisions' tasks relative to deployment completion. The valid values are:\n  +  ``BLOCKING``—Amazon ECS removes the previous tasks before it marks the deployment as successful.\n  +  ``DEFERRED``—Amazon ECS marks the deployment successful, and then removes the previous tasks in the background.",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.String{ /*START VALIDATORS*/
+								stringvalidator.OneOf(
+									"BLOCKING",
+									"DEFERRED",
+								),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+								stringplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "The early success criteria configuration for a rolling deployment. With early success criteria, you can configure an Amazon ECS deployment to complete faster. Amazon ECS declares a deployment successful once a target percentage of tasks are healthy, instead of waiting for the service to fully stabilize.",
 					Optional:    true,
 					Computed:    true,
 					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
@@ -875,7 +951,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthBetween(1, 255),
+						stringvalidator.UTF8LengthBetween(1, 255),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 						stringplanmodifier.UseStateForUnknown(),
@@ -889,6 +965,276 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 				objectplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 			// ForceNewDeployment is a write-only property.
+		}, /*END ATTRIBUTE*/
+		// Property: GatewayConnectors
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "",
+		//	  "items": {
+		//	    "additionalProperties": false,
+		//	    "description": "",
+		//	    "properties": {
+		//	      "DeregistrationDelay": {
+		//	        "additionalProperties": false,
+		//	        "description": "",
+		//	        "properties": {
+		//	          "TimeoutSeconds": {
+		//	            "maximum": 3600,
+		//	            "minimum": 0,
+		//	            "type": "integer"
+		//	          }
+		//	        },
+		//	        "type": "object"
+		//	      },
+		//	      "Filters": {
+		//	        "additionalProperties": false,
+		//	        "description": "",
+		//	        "properties": {
+		//	          "AccessTypes": {
+		//	            "insertionOrder": false,
+		//	            "items": {
+		//	              "enum": [
+		//	                "PUBLIC",
+		//	                "PRIVATE"
+		//	              ],
+		//	              "type": "string"
+		//	            },
+		//	            "type": "array"
+		//	          }
+		//	        },
+		//	        "type": "object"
+		//	      },
+		//	      "HealthCheck": {
+		//	        "additionalProperties": false,
+		//	        "description": "",
+		//	        "properties": {
+		//	          "HealthCheckIntervalSeconds": {
+		//	            "type": "integer"
+		//	          },
+		//	          "HealthCheckPath": {
+		//	            "type": "string"
+		//	          },
+		//	          "HealthCheckPort": {
+		//	            "type": "integer"
+		//	          },
+		//	          "HealthCheckProtocol": {
+		//	            "enum": [
+		//	              "HTTP",
+		//	              "HTTPS"
+		//	            ],
+		//	            "type": "string"
+		//	          },
+		//	          "HealthCheckTimeoutSeconds": {
+		//	            "type": "integer"
+		//	          },
+		//	          "HealthyThresholdCount": {
+		//	            "type": "integer"
+		//	          },
+		//	          "Matcher": {
+		//	            "additionalProperties": false,
+		//	            "description": "",
+		//	            "properties": {
+		//	              "GrpcCode": {
+		//	                "type": "string"
+		//	              },
+		//	              "HttpCode": {
+		//	                "type": "string"
+		//	              }
+		//	            },
+		//	            "type": "object"
+		//	          },
+		//	          "UnhealthyThresholdCount": {
+		//	            "type": "integer"
+		//	          }
+		//	        },
+		//	        "type": "object"
+		//	      },
+		//	      "PortName": {
+		//	        "type": "string"
+		//	      }
+		//	    },
+		//	    "required": [
+		//	      "PortName"
+		//	    ],
+		//	    "type": "object"
+		//	  },
+		//	  "type": "array"
+		//	}
+		"gateway_connectors": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+			NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+				Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+					// Property: DeregistrationDelay
+					"deregistration_delay": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+							// Property: TimeoutSeconds
+							"timeout_seconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Optional: true,
+								Computed: true,
+								Validators: []validator.Int64{ /*START VALIDATORS*/
+									int64validator.Between(0, 3600),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+									int64planmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+						}, /*END SCHEMA*/
+						Description: "",
+						Optional:    true,
+						Computed:    true,
+						PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+							objectplanmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
+					// Property: Filters
+					"filters": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+							// Property: AccessTypes
+							"access_types": schema.ListAttribute{ /*START ATTRIBUTE*/
+								ElementType: types.StringType,
+								Optional:    true,
+								Computed:    true,
+								Validators: []validator.List{ /*START VALIDATORS*/
+									listvalidator.ValueStringsAre(
+										stringvalidator.OneOf(
+											"PUBLIC",
+											"PRIVATE",
+										),
+									),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+									generic.Multiset(),
+									listplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+						}, /*END SCHEMA*/
+						Description: "",
+						Optional:    true,
+						Computed:    true,
+						PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+							objectplanmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
+					// Property: HealthCheck
+					"health_check": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+							// Property: HealthCheckIntervalSeconds
+							"health_check_interval_seconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+									int64planmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: HealthCheckPath
+							"health_check_path": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+									stringplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: HealthCheckPort
+							"health_check_port": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+									int64planmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: HealthCheckProtocol
+							"health_check_protocol": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Optional: true,
+								Computed: true,
+								Validators: []validator.String{ /*START VALIDATORS*/
+									stringvalidator.OneOf(
+										"HTTP",
+										"HTTPS",
+									),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+									stringplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: HealthCheckTimeoutSeconds
+							"health_check_timeout_seconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+									int64planmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: HealthyThresholdCount
+							"healthy_threshold_count": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+									int64planmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: Matcher
+							"matcher": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: GrpcCode
+									"grpc_code": schema.StringAttribute{ /*START ATTRIBUTE*/
+										Optional: true,
+										Computed: true,
+										PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+											stringplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+									// Property: HttpCode
+									"http_code": schema.StringAttribute{ /*START ATTRIBUTE*/
+										Optional: true,
+										Computed: true,
+										PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+											stringplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+								Description: "",
+								Optional:    true,
+								Computed:    true,
+								PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+									objectplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: UnhealthyThresholdCount
+							"unhealthy_threshold_count": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+									int64planmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+						}, /*END SCHEMA*/
+						Description: "",
+						Optional:    true,
+						Computed:    true,
+						PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+							objectplanmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
+					// Property: PortName
+					"port_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+						Optional: true,
+						Computed: true,
+						Validators: []validator.String{ /*START VALIDATORS*/
+							fwvalidators.NotNullString(),
+						}, /*END VALIDATORS*/
+						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+							stringplanmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
+				}, /*END SCHEMA*/
+			}, /*END NESTED OBJECT*/
+			Description: "",
+			Optional:    true,
+			Computed:    true,
+			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+				listplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+			// GatewayConnectors is a write-only property.
 		}, /*END ATTRIBUTE*/
 		// Property: HealthCheckGracePeriodSeconds
 		// CloudFormation resource type schema:
@@ -1387,6 +1733,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//
 		//	{
 		//	  "description": "The placement strategy objects to use for tasks in your service. You can specify a maximum of 5 strategy rules for each service.\n  To remove this property from your service resource, specify an empty ``PlacementStrategy`` array.",
+		//	  "insertionOrder": true,
 		//	  "items": {
 		//	    "additionalProperties": false,
 		//	    "description": "The task placement strategy for a task or service. For more information, see [Task placement strategies](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-placement-strategies.html) in the *Amazon Elastic Container Service Developer Guide*.",
@@ -1580,6 +1927,26 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//	        "Format"
 		//	      ],
 		//	      "type": "object"
+		//	    },
+		//	    "ContainerConfigurations": {
+		//	      "description": "",
+		//	      "items": {
+		//	        "additionalProperties": false,
+		//	        "description": "",
+		//	        "properties": {
+		//	          "LogLevel": {
+		//	            "enum": [
+		//	              "debug",
+		//	              "info"
+		//	            ],
+		//	            "type": "string"
+		//	          }
+		//	        },
+		//	        "type": "object"
+		//	      },
+		//	      "maxItems": 10,
+		//	      "minItems": 0,
+		//	      "type": "array"
 		//	    },
 		//	    "Enabled": {
 		//	      "description": "Specifies whether to use Service Connect with this service.",
@@ -1812,6 +2179,36 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 					Computed:    true,
 					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
 						objectplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+				// Property: ContainerConfigurations
+				"container_configurations": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+					NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+							// Property: LogLevel
+							"log_level": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Optional: true,
+								Computed: true,
+								Validators: []validator.String{ /*START VALIDATORS*/
+									stringvalidator.OneOf(
+										"debug",
+										"info",
+									),
+								}, /*END VALIDATORS*/
+								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+									stringplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+						}, /*END SCHEMA*/
+					}, /*END NESTED OBJECT*/
+					Description: "",
+					Optional:    true,
+					Computed:    true,
+					Validators: []validator.List{ /*START VALIDATORS*/
+						listvalidator.SizeBetween(0, 10),
+					}, /*END VALIDATORS*/
+					PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+						listplanmodifier.UseStateForUnknown(),
 					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
 				// Property: Enabled
@@ -2617,6 +3014,25 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//	    "additionalProperties": false,
 		//	    "description": "The VPC Lattice configuration for your service that holds the information for the target group(s) Amazon ECS tasks will be registered to.",
 		//	    "properties": {
+		//	      "AdvancedConfiguration": {
+		//	        "additionalProperties": false,
+		//	        "description": "The advanced settings for VPC Lattice used in blue/green deployments. Specify the alternate target group and listener rules required for traffic shifting during blue/green deployments. For more information, see [Required resources for Amazon ECS blue/green deployments](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/blue-green-deployment-implementation.html) in the *Amazon Elastic Container Service Developer Guide*.",
+		//	        "properties": {
+		//	          "AlternateTargetGroupArn": {
+		//	            "description": "The Amazon Resource Name (ARN) of the alternate target group associated with the VPC Lattice Configuration for Amazon ECS blue/green deployments.",
+		//	            "type": "string"
+		//	          },
+		//	          "ProductionListenerRule": {
+		//	            "description": "The Amazon Resource Name (ARN) that identifies the production listener rule or listener for routing production traffic.",
+		//	            "type": "string"
+		//	          },
+		//	          "TestListenerRule": {
+		//	            "description": "The Amazon Resource Name (ARN) that identifies the test listener rule or listener for routing test traffic.",
+		//	            "type": "string"
+		//	          }
+		//	        },
+		//	        "type": "object"
+		//	      },
 		//	      "PortName": {
 		//	        "description": "The name of the port mapping to register in the VPC Lattice target group. This is the name of the ``portMapping`` you defined in your task definition.",
 		//	        "type": "string"
@@ -2642,6 +3058,44 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		"vpc_lattice_configurations": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
 			NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
 				Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+					// Property: AdvancedConfiguration
+					"advanced_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+							// Property: AlternateTargetGroupArn
+							"alternate_target_group_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "The Amazon Resource Name (ARN) of the alternate target group associated with the VPC Lattice Configuration for Amazon ECS blue/green deployments.",
+								Optional:    true,
+								Computed:    true,
+								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+									stringplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: ProductionListenerRule
+							"production_listener_rule": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "The Amazon Resource Name (ARN) that identifies the production listener rule or listener for routing production traffic.",
+								Optional:    true,
+								Computed:    true,
+								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+									stringplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+							// Property: TestListenerRule
+							"test_listener_rule": schema.StringAttribute{ /*START ATTRIBUTE*/
+								Description: "The Amazon Resource Name (ARN) that identifies the test listener rule or listener for routing test traffic.",
+								Optional:    true,
+								Computed:    true,
+								PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+									stringplanmodifier.UseStateForUnknown(),
+								}, /*END PLAN MODIFIERS*/
+							}, /*END ATTRIBUTE*/
+						}, /*END SCHEMA*/
+						Description: "The advanced settings for VPC Lattice used in blue/green deployments. Specify the alternate target group and listener rules required for traffic shifting during blue/green deployments. For more information, see [Required resources for Amazon ECS blue/green deployments](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/blue-green-deployment-implementation.html) in the *Amazon Elastic Container Service Developer Guide*.",
+						Optional:    true,
+						Computed:    true,
+						PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+							objectplanmodifier.UseStateForUnknown(),
+						}, /*END PLAN MODIFIERS*/
+					}, /*END ATTRIBUTE*/
 					// Property: PortName
 					"port_name": schema.StringAttribute{ /*START ATTRIBUTE*/
 						Description: "The name of the port mapping to register in the VPC Lattice target group. This is the name of the ``portMapping`` you defined in your task definition.",
@@ -2721,6 +3175,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 
 	opts = opts.WithAttributeNameMap(map[string]string{
 		"access_log_configuration":          "AccessLogConfiguration",
+		"access_types":                      "AccessTypes",
 		"action":                            "Action",
 		"advanced_configuration":            "AdvancedConfiguration",
 		"alarm_names":                       "AlarmNames",
@@ -2739,14 +3194,17 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		"capacity_provider_strategy":        "CapacityProviderStrategy",
 		"client_aliases":                    "ClientAliases",
 		"cluster":                           "Cluster",
+		"container_configurations":          "ContainerConfigurations",
 		"container_name":                    "ContainerName",
 		"container_port":                    "ContainerPort",
 		"deployment_circuit_breaker":        "DeploymentCircuitBreaker",
 		"deployment_configuration":          "DeploymentConfiguration",
 		"deployment_controller":             "DeploymentController",
+		"deregistration_delay":              "DeregistrationDelay",
 		"desired_count":                     "DesiredCount",
 		"discovery_name":                    "DiscoveryName",
 		"dns_name":                          "DnsName",
+		"early_success_criteria":            "EarlySuccessCriteria",
 		"enable":                            "Enable",
 		"enable_ecs_managed_tags":           "EnableECSManagedTags",
 		"enable_execute_command":            "EnableExecuteCommand",
@@ -2757,13 +3215,25 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		"expression":                        "Expression",
 		"field":                             "Field",
 		"filesystem_type":                   "FilesystemType",
+		"filters":                           "Filters",
 		"force_new_deployment":              "ForceNewDeployment",
 		"force_new_deployment_nonce":        "ForceNewDeploymentNonce",
 		"format":                            "Format",
+		"gateway_connectors":                "GatewayConnectors",
+		"grpc_code":                         "GrpcCode",
 		"header":                            "Header",
+		"health_check":                      "HealthCheck",
 		"health_check_grace_period_seconds": "HealthCheckGracePeriodSeconds",
+		"health_check_interval_seconds":     "HealthCheckIntervalSeconds",
+		"health_check_path":                 "HealthCheckPath",
+		"health_check_port":                 "HealthCheckPort",
+		"health_check_protocol":             "HealthCheckProtocol",
+		"health_check_timeout_seconds":      "HealthCheckTimeoutSeconds",
+		"healthy_percent":                   "HealthyPercent",
+		"healthy_threshold_count":           "HealthyThresholdCount",
 		"hook_details":                      "HookDetails",
 		"hook_target_arn":                   "HookTargetArn",
+		"http_code":                         "HttpCode",
 		"idle_timeout_seconds":              "IdleTimeoutSeconds",
 		"include_query_parameters":          "IncludeQueryParameters",
 		"ingress_port_override":             "IngressPortOverride",
@@ -2780,7 +3250,9 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		"load_balancers":                    "LoadBalancers",
 		"log_configuration":                 "LogConfiguration",
 		"log_driver":                        "LogDriver",
+		"log_level":                         "LogLevel",
 		"managed_ebs_volume":                "ManagedEBSVolume",
+		"matcher":                           "Matcher",
 		"maximum_percent":                   "MaximumPercent",
 		"metric_configurations":             "MetricConfigurations",
 		"metric_names":                      "MetricNames",
@@ -2815,6 +3287,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		"services":                          "Services",
 		"size_in_gi_b":                      "SizeInGiB",
 		"snapshot_id":                       "SnapshotId",
+		"source_service_revision_cleanup":   "SourceServiceRevisionCleanup",
 		"step_bake_time_in_minutes":         "StepBakeTimeInMinutes",
 		"step_percent":                      "StepPercent",
 		"strategy":                          "Strategy",
@@ -2831,8 +3304,10 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		"timeout":                           "Timeout",
 		"timeout_configuration":             "TimeoutConfiguration",
 		"timeout_in_minutes":                "TimeoutInMinutes",
+		"timeout_seconds":                   "TimeoutSeconds",
 		"tls":                               "Tls",
 		"type":                              "Type",
+		"unhealthy_threshold_count":         "UnhealthyThresholdCount",
 		"value":                             "Value",
 		"value_from":                        "ValueFrom",
 		"volume_configurations":             "VolumeConfigurations",
@@ -2843,6 +3318,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 	})
 
 	opts = opts.WithWriteOnlyPropertyPaths([]string{
+		"/properties/GatewayConnectors",
 		"/properties/ServiceConnectConfiguration",
 		"/properties/VolumeConfigurations",
 		"/properties/ForceNewDeployment",

@@ -7,8 +7,10 @@ package imagebuilder
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -41,6 +43,7 @@ func imagePipelineResource(ctx context.Context) (resource.Resource, error) {
 		//
 		//	{
 		//	  "description": "The Amazon Resource Name (ARN) of the image pipeline.",
+		//	  "pattern": "^arn:[^:]+:imagebuilder:[^:]+:[^:]+:image-pipeline/.+$",
 		//	  "type": "string"
 		//	}
 		"arn": schema.StringAttribute{ /*START ATTRIBUTE*/
@@ -159,7 +162,7 @@ func imagePipelineResource(ctx context.Context) (resource.Resource, error) {
 		//
 		//	{
 		//	  "additionalProperties": false,
-		//	  "description": "Contains settings for vulnerability scans.",
+		//	  "description": "Contains settings for vulnerability scans that Amazon Inspector runs against the test instance during image creation.",
 		//	  "properties": {
 		//	    "EcrConfiguration": {
 		//	      "additionalProperties": false,
@@ -181,8 +184,46 @@ func imagePipelineResource(ctx context.Context) (resource.Resource, error) {
 		//	      "type": "object"
 		//	    },
 		//	    "ImageScanningEnabled": {
-		//	      "description": "This sets whether Image Builder keeps a snapshot of the vulnerability scans that Amazon Inspector runs against the build instance when you create a new image.",
+		//	      "description": "This sets whether Image Builder keeps a snapshot of the vulnerability scans that Amazon Inspector runs against the test instance when you create a new image.",
 		//	      "type": "boolean"
+		//	    },
+		//	    "ImageScanningTypes": {
+		//	      "description": "The type of vulnerability scan that Image Builder runs for AMI output when ImageScanningEnabled is true. Specify a single value. If you omit ImageScanningTypes, Image Builder uses TEST_INSTANCE_CVE. With TEST_INSTANCE_CVE, Amazon Inspector scans the test instance during image tests, and you must activate Amazon Inspector for Amazon EC2 scanning in your account. With ON_DEMAND_AMI_CVE, Amazon Inspector starts an on-demand scan of the output AMI during image tests. You must build from an image recipe, but you do not need to activate Amazon Inspector in your account.",
+		//	      "insertionOrder": true,
+		//	      "items": {
+		//	        "enum": [
+		//	          "TEST_INSTANCE_CVE",
+		//	          "ON_DEMAND_AMI_CVE"
+		//	        ],
+		//	        "type": "string"
+		//	      },
+		//	      "maxItems": 1,
+		//	      "minItems": 1,
+		//	      "type": "array"
+		//	    },
+		//	    "ScanResultCondition": {
+		//	      "additionalProperties": false,
+		//	      "description": "The condition that the output AMI's scan results must meet for the image to pass. You can set ScanResultCondition only when ImageScanningTypes is ON_DEMAND_AMI_CVE. If you omit it, Image Builder starts the scan but does not wait for it or use its results to pass or fail the image.",
+		//	      "properties": {
+		//	        "FixAvailable": {
+		//	          "description": "Specifies whether only findings that have a fix available count toward MaximumSeverityLabel. When false, Image Builder counts every finding. The default is true.",
+		//	          "type": "boolean"
+		//	        },
+		//	        "MaximumSeverityLabel": {
+		//	          "description": "The maximum severity allowed for findings on the output AMI. A finding above this severity fails the image, unless FixAvailable excludes it.",
+		//	          "enum": [
+		//	            "INFORMATIONAL",
+		//	            "LOW",
+		//	            "MEDIUM",
+		//	            "HIGH"
+		//	          ],
+		//	          "type": "string"
+		//	        }
+		//	      },
+		//	      "required": [
+		//	        "MaximumSeverityLabel"
+		//	      ],
+		//	      "type": "object"
 		//	    }
 		//	  },
 		//	  "type": "object"
@@ -221,15 +262,72 @@ func imagePipelineResource(ctx context.Context) (resource.Resource, error) {
 				}, /*END ATTRIBUTE*/
 				// Property: ImageScanningEnabled
 				"image_scanning_enabled": schema.BoolAttribute{ /*START ATTRIBUTE*/
-					Description: "This sets whether Image Builder keeps a snapshot of the vulnerability scans that Amazon Inspector runs against the build instance when you create a new image.",
+					Description: "This sets whether Image Builder keeps a snapshot of the vulnerability scans that Amazon Inspector runs against the test instance when you create a new image.",
 					Optional:    true,
 					Computed:    true,
 					PlanModifiers: []planmodifier.Bool{ /*START PLAN MODIFIERS*/
 						boolplanmodifier.UseStateForUnknown(),
 					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
+				// Property: ImageScanningTypes
+				"image_scanning_types": schema.ListAttribute{ /*START ATTRIBUTE*/
+					ElementType: types.StringType,
+					Description: "The type of vulnerability scan that Image Builder runs for AMI output when ImageScanningEnabled is true. Specify a single value. If you omit ImageScanningTypes, Image Builder uses TEST_INSTANCE_CVE. With TEST_INSTANCE_CVE, Amazon Inspector scans the test instance during image tests, and you must activate Amazon Inspector for Amazon EC2 scanning in your account. With ON_DEMAND_AMI_CVE, Amazon Inspector starts an on-demand scan of the output AMI during image tests. You must build from an image recipe, but you do not need to activate Amazon Inspector in your account.",
+					Optional:    true,
+					Computed:    true,
+					Validators: []validator.List{ /*START VALIDATORS*/
+						listvalidator.SizeBetween(1, 1),
+						listvalidator.ValueStringsAre(
+							stringvalidator.OneOf(
+								"TEST_INSTANCE_CVE",
+								"ON_DEMAND_AMI_CVE",
+							),
+						),
+					}, /*END VALIDATORS*/
+					PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+						listplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+				// Property: ScanResultCondition
+				"scan_result_condition": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: FixAvailable
+						"fix_available": schema.BoolAttribute{ /*START ATTRIBUTE*/
+							Description: "Specifies whether only findings that have a fix available count toward MaximumSeverityLabel. When false, Image Builder counts every finding. The default is true.",
+							Optional:    true,
+							Computed:    true,
+							PlanModifiers: []planmodifier.Bool{ /*START PLAN MODIFIERS*/
+								boolplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: MaximumSeverityLabel
+						"maximum_severity_label": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "The maximum severity allowed for findings on the output AMI. A finding above this severity fails the image, unless FixAvailable excludes it.",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.String{ /*START VALIDATORS*/
+								stringvalidator.OneOf(
+									"INFORMATIONAL",
+									"LOW",
+									"MEDIUM",
+									"HIGH",
+								),
+								fwvalidators.NotNullString(),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+								stringplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "The condition that the output AMI's scan results must meet for the image to pass. You can set ScanResultCondition only when ImageScanningTypes is ON_DEMAND_AMI_CVE. If you omit it, Image Builder starts the scan but does not wait for it or use its results to pass or fail the image.",
+					Optional:    true,
+					Computed:    true,
+					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+						objectplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
 			}, /*END SCHEMA*/
-			Description: "Contains settings for vulnerability scans.",
+			Description: "Contains settings for vulnerability scans that Amazon Inspector runs against the test instance during image creation.",
 			Optional:    true,
 			Computed:    true,
 			PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
@@ -420,6 +518,13 @@ func imagePipelineResource(ctx context.Context) (resource.Resource, error) {
 		//	    "ScheduleExpression": {
 		//	      "description": "The expression determines how often EC2 Image Builder evaluates your pipelineExecutionStartCondition.",
 		//	      "type": "string"
+		//	    },
+		//	    "Timezone": {
+		//	      "description": "The timezone that applies to the scheduling expression, for example \"Etc/UTC\" or \"America/Los_Angeles\" in IANA timezone format. If not specified, this defaults to UTC.",
+		//	      "maxLength": 100,
+		//	      "minLength": 3,
+		//	      "pattern": "^[a-zA-Z0-9]{2,}(?:\\/[a-zA-Z0-9\\-_+]+)*$",
+		//	      "type": "string"
 		//	    }
 		//	  },
 		//	  "type": "object"
@@ -470,6 +575,19 @@ func imagePipelineResource(ctx context.Context) (resource.Resource, error) {
 					Description: "The expression determines how often EC2 Image Builder evaluates your pipelineExecutionStartCondition.",
 					Optional:    true,
 					Computed:    true,
+					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+						stringplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+				// Property: Timezone
+				"timezone": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Description: "The timezone that applies to the scheduling expression, for example \"Etc/UTC\" or \"America/Los_Angeles\" in IANA timezone format. If not specified, this defaults to UTC.",
+					Optional:    true,
+					Computed:    true,
+					Validators: []validator.String{ /*START VALIDATORS*/
+						stringvalidator.UTF8LengthBetween(3, 100),
+						stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9]{2,}(?:\\/[a-zA-Z0-9\\-_+]+)*$"), ""),
+					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 						stringplanmodifier.UseStateForUnknown(),
 					}, /*END PLAN MODIFIERS*/
@@ -672,7 +790,7 @@ func imagePipelineResource(ctx context.Context) (resource.Resource, error) {
 	}
 
 	schema := schema.Schema{
-		Description: "Resource schema for AWS::ImageBuilder::ImagePipeline",
+		Description: "Resource Type definition for AWS::ImageBuilder::ImagePipeline",
 		Version:     1,
 		Attributes:  attributes,
 	}
@@ -700,15 +818,18 @@ func imagePipelineResource(ctx context.Context) (resource.Resource, error) {
 		"enhanced_image_metadata_enabled":    "EnhancedImageMetadataEnabled",
 		"execution_role":                     "ExecutionRole",
 		"failure_count":                      "FailureCount",
+		"fix_available":                      "FixAvailable",
 		"image_log_group_name":               "ImageLogGroupName",
 		"image_recipe_arn":                   "ImageRecipeArn",
 		"image_scanning_configuration":       "ImageScanningConfiguration",
 		"image_scanning_enabled":             "ImageScanningEnabled",
+		"image_scanning_types":               "ImageScanningTypes",
 		"image_tags":                         "ImageTags",
 		"image_tests_configuration":          "ImageTestsConfiguration",
 		"image_tests_enabled":                "ImageTestsEnabled",
 		"infrastructure_configuration_arn":   "InfrastructureConfigurationArn",
 		"logging_configuration":              "LoggingConfiguration",
+		"maximum_severity_label":             "MaximumSeverityLabel",
 		"name":                               "Name",
 		"on_failure":                         "OnFailure",
 		"parallel_group":                     "ParallelGroup",
@@ -716,11 +837,13 @@ func imagePipelineResource(ctx context.Context) (resource.Resource, error) {
 		"pipeline_execution_start_condition": "PipelineExecutionStartCondition",
 		"pipeline_log_group_name":            "PipelineLogGroupName",
 		"repository_name":                    "RepositoryName",
+		"scan_result_condition":              "ScanResultCondition",
 		"schedule":                           "Schedule",
 		"schedule_expression":                "ScheduleExpression",
 		"status":                             "Status",
 		"tags":                               "Tags",
 		"timeout_minutes":                    "TimeoutMinutes",
+		"timezone":                           "Timezone",
 		"value":                              "Value",
 		"workflow_arn":                       "WorkflowArn",
 		"workflows":                          "Workflows",

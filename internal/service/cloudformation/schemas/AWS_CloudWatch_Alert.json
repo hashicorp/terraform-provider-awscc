@@ -1,0 +1,579 @@
+{
+  "typeName": "AWS::CloudWatch::Alert",
+  "description": "Resource Type definition for AWS::CloudWatch::Alert. An alert runs a SQL or PromQL query in a CloudWatch Omni space on a fixed interval, or reads the burn rate or error budget of a service level objective (SLO), compares the result against warning and critical thresholds, and sends notifications to Amazon SNS topics or integrations, or requests an investigation, when its state changes.",
+  "properties": {
+    "SpaceId": {
+      "type": "string",
+      "description": "The ID of the space to create the alert in. Changing this value replaces the alert.",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "ProfileId": {
+      "type": "string",
+      "description": "The ID of the access profile the alert uses to run its query and send notifications.",
+      "pattern": "^[a-zA-Z0-9_-]+$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "Name": {
+      "type": "string",
+      "description": "The display name of the alert. Names don't need to be unique within a space; the alert is identified by AlertId.",
+      "pattern": "^[a-zA-Z0-9_.@~()-]+$",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "Description": {
+      "type": "string",
+      "description": "A description of the alert.",
+      "maxLength": 1024
+    },
+    "Rule": {
+      "$ref": "#/definitions/Rule"
+    },
+    "NotificationsEnabled": {
+      "type": "boolean",
+      "description": "Whether the alert sends notifications. When false, the alert is still evaluated and records its state, but sends nothing. Defaults to true."
+    },
+    "NotificationRules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/NotificationRule"
+      },
+      "description": "The notification rules that determine when and where notifications are sent.",
+      "minItems": 0,
+      "maxItems": 5
+    },
+    "AccountId": {
+      "type": "string",
+      "description": "The AWS account ID that owns the alert.",
+      "pattern": "^[0-9]{12}$",
+      "minLength": 12,
+      "maxLength": 12
+    },
+    "CreatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The time the alert was created, in ISO 8601 format (UTC)."
+    },
+    "UpdatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The time the alert was last updated, in ISO 8601 format (UTC)."
+    },
+    "AlertId": {
+      "type": "string",
+      "description": "The ID of the alert, assigned by CloudWatch when the alert is created. It doesn't change when the alert is updated, and it is the resource ID in the alert's ARN.",
+      "pattern": "^[0-9a-f]{32}$",
+      "minLength": 32,
+      "maxLength": 32
+    },
+    "Arn": {
+      "type": "string",
+      "description": "The Amazon Resource Name (ARN) of the alert.",
+      "pattern": "^arn:[^:]+:cloudwatch:[^:]*:[0-9]{12}:alert/[0-9a-f]{32}$"
+    },
+    "Tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "insertionOrder": false,
+      "description": "An array of key-value pairs to apply to this resource.",
+      "items": {
+        "$ref": "#/definitions/Tag"
+      },
+      "maxItems": 50
+    }
+  },
+  "definitions": {
+    "Query": {
+      "type": "object",
+      "properties": {
+        "Language": {
+          "type": "string",
+          "description": "The query language. Valid values: SQL, PROMQL.",
+          "enum": [
+            "SQL",
+            "PROMQL"
+          ]
+        },
+        "Expression": {
+          "type": "string",
+          "description": "The query expression. For PromQL, the series value is returned in a field named value.",
+          "minLength": 1,
+          "maxLength": 10000
+        }
+      },
+      "required": [
+        "Language",
+        "Expression"
+      ],
+      "additionalProperties": false,
+      "description": "The query the alert runs, and the language it is written in."
+    },
+    "Condition": {
+      "type": "object",
+      "properties": {
+        "ThresholdMode": {
+          "type": "string",
+          "description": "How the threshold is applied. COUNT_OF_RESULTS compares the number of rows the query returns. FIELD_VALUE compares the value of ThresholdField in each result row; each row is tracked separately.",
+          "enum": [
+            "COUNT_OF_RESULTS",
+            "FIELD_VALUE"
+          ]
+        },
+        "ThresholdField": {
+          "type": "string",
+          "description": "The result field to compare against the threshold. Required when ThresholdMode is FIELD_VALUE.",
+          "maxLength": 256
+        },
+        "Comparator": {
+          "type": "string",
+          "description": "The comparison operator. Valid values: GT, GTE, LT, LTE (greater than, greater than or equal to, less than, less than or equal to).",
+          "enum": [
+            "GT",
+            "LT",
+            "GTE",
+            "LTE"
+          ]
+        },
+        "WarningThreshold": {
+          "type": "number",
+          "description": "The value at which the alert enters the WARNING state."
+        },
+        "CriticalThreshold": {
+          "type": "number",
+          "description": "The value at which the alert enters the CRITICAL state."
+        }
+      },
+      "additionalProperties": false,
+      "description": "The thresholds that set the alert's state. Specify at least one of WarningThreshold and CriticalThreshold."
+    },
+    "Evaluation": {
+      "type": "object",
+      "properties": {
+        "IntervalSeconds": {
+          "type": "integer",
+          "description": "The time between evaluations, in seconds. Valid values: 30, 60, 120, 300, 600, 900, 1800, 3600."
+        },
+        "PendingDurationSeconds": {
+          "type": "integer",
+          "description": "How long a threshold breach must last before the alert changes state, in seconds. Must be a multiple of IntervalSeconds. 0 changes state immediately."
+        },
+        "RecoveryDurationSeconds": {
+          "type": "integer",
+          "description": "How long the result must stay within its thresholds before the alert returns to OK, in seconds. Must be a multiple of IntervalSeconds. 0 returns to OK immediately."
+        }
+      },
+      "required": [
+        "IntervalSeconds"
+      ],
+      "additionalProperties": false,
+      "description": "How often the alert is evaluated, and how long a change must last before the state changes."
+    },
+    "NoData": {
+      "type": "object",
+      "properties": {
+        "TreatAs": {
+          "type": "string",
+          "description": "The state to report when an evaluation returns no data. Valid values: OK, WARNING, CRITICAL, NODATA.",
+          "enum": [
+            "OK",
+            "WARNING",
+            "CRITICAL",
+            "NODATA"
+          ]
+        }
+      },
+      "required": [
+        "TreatAs"
+      ],
+      "additionalProperties": false,
+      "description": "How the alert behaves when an evaluation returns no data. If omitted, the alert reports NODATA."
+    },
+    "TelemetryRule": {
+      "type": "object",
+      "properties": {
+        "Query": {
+          "$ref": "#/definitions/Query"
+        },
+        "Condition": {
+          "$ref": "#/definitions/Condition"
+        },
+        "Evaluation": {
+          "$ref": "#/definitions/Evaluation"
+        },
+        "NoData": {
+          "$ref": "#/definitions/NoData"
+        }
+      },
+      "additionalProperties": false,
+      "description": "A rule that queries telemetry, evaluates the result against a condition, and sets how missing data is handled.",
+      "required": [
+        "Query",
+        "Condition",
+        "Evaluation"
+      ]
+    },
+    "Rule": {
+      "type": "object",
+      "description": "The rule that defines how the alert is evaluated. Specify exactly one of TelemetryRule and SloRule. An alert cannot change from one to the other: an update that does so fails. To change the kind, give the alert a new logical ID, so that CloudFormation creates a new alert and deletes the old one.",
+      "properties": {
+        "TelemetryRule": {
+          "$ref": "#/definitions/TelemetryRule"
+        },
+        "SloRule": {
+          "$ref": "#/definitions/SloRule"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "TelemetryRule"
+          ]
+        },
+        {
+          "required": [
+            "SloRule"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "Trigger": {
+      "type": "object",
+      "properties": {
+        "StateValues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "WARNING",
+              "CRITICAL",
+              "NODATA"
+            ]
+          },
+          "description": "The alert states that trigger this rule. A notification is sent when the alert enters any listed state. If omitted or empty, every state triggers the rule.",
+          "maxItems": 4
+        }
+      },
+      "additionalProperties": false,
+      "description": "The alert states that trigger the notification rule."
+    },
+    "Metadata": {
+      "type": "object",
+      "patternProperties": {
+        "": {
+          "type": "string",
+          "maxLength": 1024
+        }
+      },
+      "additionalProperties": false,
+      "description": "Settings specific to the target, as key-value pairs (up to 20). The keys depend on the integration type. Not used for sns and investigation targets.",
+      "maxProperties": 20
+    },
+    "Target": {
+      "type": "object",
+      "properties": {
+        "Type": {
+          "type": "string",
+          "description": "The target type. Valid values: sns, slack, pagerduty, investigation.",
+          "enum": [
+            "sns",
+            "slack",
+            "pagerduty",
+            "investigation"
+          ]
+        },
+        "Arn": {
+          "type": "string",
+          "description": "The ARN of the target. For sns, the ARN of the Amazon SNS topic. For slack and pagerduty, the ARN of a CloudWatch Omni integration. For investigation, the ARN of an external agent integration in the same account and Region; the rule's StateValues must list one or more of WARNING, CRITICAL and NODATA.",
+          "pattern": "^arn:.+$",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "Metadata": {
+          "$ref": "#/definitions/Metadata"
+        }
+      },
+      "required": [
+        "Type",
+        "Arn"
+      ],
+      "additionalProperties": false,
+      "description": "Where the notification is sent."
+    },
+    "NotificationRule": {
+      "type": "object",
+      "properties": {
+        "Trigger": {
+          "$ref": "#/definitions/Trigger"
+        },
+        "Target": {
+          "$ref": "#/definitions/Target"
+        }
+      },
+      "required": [
+        "Trigger",
+        "Target"
+      ],
+      "additionalProperties": false,
+      "description": "A notification rule: which alert states trigger it, and where the notification is sent."
+    },
+    "Tag": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A key-value pair to associate with a resource.",
+      "properties": {
+        "Key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "The key name of the tag."
+        },
+        "Value": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 256,
+          "description": "The value for the tag."
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ]
+    },
+    "SloEvaluation": {
+      "type": "object",
+      "properties": {
+        "IntervalSeconds": {
+          "type": "integer",
+          "description": "The time between evaluations, in seconds. Valid values: 60, 120, 300, 600, 900, 1800, 3600."
+        },
+        "PendingDurationSeconds": {
+          "type": "integer",
+          "description": "How long a threshold breach must last before the alert changes state, in seconds. Must be a multiple of IntervalSeconds. 0 changes state immediately."
+        },
+        "RecoveryDurationSeconds": {
+          "type": "integer",
+          "description": "How long the result must stay within its thresholds before the alert returns to OK, in seconds. Must be a multiple of IntervalSeconds. 0 returns to OK immediately."
+        }
+      },
+      "required": [
+        "IntervalSeconds"
+      ],
+      "additionalProperties": false,
+      "description": "How often the alert is evaluated, and how long a change must last before the state changes."
+    },
+    "SloBurnRateCondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A burn-rate condition. With one window, the burn rate over WindowMinutes is compared with the thresholds. With ShortWindowMinutes as well, the lower of the two burn rates is compared, so the alert changes state only when both windows breach. Specify at least one of WarningThreshold and CriticalThreshold. Each is breached at or above its value.",
+      "properties": {
+        "WindowMinutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 10080,
+          "multipleOf": 5,
+          "description": "The burn-rate window, in minutes. A multiple of 5, from 5 through 10080 (7 days). WindowMinutes x 60 must be at least Evaluation IntervalSeconds."
+        },
+        "ShortWindowMinutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 10080,
+          "multipleOf": 5,
+          "description": "The short window of a pair, in minutes. A multiple of 5, from 5 through 10080, and shorter than WindowMinutes. Omit for a single window. Recommended pairs: 60/5, 360/30, 1440/60 and 4320/360."
+        },
+        "WarningThreshold": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The alert is WARNING when the burn rate reaches this multiple of the sustainable rate. Greater than 0."
+        },
+        "CriticalThreshold": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The alert is CRITICAL when the burn rate reaches this multiple of the sustainable rate. Greater than 0, and greater than WarningThreshold when both are set."
+        }
+      },
+      "required": [
+        "WindowMinutes"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "WarningThreshold"
+          ]
+        },
+        {
+          "required": [
+            "CriticalThreshold"
+          ]
+        }
+      ]
+    },
+    "SloErrorBudgetCondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "An error-budget condition on the share of the error budget used over the SLO's window, from 0 to 1. Specify at least one of WarningThreshold and CriticalThreshold. Each is breached at or above its value. A CriticalThreshold of 1 is breached when the SLO misses its target.",
+      "properties": {
+        "WarningThreshold": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "The alert is WARNING when the used share reaches this value. Greater than 0, at most 1."
+        },
+        "CriticalThreshold": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "The alert is CRITICAL when the used share reaches this value. Greater than 0, at most 1, and greater than WarningThreshold when both are set."
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "WarningThreshold"
+          ]
+        },
+        {
+          "required": [
+            "CriticalThreshold"
+          ]
+        }
+      ]
+    },
+    "SloAlertCondition": {
+      "type": "object",
+      "description": "What changes the alert's state. Specify exactly one of BurnRate and ErrorBudget.",
+      "properties": {
+        "BurnRate": {
+          "$ref": "#/definitions/SloBurnRateCondition"
+        },
+        "ErrorBudget": {
+          "$ref": "#/definitions/SloErrorBudgetCondition"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "BurnRate"
+          ]
+        },
+        {
+          "required": [
+            "ErrorBudget"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "SloRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A rule on the burn rate or the error budget of a service level objective (SLO) in the same space as the alert.",
+      "properties": {
+        "SloId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$",
+          "minLength": 32,
+          "maxLength": 32,
+          "description": "The ID of the SLO. It must be in the same space as the alert."
+        },
+        "Condition": {
+          "$ref": "#/definitions/SloAlertCondition"
+        },
+        "Evaluation": {
+          "$ref": "#/definitions/SloEvaluation"
+        },
+        "NoData": {
+          "$ref": "#/definitions/NoData"
+        }
+      },
+      "required": [
+        "SloId",
+        "Condition",
+        "Evaluation"
+      ]
+    }
+  },
+  "primaryIdentifier": [
+    "/properties/SpaceId",
+    "/properties/AlertId"
+  ],
+  "required": [
+    "SpaceId",
+    "ProfileId",
+    "Name",
+    "Rule"
+  ],
+  "readOnlyProperties": [
+    "/properties/AccountId",
+    "/properties/CreatedAt",
+    "/properties/UpdatedAt",
+    "/properties/AlertId",
+    "/properties/Arn"
+  ],
+  "createOnlyProperties": [
+    "/properties/SpaceId"
+  ],
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "cloudwatch:ListTagsForResource",
+      "cloudwatch:TagResource",
+      "cloudwatch:UntagResource"
+    ]
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "cloudwatch:AssumeAccessProfile",
+        "cloudwatch:CreateAlert",
+        "cloudwatch:InvokeIntegration",
+        "cloudwatch:TagResource"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "cloudwatch:GetAlert",
+        "cloudwatch:ListTagsForResource"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "cloudwatch:AssumeAccessProfile",
+        "cloudwatch:InvokeIntegration",
+        "cloudwatch:TagResource",
+        "cloudwatch:UntagResource",
+        "cloudwatch:UpdateAlert"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "cloudwatch:DeleteAlert",
+        "cloudwatch:GetAlert",
+        "cloudwatch:ListTagsForResource"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "cloudwatch:ListAlerts"
+      ],
+      "handlerSchema": {
+        "properties": {
+          "SpaceId": {
+            "type": "string",
+            "description": "The ID of the space the alert belongs to.",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "SpaceId"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

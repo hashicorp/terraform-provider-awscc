@@ -97,6 +97,21 @@
         "Enabled"
       ]
     },
+    "AuthorizerLogs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "S3": {
+          "$ref": "#/definitions/S3"
+        },
+        "CloudWatchLogs": {
+          "$ref": "#/definitions/CloudWatchLogs"
+        },
+        "Firehose": {
+          "$ref": "#/definitions/Firehose"
+        }
+      }
+    },
     "BrokerLogs": {
       "type": "object",
       "additionalProperties": false,
@@ -293,7 +308,14 @@
         "InstanceType": {
           "type": "string",
           "minLength": 5,
-          "maxLength": 32
+          "maxLength": 64
+        },
+        "TopicReassignment": {
+          "type": "string",
+          "enum": [
+            "AUTO",
+            "MANUAL"
+          ]
         }
       },
       "required": [
@@ -511,11 +533,11 @@
       "properties": {
         "BrokerLogs": {
           "$ref": "#/definitions/BrokerLogs"
+        },
+        "AuthorizerLogs": {
+          "$ref": "#/definitions/AuthorizerLogs"
         }
-      },
-      "required": [
-        "BrokerLogs"
-      ]
+      }
     },
     "EncryptionInTransit": {
       "type": "object",
@@ -566,7 +588,8 @@
     "/properties/CurrentVersion"
   ],
   "writeOnlyProperties": [
-    "/properties/ZookeeperAccess"
+    "/properties/ZookeeperAccess",
+    "/properties/BrokerNodeGroupInfo/TopicReassignment"
   ],
   "tagging": {
     "taggable": true,
@@ -592,6 +615,8 @@
         "kms:CreateGrant",
         "kms:DescribeKey",
         "kafka:CreateCluster",
+        "kafka:UpdateConnectivity",
+        "kafka:DescribeClusterOperation",
         "kafka:DescribeCluster",
         "kafka:TagResource",
         "logs:CreateLogDelivery",
@@ -607,7 +632,7 @@
         "firehose:TagDeliveryStream",
         "acm-pca:GetCertificateAuthorityCertificate"
       ],
-      "timeoutInMinutes": 120
+      "timeoutInMinutes": 180
     },
     "update": {
       "permissions": [
@@ -647,7 +672,7 @@
         "firehose:TagDeliveryStream",
         "acm-pca:GetCertificateAuthorityCertificate"
       ],
-      "timeoutInMinutes": 720
+      "timeoutInMinutes": 2160
     },
     "delete": {
       "permissions": [

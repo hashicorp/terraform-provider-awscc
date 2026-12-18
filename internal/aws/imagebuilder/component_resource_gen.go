@@ -37,6 +37,7 @@ func componentResource(ctx context.Context) (resource.Resource, error) {
 		//
 		//	{
 		//	  "description": "The Amazon Resource Name (ARN) of the component.",
+		//	  "pattern": "^arn:[^:]+:imagebuilder:[^:]+:[^:]+:component/.+$",
 		//	  "type": "string"
 		//	}
 		"arn": schema.StringAttribute{ /*START ATTRIBUTE*/
@@ -76,7 +77,7 @@ func componentResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 16000),
+				stringvalidator.UTF8LengthBetween(1, 16000),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -331,7 +332,7 @@ func componentResource(ctx context.Context) (resource.Resource, error) {
 	}
 
 	schema := schema.Schema{
-		Description: "Resource schema for AWS::ImageBuilder::Component",
+		Description: "Resource Type definition for AWS::ImageBuilder::Component",
 		Version:     1,
 		Attributes:  attributes,
 	}

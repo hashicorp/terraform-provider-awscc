@@ -32,6 +32,7 @@ Data Source schema for AWS::BedrockAgentCore::OAuth2CredentialProvider
 - `name` (String) The name of the OAuth2 credential provider
 - `oauth_2_provider_config_input` (Attributes) The configuration settings for the OAuth2 provider (see [below for nested schema](#nestedatt--oauth_2_provider_config_input))
 - `oauth_2_provider_config_output` (Attributes) The output configuration for the OAuth2 provider (see [below for nested schema](#nestedatt--oauth_2_provider_config_output))
+- `status` (String) The current status of the OAuth2 credential provider
 - `tags` (Attributes List) Tags to assign to the OAuth2 credential provider (see [below for nested schema](#nestedatt--tags))
 
 <a id="nestedatt--client_secret_arn"></a>
@@ -82,6 +83,7 @@ Read-Only:
 
 Read-Only:
 
+- `certificate_configurations` (Attributes List) Private certificate authority (CA) configurations for the identity provider, referenced by Amazon S3 object or AWS Secrets Manager secret (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--certificate_configurations))
 - `client_authentication_method` (String) The client authentication method to use when authenticating with the token endpoint
 - `client_id` (String) The client ID for the custom OAuth2 provider
 - `client_secret` (String) The client secret for the custom OAuth2 provider
@@ -89,6 +91,35 @@ Read-Only:
 - `client_secret_source` (String) The source of the client secret
 - `oauth_discovery` (Attributes) Discovery information for an OAuth2 provider (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--oauth_discovery))
 - `on_behalf_of_token_exchange_config` (Attributes) Configuration for on-behalf-of token exchange (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--on_behalf_of_token_exchange_config))
+- `private_endpoint` (Attributes) The private endpoint configuration for connecting to private resources in your VPC (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_endpoint))
+- `private_endpoint_overrides` (Attributes List) A list of private endpoint overrides. Each override maps a specific domain to a private endpoint, enabling secure connectivity through VPC Lattice resource configurations. (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_endpoint_overrides))
+- `private_key_jwt_config` (Attributes) Configuration for private_key_jwt client authentication (RFC 7523) (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_key_jwt_config))
+
+<a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--certificate_configurations"></a>
+### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.certificate_configurations`
+
+Read-Only:
+
+- `s3` (Attributes) A reference to a PEM-encoded private CA certificate stored as an Amazon S3 object (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--certificate_configurations--s3))
+- `secrets_manager` (Attributes) A reference to a PEM-encoded private CA certificate stored in an AWS Secrets Manager secret (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--certificate_configurations--secrets_manager))
+
+<a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--certificate_configurations--s3"></a>
+### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.certificate_configurations.s3`
+
+Read-Only:
+
+- `bucket_owner_account_id` (String) The account ID of the Amazon S3 bucket owner, used for cross-account access to the bucket
+- `uri` (String) The URI of the Amazon S3 object that contains the PEM-encoded certificate
+
+
+<a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--certificate_configurations--secrets_manager"></a>
+### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.certificate_configurations.secrets_manager`
+
+Read-Only:
+
+- `secret_arn` (String) The ARN of the AWS Secrets Manager secret that contains the PEM-encoded certificate
+
+
 
 <a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--client_secret_config"></a>
 ### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.client_secret_config`
@@ -105,7 +136,7 @@ Read-Only:
 Read-Only:
 
 - `authorization_server_metadata` (Attributes) Authorization server metadata for the OAuth2 provider (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--oauth_discovery--authorization_server_metadata))
-- `discovery_url` (String) The discovery URL for the OAuth2 provider
+- `discovery_url` (String) OpenID Connect discovery URL or OAuth 2.0 authorization server metadata URL
 
 <a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--oauth_discovery--authorization_server_metadata"></a>
 ### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.oauth_discovery.authorization_server_metadata`
@@ -134,6 +165,102 @@ Read-Only:
 
 - `actor_token_content` (String) The actor token content type
 - `actor_token_scopes` (List of String) The actor token scopes. Only valid when ActorTokenContent is M2M.
+
+
+
+<a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_endpoint"></a>
+### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.private_endpoint`
+
+Read-Only:
+
+- `managed_vpc_resource` (Attributes) Configuration for a managed VPC Lattice resource. AgentCore creates and manages the VPC Lattice resource gateway and resource configuration on your behalf. (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_endpoint--managed_vpc_resource))
+- `self_managed_lattice_resource` (Attributes) Configuration for a self-managed VPC Lattice resource. You create and manage the VPC Lattice resource gateway and resource configuration, then provide the resource configuration identifier. (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_endpoint--self_managed_lattice_resource))
+
+<a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_endpoint--managed_vpc_resource"></a>
+### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.private_endpoint.managed_vpc_resource`
+
+Read-Only:
+
+- `endpoint_ip_address_type` (String) The IP address type for the resource configuration endpoint
+- `routing_domain` (String) An intermediate publicly resolvable domain used as the VPC Lattice resource configuration endpoint
+- `security_group_ids` (List of String) The security group IDs to associate with the VPC Lattice resource gateway
+- `subnet_ids` (List of String) The subnet IDs within the VPC where the VPC Lattice resource gateway is placed
+- `tags` (Map of String) Tags to apply to the managed VPC Lattice resource gateway
+- `vpc_identifier` (String) The ID of the VPC that contains your private resource
+
+
+<a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_endpoint--self_managed_lattice_resource"></a>
+### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.private_endpoint.self_managed_lattice_resource`
+
+Read-Only:
+
+- `resource_configuration_identifier` (String) The ARN or ID of the VPC Lattice resource configuration
+
+
+
+<a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_endpoint_overrides"></a>
+### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.private_endpoint_overrides`
+
+Read-Only:
+
+- `domain` (String) The domain to override with a private endpoint
+- `private_endpoint` (Attributes) The private endpoint configuration for connecting to private resources in your VPC (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_endpoint_overrides--private_endpoint))
+
+<a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_endpoint_overrides--private_endpoint"></a>
+### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.private_endpoint_overrides.private_endpoint`
+
+Read-Only:
+
+- `managed_vpc_resource` (Attributes) Configuration for a managed VPC Lattice resource. AgentCore creates and manages the VPC Lattice resource gateway and resource configuration on your behalf. (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_endpoint_overrides--private_endpoint--managed_vpc_resource))
+- `self_managed_lattice_resource` (Attributes) Configuration for a self-managed VPC Lattice resource. You create and manage the VPC Lattice resource gateway and resource configuration, then provide the resource configuration identifier. (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_endpoint_overrides--private_endpoint--self_managed_lattice_resource))
+
+<a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_endpoint_overrides--private_endpoint--managed_vpc_resource"></a>
+### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.private_endpoint_overrides.private_endpoint.managed_vpc_resource`
+
+Read-Only:
+
+- `endpoint_ip_address_type` (String) The IP address type for the resource configuration endpoint
+- `routing_domain` (String) An intermediate publicly resolvable domain used as the VPC Lattice resource configuration endpoint
+- `security_group_ids` (List of String) The security group IDs to associate with the VPC Lattice resource gateway
+- `subnet_ids` (List of String) The subnet IDs within the VPC where the VPC Lattice resource gateway is placed
+- `tags` (Map of String) Tags to apply to the managed VPC Lattice resource gateway
+- `vpc_identifier` (String) The ID of the VPC that contains your private resource
+
+
+<a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_endpoint_overrides--private_endpoint--self_managed_lattice_resource"></a>
+### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.private_endpoint_overrides.private_endpoint.self_managed_lattice_resource`
+
+Read-Only:
+
+- `resource_configuration_identifier` (String) The ARN or ID of the VPC Lattice resource configuration
+
+
+
+
+<a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_key_jwt_config"></a>
+### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.private_key_jwt_config`
+
+Read-Only:
+
+- `additional_header_claims` (Map of String) A map of additional claims to include in the JWT client assertion
+- `additional_payload_claims` (Map of String) A map of additional claims to include in the JWT client assertion
+- `private_key_source` (Attributes) Contains the private key source configuration for a JWT client assertion (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_key_jwt_config--private_key_source))
+- `signing_algorithm` (String) The algorithm used to sign the JWT client assertion
+
+<a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_key_jwt_config--private_key_source"></a>
+### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.private_key_jwt_config.private_key_source`
+
+Read-Only:
+
+- `kms_key_source` (Attributes) Contains the KMS key configuration for a JWT client assertion (see [below for nested schema](#nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_key_jwt_config--private_key_source--kms_key_source))
+
+<a id="nestedatt--oauth_2_provider_config_input--custom_oauth_2_provider_config--private_key_jwt_config--private_key_source--kms_key_source"></a>
+### Nested Schema for `oauth_2_provider_config_input.custom_oauth_2_provider_config.private_key_jwt_config.private_key_source.kms_key_source`
+
+Read-Only:
+
+- `kms_key_arn` (String) The Amazon Resource Name (ARN) of the KMS key used to sign the JWT client assertion
+
 
 
 
@@ -288,10 +415,40 @@ Read-Only:
 
 Read-Only:
 
+- `certificate_configurations` (Attributes List) Private certificate authority (CA) configurations for the identity provider, referenced by Amazon S3 object or AWS Secrets Manager secret (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--certificate_configurations))
 - `client_authentication_method` (String) The client authentication method used when authenticating with the token endpoint
 - `client_id` (String)
 - `oauth_discovery` (Attributes) Discovery information for an OAuth2 provider (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--oauth_discovery))
 - `on_behalf_of_token_exchange_config` (Attributes) Configuration for on-behalf-of token exchange (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--on_behalf_of_token_exchange_config))
+- `private_endpoint` (Attributes) The private endpoint configuration for connecting to private resources in your VPC (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--private_endpoint))
+- `private_endpoint_overrides` (Attributes List) The list of private endpoint overrides for the OAuth2 provider. Each override maps a specific domain to a private endpoint, enabling secure connectivity through VPC Lattice resource configurations. (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--private_endpoint_overrides))
+- `private_key_jwt_config` (Attributes) Configuration for private_key_jwt client authentication (RFC 7523) (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--private_key_jwt_config))
+
+<a id="nestedatt--oauth_2_provider_config_output--certificate_configurations"></a>
+### Nested Schema for `oauth_2_provider_config_output.certificate_configurations`
+
+Read-Only:
+
+- `s3` (Attributes) A reference to a PEM-encoded private CA certificate stored as an Amazon S3 object (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--certificate_configurations--s3))
+- `secrets_manager` (Attributes) A reference to a PEM-encoded private CA certificate stored in an AWS Secrets Manager secret (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--certificate_configurations--secrets_manager))
+
+<a id="nestedatt--oauth_2_provider_config_output--certificate_configurations--s3"></a>
+### Nested Schema for `oauth_2_provider_config_output.certificate_configurations.s3`
+
+Read-Only:
+
+- `bucket_owner_account_id` (String) The account ID of the Amazon S3 bucket owner, used for cross-account access to the bucket
+- `uri` (String) The URI of the Amazon S3 object that contains the PEM-encoded certificate
+
+
+<a id="nestedatt--oauth_2_provider_config_output--certificate_configurations--secrets_manager"></a>
+### Nested Schema for `oauth_2_provider_config_output.certificate_configurations.secrets_manager`
+
+Read-Only:
+
+- `secret_arn` (String) The ARN of the AWS Secrets Manager secret that contains the PEM-encoded certificate
+
+
 
 <a id="nestedatt--oauth_2_provider_config_output--oauth_discovery"></a>
 ### Nested Schema for `oauth_2_provider_config_output.oauth_discovery`
@@ -299,7 +456,7 @@ Read-Only:
 Read-Only:
 
 - `authorization_server_metadata` (Attributes) Authorization server metadata for the OAuth2 provider (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--oauth_discovery--authorization_server_metadata))
-- `discovery_url` (String) The discovery URL for the OAuth2 provider
+- `discovery_url` (String) OpenID Connect discovery URL or OAuth 2.0 authorization server metadata URL
 
 <a id="nestedatt--oauth_2_provider_config_output--oauth_discovery--authorization_server_metadata"></a>
 ### Nested Schema for `oauth_2_provider_config_output.oauth_discovery.authorization_server_metadata`
@@ -328,6 +485,102 @@ Read-Only:
 
 - `actor_token_content` (String) The actor token content type
 - `actor_token_scopes` (List of String) The actor token scopes. Only valid when ActorTokenContent is M2M.
+
+
+
+<a id="nestedatt--oauth_2_provider_config_output--private_endpoint"></a>
+### Nested Schema for `oauth_2_provider_config_output.private_endpoint`
+
+Read-Only:
+
+- `managed_vpc_resource` (Attributes) Configuration for a managed VPC Lattice resource. AgentCore creates and manages the VPC Lattice resource gateway and resource configuration on your behalf. (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--private_endpoint--managed_vpc_resource))
+- `self_managed_lattice_resource` (Attributes) Configuration for a self-managed VPC Lattice resource. You create and manage the VPC Lattice resource gateway and resource configuration, then provide the resource configuration identifier. (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--private_endpoint--self_managed_lattice_resource))
+
+<a id="nestedatt--oauth_2_provider_config_output--private_endpoint--managed_vpc_resource"></a>
+### Nested Schema for `oauth_2_provider_config_output.private_endpoint.managed_vpc_resource`
+
+Read-Only:
+
+- `endpoint_ip_address_type` (String) The IP address type for the resource configuration endpoint
+- `routing_domain` (String) An intermediate publicly resolvable domain used as the VPC Lattice resource configuration endpoint
+- `security_group_ids` (List of String) The security group IDs to associate with the VPC Lattice resource gateway
+- `subnet_ids` (List of String) The subnet IDs within the VPC where the VPC Lattice resource gateway is placed
+- `tags` (Map of String) Tags to apply to the managed VPC Lattice resource gateway
+- `vpc_identifier` (String) The ID of the VPC that contains your private resource
+
+
+<a id="nestedatt--oauth_2_provider_config_output--private_endpoint--self_managed_lattice_resource"></a>
+### Nested Schema for `oauth_2_provider_config_output.private_endpoint.self_managed_lattice_resource`
+
+Read-Only:
+
+- `resource_configuration_identifier` (String) The ARN or ID of the VPC Lattice resource configuration
+
+
+
+<a id="nestedatt--oauth_2_provider_config_output--private_endpoint_overrides"></a>
+### Nested Schema for `oauth_2_provider_config_output.private_endpoint_overrides`
+
+Read-Only:
+
+- `domain` (String) The domain to override with a private endpoint
+- `private_endpoint` (Attributes) The private endpoint configuration for connecting to private resources in your VPC (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--private_endpoint_overrides--private_endpoint))
+
+<a id="nestedatt--oauth_2_provider_config_output--private_endpoint_overrides--private_endpoint"></a>
+### Nested Schema for `oauth_2_provider_config_output.private_endpoint_overrides.private_endpoint`
+
+Read-Only:
+
+- `managed_vpc_resource` (Attributes) Configuration for a managed VPC Lattice resource. AgentCore creates and manages the VPC Lattice resource gateway and resource configuration on your behalf. (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--private_endpoint_overrides--private_endpoint--managed_vpc_resource))
+- `self_managed_lattice_resource` (Attributes) Configuration for a self-managed VPC Lattice resource. You create and manage the VPC Lattice resource gateway and resource configuration, then provide the resource configuration identifier. (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--private_endpoint_overrides--private_endpoint--self_managed_lattice_resource))
+
+<a id="nestedatt--oauth_2_provider_config_output--private_endpoint_overrides--private_endpoint--managed_vpc_resource"></a>
+### Nested Schema for `oauth_2_provider_config_output.private_endpoint_overrides.private_endpoint.managed_vpc_resource`
+
+Read-Only:
+
+- `endpoint_ip_address_type` (String) The IP address type for the resource configuration endpoint
+- `routing_domain` (String) An intermediate publicly resolvable domain used as the VPC Lattice resource configuration endpoint
+- `security_group_ids` (List of String) The security group IDs to associate with the VPC Lattice resource gateway
+- `subnet_ids` (List of String) The subnet IDs within the VPC where the VPC Lattice resource gateway is placed
+- `tags` (Map of String) Tags to apply to the managed VPC Lattice resource gateway
+- `vpc_identifier` (String) The ID of the VPC that contains your private resource
+
+
+<a id="nestedatt--oauth_2_provider_config_output--private_endpoint_overrides--private_endpoint--self_managed_lattice_resource"></a>
+### Nested Schema for `oauth_2_provider_config_output.private_endpoint_overrides.private_endpoint.self_managed_lattice_resource`
+
+Read-Only:
+
+- `resource_configuration_identifier` (String) The ARN or ID of the VPC Lattice resource configuration
+
+
+
+
+<a id="nestedatt--oauth_2_provider_config_output--private_key_jwt_config"></a>
+### Nested Schema for `oauth_2_provider_config_output.private_key_jwt_config`
+
+Read-Only:
+
+- `additional_header_claims` (Map of String) A map of additional claims to include in the JWT client assertion
+- `additional_payload_claims` (Map of String) A map of additional claims to include in the JWT client assertion
+- `private_key_source` (Attributes) Contains the private key source configuration for a JWT client assertion (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--private_key_jwt_config--private_key_source))
+- `signing_algorithm` (String) The algorithm used to sign the JWT client assertion
+
+<a id="nestedatt--oauth_2_provider_config_output--private_key_jwt_config--private_key_source"></a>
+### Nested Schema for `oauth_2_provider_config_output.private_key_jwt_config.private_key_source`
+
+Read-Only:
+
+- `kms_key_source` (Attributes) Contains the KMS key configuration for a JWT client assertion (see [below for nested schema](#nestedatt--oauth_2_provider_config_output--private_key_jwt_config--private_key_source--kms_key_source))
+
+<a id="nestedatt--oauth_2_provider_config_output--private_key_jwt_config--private_key_source--kms_key_source"></a>
+### Nested Schema for `oauth_2_provider_config_output.private_key_jwt_config.private_key_source.kms_key_source`
+
+Read-Only:
+
+- `kms_key_arn` (String) The Amazon Resource Name (ARN) of the KMS key used to sign the JWT client assertion
+
 
 
 

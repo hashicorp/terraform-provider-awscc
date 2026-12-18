@@ -42,13 +42,20 @@
         "UPDATING",
         "UPDATE_FAILED",
         "READY",
-        "DELETING"
+        "DELETING",
+        "DELETE_FAILED"
       ]
     },
     "Description": {
       "type": "string",
       "maxLength": 1200,
       "minLength": 1
+    },
+    "PlatformVersion": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[^\\s]+$"
     },
     "NetworkConfiguration": {
       "type": "object",
@@ -157,6 +164,15 @@
         },
         "CustomClaims": {
           "$ref": "#/definitions/CustomClaimsList"
+        },
+        "AllowedWorkloadConfiguration": {
+          "$ref": "#/definitions/AllowedWorkloadConfiguration"
+        },
+        "PrivateEndpoint": {
+          "$ref": "#/definitions/PrivateEndpoint"
+        },
+        "PrivateEndpointOverrides": {
+          "$ref": "#/definitions/PrivateEndpointOverridesList"
         }
       },
       "required": [
@@ -164,10 +180,65 @@
       ],
       "additionalProperties": false
     },
+    "AllowedWorkloadConfiguration": {
+      "type": "object",
+      "description": "Allow-list of upstream workloads permitted to reach this resource via the workload identity chain. When set, the data plane enforces that the introspected workload chain's caller matches one of the configured hosting environments or workload identities; absent means no chain enforcement.",
+      "properties": {
+        "HostingEnvironments": {
+          "$ref": "#/definitions/HostingEnvironmentsList"
+        },
+        "WorkloadIdentities": {
+          "$ref": "#/definitions/WorkloadIdentitiesList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "HostingEnvironmentsList": {
+      "type": "array",
+      "description": "List of allow-listed hosting environments",
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/HostingEnvironment"
+      }
+    },
+    "HostingEnvironment": {
+      "type": "object",
+      "description": "An upstream workload identified by the ARN of its hosting environment (for example a Gateway or Runtime ARN)",
+      "properties": {
+        "Arn": {
+          "type": "string",
+          "description": "The ARN of the bedrock-agentcore hosting environment",
+          "minLength": 20,
+          "maxLength": 1011
+        }
+      },
+      "required": [
+        "Arn"
+      ],
+      "additionalProperties": false
+    },
+    "WorkloadIdentitiesList": {
+      "type": "array",
+      "description": "List of allow-listed workload identity names",
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "insertionOrder": false,
+      "items": {
+        "type": "string",
+        "description": "Allowed workload identity name",
+        "minLength": 3,
+        "maxLength": 255,
+        "pattern": "^[A-Za-z0-9_.-]+$"
+      }
+    },
     "DiscoveryUrl": {
       "type": "string",
-      "pattern": "^.+/\\.well-known/openid-configuration$",
-      "description": "OpenID Connect discovery URL"
+      "pattern": "^[^\\s?#]+/\\.well-known/(openid-configuration|oauth-authorization-server)(/[^\\s?#]+)?$",
+      "description": "OpenID Connect discovery URL or OAuth 2.0 authorization server metadata URL"
     },
     "AllowedAudienceList": {
       "type": "array",
@@ -435,7 +506,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 1024,
-      "pattern": "^\\d{12}\\.dkr\\.ecr\\.([a-z0-9-]+)\\.amazonaws\\.com/((?:[a-z0-9]+(?:[._-][a-z0-9]+)*/)*[a-z0-9]+(?:[._-][a-z0-9]+)*)([:@]\\S+)$",
+      "pattern": "^(([0-9]{12})\\.dkr\\.ecr\\.([a-z0-9-]+)\\.([a-z0-9-]+(?:\\.[a-z0-9-]+)+)|public\\.ecr\\.aws)/((?:[a-z0-9]+(?:[._-][a-z0-9]+)*/)*[a-z0-9]+(?:[._-][a-z0-9]+)*)(?::([^:@]{1,300}))?(?:@(.+))?$",
       "description": "The ECR URI of the container"
     },
     "RoleArn": {
@@ -488,13 +559,13 @@
         "IdleRuntimeSessionTimeout": {
           "type": "integer",
           "minimum": 60,
-          "maximum": 28800,
+          "maximum": 1209600,
           "description": "Timeout in seconds for idle runtime sessions"
         },
         "MaxLifetime": {
           "type": "integer",
           "minimum": 60,
-          "maximum": 28800,
+          "maximum": 1209600,
           "description": "Maximum lifetime in seconds for runtime sessions"
         }
       },
@@ -594,6 +665,88 @@
       ],
       "additionalProperties": false
     },
+    "CapacityProviderArn": {
+      "type": "string",
+      "description": "ARN of the capacity provider",
+      "maxLength": 2048,
+      "pattern": "^arn:aws(-[^:]+)?:bedrock-agentcore:[a-z0-9-]+:[0-9]{12}:capacity-provider/[a-zA-Z][a-zA-Z0-9_]{0,47}-[a-zA-Z0-9]{10}$"
+    },
+    "CapacityProviderConfiguration": {
+      "type": "object",
+      "description": "Configuration for a capacity provider",
+      "properties": {
+        "CapacityProviderArn": {
+          "$ref": "#/definitions/CapacityProviderArn"
+        }
+      },
+      "required": [
+        "CapacityProviderArn"
+      ],
+      "additionalProperties": false
+    },
+    "CapacityProviderVolumeName": {
+      "type": "string",
+      "description": "Name of the capacity provider volume",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,47}$"
+    },
+    "CapacityProviderVolumeConfiguration": {
+      "type": "object",
+      "description": "Configuration for a CapacityProvider-managed volume to mount into the agent runtime",
+      "properties": {
+        "VolumeName": {
+          "$ref": "#/definitions/CapacityProviderVolumeName"
+        },
+        "MountPath": {
+          "$ref": "#/definitions/MountPath"
+        }
+      },
+      "required": [
+        "VolumeName",
+        "MountPath"
+      ],
+      "additionalProperties": false
+    },
+    "S3BucketMountConfiguration": {
+      "type": "object",
+      "description": "Configuration for mounting an S3 bucket into the session with Mountpoint for Amazon S3",
+      "properties": {
+        "Bucket": {
+          "type": "string",
+          "description": "Name of the S3 bucket to mount",
+          "minLength": 3,
+          "maxLength": 63
+        },
+        "MountPath": {
+          "$ref": "#/definitions/MountPath"
+        },
+        "Prefix": {
+          "type": "string",
+          "description": "S3 key prefix to mount. A trailing / is added if missing. May contain the {runtimeSessionId} placeholder, which is replaced with the session ID; that session ID must be 33-256 letters, digits, - or _, starting with a letter or digit. If omitted, the whole bucket is mounted",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^[a-zA-Z0-9{][a-zA-Z0-9!_.*'()/{}-]*$"
+        },
+        "S3BucketOwner": {
+          "type": "string",
+          "description": "AWS account ID of the expected bucket owner. Defaults to the runtime's account",
+          "pattern": "^[0-9]{12}$"
+        },
+        "S3BucketRegion": {
+          "type": "string",
+          "description": "Region of the S3 bucket. Defaults to the runtime's region",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^([a-z]+-){2,3}\\d+$"
+        }
+      },
+      "required": [
+        "Bucket",
+        "MountPath"
+      ],
+      "additionalProperties": false
+    },
     "FilesystemConfiguration": {
       "type": "object",
       "description": "Filesystem configuration for the runtime",
@@ -606,6 +759,12 @@
         },
         "S3FilesAccessPoint": {
           "$ref": "#/definitions/S3FilesAccessPointConfiguration"
+        },
+        "CapacityProviderVolume": {
+          "$ref": "#/definitions/CapacityProviderVolumeConfiguration"
+        },
+        "S3BucketMount": {
+          "$ref": "#/definitions/S3BucketMountConfiguration"
         }
       },
       "additionalProperties": false
@@ -619,6 +778,233 @@
       "minItems": 0,
       "maxItems": 5,
       "insertionOrder": false
+    },
+    "RuntimeHooksConfiguration": {
+      "type": "object",
+      "description": "Lifecycle hooks that the platform runs at fixed points in the runtime's lifecycle",
+      "properties": {
+        "Build": {
+          "$ref": "#/definitions/BuildLifecycleHooks"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BuildLifecycleHooks": {
+      "type": "object",
+      "description": "Hooks that run while the platform builds a runtime version, before any session exists",
+      "properties": {
+        "Warmup": {
+          "$ref": "#/definitions/LifecycleHook"
+        }
+      },
+      "additionalProperties": false
+    },
+    "LifecycleHook": {
+      "type": "object",
+      "description": "A lifecycle hook and the action it runs",
+      "properties": {
+        "Action": {
+          "$ref": "#/definitions/LifecycleHookAction"
+        }
+      },
+      "required": [
+        "Action"
+      ],
+      "additionalProperties": false
+    },
+    "LifecycleHookAction": {
+      "type": "object",
+      "description": "The action a lifecycle hook runs. HttpPost is the only action.",
+      "properties": {
+        "HttpPost": {
+          "$ref": "#/definitions/HttpPostLifecycleHookAction"
+        }
+      },
+      "required": [
+        "HttpPost"
+      ],
+      "additionalProperties": false
+    },
+    "HttpPostLifecycleHookAction": {
+      "type": "object",
+      "description": "Sends an HTTP POST to the agent's container. Any 2xx response ends the hook; anything else fails it. The path and port must not be a route the platform already calls on the container, such as the protocol's invocation path or the default health check.",
+      "properties": {
+        "Path": {
+          "$ref": "#/definitions/LifecycleHookPath"
+        },
+        "Port": {
+          "type": "integer",
+          "minimum": 8000,
+          "maximum": 12000,
+          "description": "Port in the agent's container the platform sends the POST to. Defaults to the runtime's server port."
+        }
+      },
+      "required": [
+        "Path"
+      ],
+      "additionalProperties": false
+    },
+    "LifecycleHookPath": {
+      "type": "string",
+      "description": "Path the platform sends the POST to. Must start with a slash.",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^/[A-Za-z0-9._~/-]*$"
+    },
+    "ResourceConfiguration": {
+      "type": "object",
+      "description": "Resource configuration for an agent runtime",
+      "properties": {
+        "MinimumMemoryInMiB": {
+          "type": "integer",
+          "description": "The minimum amount of memory in MiB to allocate to the agent runtime"
+        }
+      },
+      "required": [
+        "MinimumMemoryInMiB"
+      ],
+      "additionalProperties": false
+    },
+    "ResourceConfigurations": {
+      "type": "array",
+      "description": "List of resource configurations for an agent runtime",
+      "items": {
+        "$ref": "#/definitions/ResourceConfiguration"
+      },
+      "minItems": 0,
+      "maxItems": 1,
+      "insertionOrder": false
+    },
+    "PrivateEndpoint": {
+      "type": "object",
+      "description": "Private endpoint configuration. Exactly one of SelfManagedLatticeResource or ManagedVpcResource must be specified.",
+      "oneOf": [
+        {
+          "type": "object",
+          "title": "SelfManagedLatticeResource",
+          "properties": {
+            "SelfManagedLatticeResource": {
+              "$ref": "#/definitions/SelfManagedLatticeResource"
+            }
+          },
+          "required": [
+            "SelfManagedLatticeResource"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "title": "ManagedVpcResource",
+          "properties": {
+            "ManagedVpcResource": {
+              "$ref": "#/definitions/ManagedVpcResource"
+            }
+          },
+          "required": [
+            "ManagedVpcResource"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "SelfManagedLatticeResource": {
+      "type": "object",
+      "description": "Self-managed VPC Lattice resource configuration",
+      "properties": {
+        "ResourceConfigurationIdentifier": {
+          "type": "string",
+          "description": "The identifier of the VPC Lattice resource configuration"
+        }
+      },
+      "required": [
+        "ResourceConfigurationIdentifier"
+      ],
+      "additionalProperties": false
+    },
+    "ManagedVpcResource": {
+      "type": "object",
+      "description": "Managed VPC resource configuration",
+      "properties": {
+        "VpcIdentifier": {
+          "type": "string",
+          "description": "The VPC identifier"
+        },
+        "SubnetIds": {
+          "type": "array",
+          "description": "The subnet IDs",
+          "minItems": 1,
+          "insertionOrder": false,
+          "items": {
+            "type": "string"
+          }
+        },
+        "EndpointIpAddressType": {
+          "type": "string",
+          "description": "The IP address type for the endpoint",
+          "enum": [
+            "IPV4",
+            "IPV6"
+          ]
+        },
+        "SecurityGroupIds": {
+          "type": "array",
+          "description": "The security group IDs",
+          "insertionOrder": false,
+          "items": {
+            "type": "string"
+          }
+        },
+        "RoutingDomain": {
+          "type": "string",
+          "description": "An intermediate domain to use as the resource configuration endpoint instead of the actual target domain"
+        },
+        "Tags": {
+          "type": "object",
+          "description": "Tags to apply to the managed VPC Lattice resource gateway",
+          "additionalProperties": false,
+          "patternProperties": {
+            "": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "VpcIdentifier",
+        "SubnetIds",
+        "EndpointIpAddressType"
+      ],
+      "additionalProperties": false
+    },
+    "PrivateEndpointOverride": {
+      "type": "object",
+      "description": "Override mapping of a domain to a private endpoint",
+      "properties": {
+        "Domain": {
+          "type": "string",
+          "description": "The domain to override",
+          "minLength": 1,
+          "maxLength": 253
+        },
+        "PrivateEndpoint": {
+          "$ref": "#/definitions/PrivateEndpoint"
+        }
+      },
+      "required": [
+        "Domain",
+        "PrivateEndpoint"
+      ],
+      "additionalProperties": false
+    },
+    "PrivateEndpointOverridesList": {
+      "type": "array",
+      "description": "List of private endpoint overrides",
+      "minItems": 0,
+      "maxItems": 5,
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/PrivateEndpointOverride"
+      }
     }
   },
   "properties": {
@@ -654,6 +1040,10 @@
       "$ref": "#/definitions/ProtocolConfiguration",
       "description": "Protocol configuration for the agent runtime"
     },
+    "PlatformVersion": {
+      "$ref": "#/definitions/PlatformVersion",
+      "description": "The version of the runtime platform"
+    },
     "EnvironmentVariables": {
       "$ref": "#/definitions/EnvironmentVariablesMap",
       "description": "Environment variables for the agent runtime"
@@ -673,6 +1063,18 @@
     "FilesystemConfigurations": {
       "$ref": "#/definitions/FilesystemConfigurations",
       "description": "Filesystem configurations for the agent runtime"
+    },
+    "CapacityProviderConfiguration": {
+      "$ref": "#/definitions/CapacityProviderConfiguration",
+      "description": "Capacity provider configuration for the agent runtime"
+    },
+    "HooksConfiguration": {
+      "$ref": "#/definitions/RuntimeHooksConfiguration",
+      "description": "Lifecycle hooks for the agent runtime"
+    },
+    "ResourceConfigurations": {
+      "$ref": "#/definitions/ResourceConfigurations",
+      "description": "Resource configurations for the agent runtime"
     },
     "AgentRuntimeVersion": {
       "$ref": "#/definitions/AgentRuntimeVersion",
@@ -708,8 +1110,7 @@
   "required": [
     "AgentRuntimeName",
     "AgentRuntimeArtifact",
-    "RoleArn",
-    "NetworkConfiguration"
+    "RoleArn"
   ],
   "createOnlyProperties": [
     "/properties/AgentRuntimeName"
@@ -727,6 +1128,7 @@
   "replacementStrategy": "create_then_delete",
   "handlers": {
     "create": {
+      "timeoutInMinutes": 35,
       "permissions": [
         "bedrock-agentcore:CreateAgentRuntime",
         "bedrock-agentcore:CreateAgentRuntimeEndpoint",
@@ -735,11 +1137,23 @@
         "bedrock-agentcore:CreateWorkloadIdentity",
         "bedrock-agentcore:TagResource",
         "bedrock-agentcore:ListTagsForResource",
+        "bedrock-agentcore:PassCapacityProvider",
         "iam:CreateServiceLinkedRole",
         "iam:PassRole",
         "s3:GetObject",
         "s3:GetObjectVersion",
-        "kms:Decrypt"
+        "kms:Decrypt",
+        "vpc-lattice:GetResourceConfiguration",
+        "vpc-lattice:CreateServiceNetworkResourceAssociation",
+        "vpc-lattice:GetServiceNetworkResourceAssociation",
+        "vpc-lattice:ListServiceNetworkResourceAssociations",
+        "vpc-lattice:AssociateViaAWSService",
+        "vpc-lattice:DeleteServiceNetworkResourceAssociation",
+        "ec2:DescribeVpcs",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeSecurityGroups",
+        "ec2:CreateNetworkInterface",
+        "secretsmanager:GetSecretValue"
       ]
     },
     "read": {
@@ -750,6 +1164,7 @@
       ]
     },
     "update": {
+      "timeoutInMinutes": 35,
       "permissions": [
         "bedrock-agentcore:UpdateAgentRuntime",
         "bedrock-agentcore:UpdateAgentRuntimeEndpoint",
@@ -758,20 +1173,34 @@
         "bedrock-agentcore:TagResource",
         "bedrock-agentcore:UntagResource",
         "bedrock-agentcore:ListTagsForResource",
+        "bedrock-agentcore:PassCapacityProvider",
         "iam:CreateServiceLinkedRole",
         "iam:PassRole",
         "s3:GetObject",
         "s3:GetObjectVersion",
-        "kms:Decrypt"
+        "kms:Decrypt",
+        "vpc-lattice:GetResourceConfiguration",
+        "vpc-lattice:CreateServiceNetworkResourceAssociation",
+        "vpc-lattice:GetServiceNetworkResourceAssociation",
+        "vpc-lattice:ListServiceNetworkResourceAssociations",
+        "vpc-lattice:AssociateViaAWSService",
+        "vpc-lattice:DeleteServiceNetworkResourceAssociation",
+        "ec2:DescribeVpcs",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeSecurityGroups",
+        "ec2:CreateNetworkInterface",
+        "secretsmanager:GetSecretValue"
       ]
     },
     "delete": {
+      "timeoutInMinutes": 130,
       "permissions": [
         "bedrock-agentcore:DeleteAgentRuntime",
         "bedrock-agentcore:DeleteAgentRuntimeEndpoint",
         "bedrock-agentcore:DeleteWorkloadIdentity",
         "bedrock-agentcore:GetAgentRuntime",
-        "bedrock-agentcore:GetAgentRuntimeEndpoint"
+        "bedrock-agentcore:GetAgentRuntimeEndpoint",
+        "vpc-lattice:DeleteServiceNetworkResourceAssociation"
       ]
     },
     "list": {
@@ -782,7 +1211,7 @@
     }
   },
   "tagging": {
-    "cloudFormationSystemTags": false,
+    "cloudFormationSystemTags": true,
     "tagOnCreate": true,
     "tagProperty": "/properties/Tags",
     "tagUpdatable": true,

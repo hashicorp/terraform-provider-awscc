@@ -8,6 +8,7 @@ package cloudwatch
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -23,6 +24,86 @@ func init() {
 // This Terraform data source corresponds to the CloudFormation AWS::CloudWatch::Alarm resource.
 func alarmDataSource(ctx context.Context) (datasource.DataSource, error) {
 	attributes := map[string]schema.Attribute{ /*START SCHEMA*/
+		// Property: ActionConfiguration
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "additionalProperties": false,
+		//	  "description": "",
+		//	  "properties": {
+		//	    "AlarmTagsPropagation": {
+		//	      "additionalProperties": false,
+		//	      "description": "Whether the alarm's tags are included in its action notifications and state-change events.",
+		//	      "properties": {
+		//	        "Enabled": {
+		//	          "description": "Whether the alarm's tags are included in its action notifications and state-change events.",
+		//	          "type": "boolean"
+		//	        },
+		//	        "ExcludedTagKeys": {
+		//	          "description": "The tag keys to leave out. Cannot be specified together with IncludedTagKeys.",
+		//	          "insertionOrder": false,
+		//	          "items": {
+		//	            "maxLength": 128,
+		//	            "minLength": 1,
+		//	            "type": "string"
+		//	          },
+		//	          "maxItems": 50,
+		//	          "minItems": 1,
+		//	          "type": "array",
+		//	          "uniqueItems": true
+		//	        },
+		//	        "IncludedTagKeys": {
+		//	          "description": "The only tag keys to include. Cannot be specified together with ExcludedTagKeys.",
+		//	          "insertionOrder": false,
+		//	          "items": {
+		//	            "maxLength": 128,
+		//	            "minLength": 1,
+		//	            "type": "string"
+		//	          },
+		//	          "maxItems": 50,
+		//	          "minItems": 1,
+		//	          "type": "array",
+		//	          "uniqueItems": true
+		//	        }
+		//	      },
+		//	      "required": [
+		//	        "Enabled"
+		//	      ],
+		//	      "type": "object"
+		//	    }
+		//	  },
+		//	  "type": "object"
+		//	}
+		"action_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: AlarmTagsPropagation
+				"alarm_tags_propagation": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: Enabled
+						"enabled": schema.BoolAttribute{ /*START ATTRIBUTE*/
+							Description: "Whether the alarm's tags are included in its action notifications and state-change events.",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+						// Property: ExcludedTagKeys
+						"excluded_tag_keys": schema.SetAttribute{ /*START ATTRIBUTE*/
+							ElementType: types.StringType,
+							Description: "The tag keys to leave out. Cannot be specified together with IncludedTagKeys.",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+						// Property: IncludedTagKeys
+						"included_tag_keys": schema.SetAttribute{ /*START ATTRIBUTE*/
+							ElementType: types.StringType,
+							Description: "The only tag keys to include. Cannot be specified together with ExcludedTagKeys.",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "Whether the alarm's tags are included in its action notifications and state-change events.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Description: "",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 		// Property: ActionsEnabled
 		// CloudFormation resource type schema:
 		//
@@ -117,11 +198,11 @@ func alarmDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	    "description": "Dimension is an embedded property of the ``AWS::CloudWatch::Alarm`` type. Dimensions are name/value pairs that can be associated with a CW metric. You can specify a maximum of 30 dimensions for a given metric.",
 		//	    "properties": {
 		//	      "Name": {
-		//	        "description": "The name of the dimension, from 1?255 characters in length. This dimension name must have been included when the metric was published.",
+		//	        "description": "The name of the dimension, from 1–255 characters in length. This dimension name must have been included when the metric was published.",
 		//	        "type": "string"
 		//	      },
 		//	      "Value": {
-		//	        "description": "The value for the dimension, from 1?255 characters in length.",
+		//	        "description": "The value for the dimension, from 1–255 characters in length.",
 		//	        "type": "string"
 		//	      }
 		//	    },
@@ -139,12 +220,12 @@ func alarmDataSource(ctx context.Context) (datasource.DataSource, error) {
 				Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
 					// Property: Name
 					"name": schema.StringAttribute{ /*START ATTRIBUTE*/
-						Description: "The name of the dimension, from 1?255 characters in length. This dimension name must have been included when the metric was published.",
+						Description: "The name of the dimension, from 1–255 characters in length. This dimension name must have been included when the metric was published.",
 						Computed:    true,
 					}, /*END ATTRIBUTE*/
 					// Property: Value
 					"value": schema.StringAttribute{ /*START ATTRIBUTE*/
-						Description: "The value for the dimension, from 1?255 characters in length.",
+						Description: "The value for the dimension, from 1–255 characters in length.",
 						Computed:    true,
 					}, /*END ATTRIBUTE*/
 				}, /*END SCHEMA*/
@@ -242,6 +323,68 @@ func alarmDataSource(ctx context.Context) (datasource.DataSource, error) {
 			Description: "The number of periods over which data is compared to the specified threshold. If you are setting an alarm that requires that a number of consecutive data points be breaching to trigger the alarm, this value specifies that number. If you are setting an \"M out of N\" alarm, this value is the N, and ``DatapointsToAlarm`` is the M.\n For more information, see [Evaluating an Alarm](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html#alarm-evaluation) in the *User Guide*.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
+		// Property: EvaluationWindow
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "additionalProperties": false,
+		//	  "description": "The evaluation window that the alarm uses to select the range of metric data that it evaluates. This is either a sliding window or a wall clock window. For more information, see [Alarm evaluation windows](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-evaluation-window.html) in the *CloudWatch User Guide*.",
+		//	  "oneOf": [
+		//	    {
+		//	      "required": [
+		//	        "WallClockWindow"
+		//	      ]
+		//	    },
+		//	    {
+		//	      "required": [
+		//	        "SlidingWindow"
+		//	      ]
+		//	    }
+		//	  ],
+		//	  "properties": {
+		//	    "SlidingWindow": {
+		//	      "additionalProperties": false,
+		//	      "description": "A sliding window, which advances each time the alarm is evaluated, forming a rolling time window. This is the default evaluation window.",
+		//	      "type": "object"
+		//	    },
+		//	    "WallClockWindow": {
+		//	      "additionalProperties": false,
+		//	      "description": "A wall clock window, which aligns the evaluated range to fixed clock boundaries that match the alarm's period, such as the top of the hour, midnight, or the start of the calendar week.",
+		//	      "properties": {
+		//	        "Timezone": {
+		//	          "description": "The time zone to use when the alarm aligns the evaluation window to clock boundaries. You can specify an IANA time zone name (for example, ``America/New_York``), a fixed UTC offset (for example, ``+05:30``), or an offset-prefixed identifier (for example, ``UTC+05:30``). The offset must be aligned to a multiple of 5 minutes. If you don't specify a time zone, CloudWatch uses ``UTC``.\n The time zone affects window alignment for all periods, including periods of one hour or shorter.",
+		//	          "type": "string"
+		//	        }
+		//	      },
+		//	      "type": "object"
+		//	    }
+		//	  },
+		//	  "type": "object"
+		//	}
+		"evaluation_window": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: SlidingWindow
+				"sliding_window": schema.StringAttribute{ /*START ATTRIBUTE*/
+					CustomType:  jsontypes.NormalizedType{},
+					Description: "A sliding window, which advances each time the alarm is evaluated, forming a rolling time window. This is the default evaluation window.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+				// Property: WallClockWindow
+				"wall_clock_window": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: Timezone
+						"timezone": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "The time zone to use when the alarm aligns the evaluation window to clock boundaries. You can specify an IANA time zone name (for example, ``America/New_York``), a fixed UTC offset (for example, ``+05:30``), or an offset-prefixed identifier (for example, ``UTC+05:30``). The offset must be aligned to a multiple of 5 minutes. If you don't specify a time zone, CloudWatch uses ``UTC``.\n The time zone affects window alignment for all periods, including periods of one hour or shorter.",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "A wall clock window, which aligns the evaluated range to fixed clock boundaries that match the alarm's period, such as the top of the hour, midnight, or the start of the calendar week.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Description: "The evaluation window that the alarm uses to select the range of metric data that it evaluates. This is either a sliding window or a wall clock window. For more information, see [Alarm evaluation windows](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-evaluation-window.html) in the *CloudWatch User Guide*.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 		// Property: ExtendedStatistic
 		// CloudFormation resource type schema:
 		//
@@ -321,11 +464,11 @@ func alarmDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	                  "description": "Dimension is an embedded property of the ``AWS::CloudWatch::Alarm`` type. Dimensions are name/value pairs that can be associated with a CW metric. You can specify a maximum of 30 dimensions for a given metric.",
 		//	                  "properties": {
 		//	                    "Name": {
-		//	                      "description": "The name of the dimension, from 1?255 characters in length. This dimension name must have been included when the metric was published.",
+		//	                      "description": "The name of the dimension, from 1–255 characters in length. This dimension name must have been included when the metric was published.",
 		//	                      "type": "string"
 		//	                    },
 		//	                    "Value": {
-		//	                      "description": "The value for the dimension, from 1?255 characters in length.",
+		//	                      "description": "The value for the dimension, from 1–255 characters in length.",
 		//	                      "type": "string"
 		//	                    }
 		//	                  },
@@ -421,12 +564,12 @@ func alarmDataSource(ctx context.Context) (datasource.DataSource, error) {
 											Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
 												// Property: Name
 												"name": schema.StringAttribute{ /*START ATTRIBUTE*/
-													Description: "The name of the dimension, from 1?255 characters in length. This dimension name must have been included when the metric was published.",
+													Description: "The name of the dimension, from 1–255 characters in length. This dimension name must have been included when the metric was published.",
 													Computed:    true,
 												}, /*END ATTRIBUTE*/
 												// Property: Value
 												"value": schema.StringAttribute{ /*START ATTRIBUTE*/
-													Description: "The value for the dimension, from 1?255 characters in length.",
+													Description: "The value for the dimension, from 1–255 characters in length.",
 													Computed:    true,
 												}, /*END ATTRIBUTE*/
 											}, /*END SCHEMA*/
@@ -549,7 +692,7 @@ func alarmDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	      "Value": {
 		//	        "description": "The value for the specified tag key.",
 		//	        "maxLength": 256,
-		//	        "minLength": 1,
+		//	        "minLength": 0,
 		//	        "type": "string"
 		//	      }
 		//	    },
@@ -625,6 +768,42 @@ func alarmDataSource(ctx context.Context) (datasource.DataSource, error) {
 			Description: "The unit of the metric associated with the alarm. Specify this only if you are creating an alarm based on a single metric. Do not specify this if you are specifying a ``Metrics`` array.\n  You can specify the following values: Seconds, Microseconds, Milliseconds, Bytes, Kilobytes, Megabytes, Gigabytes, Terabytes, Bits, Kilobits, Megabits, Gigabits, Terabits, Percent, Count, Bytes/Second, Kilobytes/Second, Megabytes/Second, Gigabytes/Second, Terabytes/Second, Bits/Second, Kilobits/Second, Megabits/Second, Gigabits/Second, Terabits/Second, Count/Second, or None.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
+		// Property: WarmUpConfiguration
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "additionalProperties": false,
+		//	  "description": "The warm-up configuration for the alarm. A warm-up period delays alarm evaluation after you create or update the alarm. During the warm-up period, the alarm stays in ``INSUFFICIENT_DATA`` and does not perform alarm actions.\n For more information, see [Alarm warm-up periods](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-warm-up.html) in the *Amazon CloudWatch User Guide*.",
+		//	  "properties": {
+		//	    "OnlyStartEvaluatingAfterWarmUpPeriodEnds": {
+		//	      "description": "Specifies whether the alarm waits for the full warm-up period before it starts to evaluate. The default is ``false``. If ``true``, the alarm waits the entire ``WarmUpPeriodDurationInMinutes`` before it starts to evaluate, even if metric data arrives earlier. If ``false``, the alarm ends the warm-up period early. Evaluation begins as soon as the alarm has enough metric data to fill its evaluation window.",
+		//	      "type": "boolean"
+		//	    },
+		//	    "WarmUpPeriodDurationInMinutes": {
+		//	      "description": "The length of the warm-up period, in minutes. After you create or update the alarm, the alarm stays in ``INSUFFICIENT_DATA`` for this duration. During this time, the alarm does not perform alarm actions.\n You can change this value at any time, including after the warm-up period ends. If you change it after the warm-up period ends, the new value does not restart the warm-up period.",
+		//	      "maximum": 2880,
+		//	      "minimum": 1,
+		//	      "type": "integer"
+		//	    }
+		//	  },
+		//	  "type": "object"
+		//	}
+		"warm_up_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: OnlyStartEvaluatingAfterWarmUpPeriodEnds
+				"only_start_evaluating_after_warm_up_period_ends": schema.BoolAttribute{ /*START ATTRIBUTE*/
+					Description: "Specifies whether the alarm waits for the full warm-up period before it starts to evaluate. The default is ``false``. If ``true``, the alarm waits the entire ``WarmUpPeriodDurationInMinutes`` before it starts to evaluate, even if metric data arrives earlier. If ``false``, the alarm ends the warm-up period early. Evaluation begins as soon as the alarm has enough metric data to fill its evaluation window.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+				// Property: WarmUpPeriodDurationInMinutes
+				"warm_up_period_duration_in_minutes": schema.Int64Attribute{ /*START ATTRIBUTE*/
+					Description: "The length of the warm-up period, in minutes. After you create or update the alarm, the alarm stays in ``INSUFFICIENT_DATA`` for this duration. During this time, the alarm does not perform alarm actions.\n You can change this value at any time, including after the warm-up period ends. If you change it after the warm-up period ends, the new value does not restart the warm-up period.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Description: "The warm-up configuration for the alarm. A warm-up period delays alarm evaluation after you create or update the alarm. During the warm-up period, the alarm stays in ``INSUFFICIENT_DATA`` and does not perform alarm actions.\n For more information, see [Alarm warm-up periods](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-warm-up.html) in the *Amazon CloudWatch User Guide*.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 	} /*END SCHEMA*/
 
 	attributes["id"] = schema.StringAttribute{
@@ -643,21 +822,27 @@ func alarmDataSource(ctx context.Context) (datasource.DataSource, error) {
 	opts = opts.WithTerraformSchema(schema)
 	opts = opts.WithAttributeNameMap(map[string]string{
 		"account_id":                           "AccountId",
+		"action_configuration":                 "ActionConfiguration",
 		"actions_enabled":                      "ActionsEnabled",
 		"alarm_actions":                        "AlarmActions",
 		"alarm_description":                    "AlarmDescription",
 		"alarm_name":                           "AlarmName",
+		"alarm_tags_propagation":               "AlarmTagsPropagation",
 		"arn":                                  "Arn",
 		"comparison_operator":                  "ComparisonOperator",
 		"datapoints_to_alarm":                  "DatapointsToAlarm",
 		"dimensions":                           "Dimensions",
+		"enabled":                              "Enabled",
 		"evaluate_low_sample_count_percentile": "EvaluateLowSampleCountPercentile",
 		"evaluation_criteria":                  "EvaluationCriteria",
 		"evaluation_interval":                  "EvaluationInterval",
 		"evaluation_periods":                   "EvaluationPeriods",
+		"evaluation_window":                    "EvaluationWindow",
+		"excluded_tag_keys":                    "ExcludedTagKeys",
 		"expression":                           "Expression",
 		"extended_statistic":                   "ExtendedStatistic",
 		"id":                                   "Id",
+		"included_tag_keys":                    "IncludedTagKeys",
 		"insufficient_data_actions":            "InsufficientDataActions",
 		"key":                                  "Key",
 		"label":                                "Label",
@@ -668,20 +853,26 @@ func alarmDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"name":                                 "Name",
 		"namespace":                            "Namespace",
 		"ok_actions":                           "OKActions",
-		"pending_period":                       "PendingPeriod",
-		"period":                               "Period",
-		"prom_ql_criteria":                     "PromQLCriteria",
-		"query":                                "Query",
-		"recovery_period":                      "RecoveryPeriod",
-		"return_data":                          "ReturnData",
-		"stat":                                 "Stat",
-		"statistic":                            "Statistic",
-		"tags":                                 "Tags",
-		"threshold":                            "Threshold",
-		"threshold_metric_id":                  "ThresholdMetricId",
-		"treat_missing_data":                   "TreatMissingData",
-		"unit":                                 "Unit",
-		"value":                                "Value",
+		"only_start_evaluating_after_warm_up_period_ends": "OnlyStartEvaluatingAfterWarmUpPeriodEnds",
+		"pending_period":                     "PendingPeriod",
+		"period":                             "Period",
+		"prom_ql_criteria":                   "PromQLCriteria",
+		"query":                              "Query",
+		"recovery_period":                    "RecoveryPeriod",
+		"return_data":                        "ReturnData",
+		"sliding_window":                     "SlidingWindow",
+		"stat":                               "Stat",
+		"statistic":                          "Statistic",
+		"tags":                               "Tags",
+		"threshold":                          "Threshold",
+		"threshold_metric_id":                "ThresholdMetricId",
+		"timezone":                           "Timezone",
+		"treat_missing_data":                 "TreatMissingData",
+		"unit":                               "Unit",
+		"value":                              "Value",
+		"wall_clock_window":                  "WallClockWindow",
+		"warm_up_configuration":              "WarmUpConfiguration",
+		"warm_up_period_duration_in_minutes": "WarmUpPeriodDurationInMinutes",
 	})
 
 	v, err := generic.NewSingularDataSource(ctx, opts...)

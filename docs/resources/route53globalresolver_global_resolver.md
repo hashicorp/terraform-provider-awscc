@@ -38,7 +38,7 @@ resource "awscc_route53globalresolver_global_resolver" "example" {
 ### Required
 
 - `name` (String)
-- `regions` (List of String) A list of regions the Global Resolver will exist in. This list cannot be updated and will stay fixed for the duration of the Global Resolver.
+- `regions` (List of String) The list of regions the Global Resolver exists in. Regions can be added or removed on update; the order of this list is not significant.
 
 ### Optional
 
@@ -46,6 +46,7 @@ resource "awscc_route53globalresolver_global_resolver" "example" {
 - `description` (String)
 - `ip_address_type` (String)
 - `observability_region` (String)
+- `public_ip_status` (String) Whether the Global Resolver's public IP addresses are enabled and reserved. Change it one step at a time: ENABLED_RESERVED <-> DISABLED_RESERVED, DISABLED_RESERVED -> DISABLED_RELEASED, DISABLED_RELEASED -> ENABLED_RESERVED (new public IP addresses). DISABLED_RELEASED gives the public IP addresses back and cannot be undone. DISABLED_RESERVED is not allowed at create.
 - `tags` (Attributes List) (see [below for nested schema](#nestedatt--tags))
 
 ### Read-Only

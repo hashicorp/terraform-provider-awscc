@@ -1,0 +1,401 @@
+{
+  "typeName": "AWS::ElasticLoadBalancingProxy::Proxy",
+  "description": "Resource type definition for AWS::ElasticLoadBalancingProxy::Proxy. An Elastic Load Balancing for Envoy proxy is a fully managed, scalable Envoy proxy fleet that AWS provisions and operates in your VPC.",
+  "definitions": {
+    "Attribute": {
+      "type": "object",
+      "description": "A configurable proxy attribute. Attributes you do not specify are set to their service-assigned default values.",
+      "properties": {
+        "Key": {
+          "type": "string",
+          "description": "The name of the attribute.",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "Value": {
+          "type": "string",
+          "description": "The value of the attribute.",
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "additionalProperties": false
+    },
+    "IpAddressingConfiguration": {
+      "type": "object",
+      "description": "The IP addressing configuration of the proxy. This configuration cannot be changed after the proxy is created.",
+      "properties": {
+        "Ipv4Addressability": {
+          "type": "string",
+          "description": "The IPv4 addressability of the proxy.",
+          "enum": [
+            "off",
+            "internet-facing",
+            "internal"
+          ]
+        },
+        "Ipv6Addressability": {
+          "type": "string",
+          "description": "The IPv6 addressability of the proxy.",
+          "enum": [
+            "off",
+            "internet-facing",
+            "internal"
+          ]
+        }
+      },
+      "required": [
+        "Ipv4Addressability",
+        "Ipv6Addressability"
+      ],
+      "additionalProperties": false
+    },
+    "SubnetAndZone": {
+      "type": "object",
+      "description": "A subnet the proxy is deployed into, together with the Availability Zone that contains it.",
+      "properties": {
+        "SubnetId": {
+          "type": "string",
+          "description": "The ID of the subnet.",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^subnet-.+$"
+        },
+        "ZoneId": {
+          "type": "string",
+          "description": "The ID of the Availability Zone that contains the subnet."
+        },
+        "ZoneName": {
+          "type": "string",
+          "description": "The name of the Availability Zone that contains the subnet."
+        }
+      },
+      "required": [
+        "SubnetId",
+        "ZoneId"
+      ],
+      "additionalProperties": false
+    },
+    "ConfigurationMetadata": {
+      "type": "object",
+      "description": "Metadata describing the currently applied proxy configuration.",
+      "properties": {
+        "ConfigFileHash": {
+          "type": "string",
+          "description": "The hash of the currently applied configuration file."
+        },
+        "ConfigArchiveHash": {
+          "type": "string",
+          "description": "The hash of the currently applied configuration archive. Absent when the proxy does not have a configuration archive."
+        },
+        "ConfigFileLastUpdatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The time when the configuration file was last updated."
+        },
+        "ConfigArchiveLastUpdatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The time when the configuration archive was last updated."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ConfigurationFile": {
+      "type": "object",
+      "description": "The configuration file for the proxy.",
+      "properties": {
+        "ConfigurationBytes": {
+          "type": "string",
+          "pattern": "",
+          "description": "The base64-encoded contents of the proxy configuration file. The decoded contents must be a valid Envoy bootstrap configuration for the requested proxy version, and can be at most 128 KB (131,072 bytes)."
+        }
+      },
+      "required": [
+        "ConfigurationBytes"
+      ],
+      "additionalProperties": false
+    },
+    "ConfigurationArchive": {
+      "type": "object",
+      "description": "The configuration archive for the proxy. This is a bundle of the files referenced by the configuration file.",
+      "properties": {
+        "ConfigurationBytes": {
+          "type": "string",
+          "pattern": "",
+          "description": "The base64-encoded contents of the proxy configuration archive. The decoded contents must be a valid ZIP archive with at least one entry. The archive can be at most 10 MB (10,485,760 bytes), with at most 50 entries and at most 50 MB (52,428,800 bytes) of uncompressed content."
+        }
+      },
+      "required": [
+        "ConfigurationBytes"
+      ],
+      "additionalProperties": false
+    },
+    "Tag": {
+      "type": "object",
+      "properties": {
+        "Key": {
+          "type": "string",
+          "description": "The key of the tag.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "Value": {
+          "type": "string",
+          "description": "The value of the tag.",
+          "minLength": 0,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "Arn": {
+      "type": "string",
+      "description": "The Amazon Resource Name (ARN) of the proxy.",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^arn:[a-z-]+:elasticloadbalancing:[a-z0-9-]+:[0-9]{12}:proxy/[a-zA-Z0-9-]+:[a-zA-Z0-9]+$"
+    },
+    "Name": {
+      "type": "string",
+      "description": "The name of the proxy. The name must be unique within your account for the Region.",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "(^[a-zA-Z0-9]+$|^[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]$)"
+    },
+    "Type": {
+      "type": "string",
+      "description": "The type of the proxy.",
+      "enum": [
+        "envoy"
+      ]
+    },
+    "ProxyVersion": {
+      "type": "string",
+      "description": "The version of the proxy software to run.",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^\\d+\\.\\d+$"
+    },
+    "RoleArn": {
+      "type": "string",
+      "description": "The Amazon Resource Name (ARN) of the IAM role whose permissions the proxy uses when it calls AWS services. The role's trust policy must allow the ELB for Envoy service to assume the role.",
+      "minLength": 20,
+      "maxLength": 2048,
+      "pattern": "^arn:[a-z-]+:iam::[0-9]{12}:role/.+$"
+    },
+    "IpAddressingConfiguration": {
+      "$ref": "#/definitions/IpAddressingConfiguration"
+    },
+    "Subnets": {
+      "type": "array",
+      "description": "The IDs of the subnets the proxy is deployed into. All subnets must belong to the same VPC and must be in distinct Availability Zones.",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "pattern": "^subnet-.+$"
+      },
+      "minItems": 1,
+      "insertionOrder": false
+    },
+    "SecurityGroups": {
+      "type": "array",
+      "description": "The IDs of the security groups associated with the proxy.",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024,
+        "pattern": "^sg-.+$"
+      },
+      "minItems": 1,
+      "insertionOrder": false
+    },
+    "ConfigurationFile": {
+      "$ref": "#/definitions/ConfigurationFile"
+    },
+    "ConfigurationArchive": {
+      "$ref": "#/definitions/ConfigurationArchive"
+    },
+    "Attributes": {
+      "type": "array",
+      "description": "The configurable attributes of the proxy, as a list of key-value pairs. Attributes you omit are set to their service-assigned defaults, and removing one from your template resets it to its default. Some attributes can be set only at creation; changing one afterward fails and leaves the proxy unchanged. The AWS WAF setup is one such create-time choice: no web ACL is attached unless you set waf.web_acl_arn at creation to a web ACL you own.",
+      "items": {
+        "$ref": "#/definitions/Attribute"
+      },
+      "arrayType": "AttributeList",
+      "insertionOrder": false
+    },
+    "CustomerKmsKeyArn": {
+      "type": "string",
+      "description": "The ARN of a customer managed AWS KMS key used to encrypt the proxy's configuration. Omit it to use a key owned by the service.",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^arn:[a-z-]+:kms:[a-z0-9-]+:[0-9]{12}:key/(mrk-)?[a-f0-9-]+$"
+    },
+    "Tags": {
+      "type": "array",
+      "description": "The tags assigned to the proxy.",
+      "items": {
+        "$ref": "#/definitions/Tag"
+      },
+      "insertionOrder": false,
+      "maxItems": 200
+    },
+    "DnsName": {
+      "type": "string",
+      "description": "The public DNS name of the proxy."
+    },
+    "VpcId": {
+      "type": "string",
+      "description": "The ID of the VPC that contains the proxy."
+    },
+    "Status": {
+      "type": "string",
+      "description": "The current status of the proxy.",
+      "enum": [
+        "action-required",
+        "active",
+        "create-failed",
+        "create-in-progress",
+        "delete-in-progress",
+        "update-in-progress",
+        "cancel-update-in-progress"
+      ]
+    },
+    "CreatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The time when the proxy was created."
+    },
+    "AvailabilityZones": {
+      "type": "array",
+      "description": "The subnets the proxy is deployed into, together with their Availability Zones.",
+      "items": {
+        "$ref": "#/definitions/SubnetAndZone"
+      },
+      "insertionOrder": false
+    },
+    "ConfigurationMetadata": {
+      "$ref": "#/definitions/ConfigurationMetadata"
+    }
+  },
+  "required": [
+    "Name",
+    "Type",
+    "ProxyVersion",
+    "RoleArn",
+    "IpAddressingConfiguration",
+    "Subnets",
+    "SecurityGroups"
+  ],
+  "additionalProperties": false,
+  "readOnlyProperties": [
+    "/properties/Arn",
+    "/properties/DnsName",
+    "/properties/VpcId",
+    "/properties/Status",
+    "/properties/CreatedAt",
+    "/properties/AvailabilityZones",
+    "/properties/ConfigurationMetadata",
+    "/properties/ConfigurationMetadata/ConfigFileHash",
+    "/properties/ConfigurationMetadata/ConfigArchiveHash",
+    "/properties/ConfigurationMetadata/ConfigFileLastUpdatedAt",
+    "/properties/ConfigurationMetadata/ConfigArchiveLastUpdatedAt"
+  ],
+  "writeOnlyProperties": [
+    "/properties/ConfigurationFile",
+    "/properties/ConfigurationArchive"
+  ],
+  "createOnlyProperties": [
+    "/properties/Name",
+    "/properties/Type",
+    "/properties/ProxyVersion",
+    "/properties/RoleArn",
+    "/properties/IpAddressingConfiguration"
+  ],
+  "primaryIdentifier": [
+    "/properties/Arn"
+  ],
+  "replacementStrategy": "delete_then_create",
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "elasticloadbalancing:TagResource",
+      "elasticloadbalancing:UntagResource",
+      "elasticloadbalancing:ListTagsForResource"
+    ]
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "elasticloadbalancing:CreateProxy",
+        "elasticloadbalancing:GetProxy",
+        "elasticloadbalancing:TagResource",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeSecurityGroups",
+        "ec2:GetSecurityGroupsForVpc",
+        "ec2:ValidateSecurityGroupQuotasForInterface",
+        "iam:PassRole",
+        "iam:CreateServiceLinkedRole",
+        "kms:DescribeKey",
+        "kms:GenerateDataKey",
+        "kms:Decrypt",
+        "wafv2:AssociateWebACL",
+        "elasticloadbalancing:CreateProxyWafAssociation"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "elasticloadbalancing:GetProxy",
+        "elasticloadbalancing:GetProxyAttributes",
+        "elasticloadbalancing:ListTagsForResource"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "elasticloadbalancing:ListTagsForResource",
+        "elasticloadbalancing:UpdateProxyAttributes",
+        "elasticloadbalancing:UpdateProxyConfiguration",
+        "elasticloadbalancing:UpdateProxyNetworkConfiguration",
+        "elasticloadbalancing:UpdateProxyVersion",
+        "elasticloadbalancing:CancelProxyVersionUpdate",
+        "elasticloadbalancing:TagResource",
+        "elasticloadbalancing:UntagResource",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeSecurityGroups",
+        "ec2:GetSecurityGroupsForVpc",
+        "ec2:ValidateSecurityGroupQuotasForInterface",
+        "kms:DescribeKey",
+        "kms:GenerateDataKey",
+        "kms:Decrypt"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "elasticloadbalancing:DeleteProxy",
+        "elasticloadbalancing:GetProxy",
+        "elasticloadbalancing:GetProxyAttributes",
+        "elasticloadbalancing:ListTagsForResource"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "elasticloadbalancing:ListProxies"
+      ]
+    }
+  }
+}

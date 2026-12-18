@@ -181,6 +181,32 @@ func serverlessCacheResource(ctx context.Context) (resource.Resource, error) {
 				objectplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
+		// Property: ConnectionType
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The connection type for the serverless cache. Valid values are vpc or public.",
+		//	  "enum": [
+		//	    "vpc",
+		//	    "public"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"connection_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The connection type for the serverless cache. Valid values are vpc or public.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.String{ /*START VALIDATORS*/
+				stringvalidator.OneOf(
+					"vpc",
+					"public",
+				),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+				stringplanmodifier.RequiresReplaceIfConfigured(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
 		// Property: CreateTime
 		// CloudFormation resource type schema:
 		//
@@ -339,6 +365,34 @@ func serverlessCacheResource(ctx context.Context) (resource.Resource, error) {
 			Computed:    true,
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: NetworkType
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The network type for the serverless cache. Valid values are ipv4, ipv6, or dual_stack.",
+		//	  "enum": [
+		//	    "ipv4",
+		//	    "ipv6",
+		//	    "dual_stack"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"network_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The network type for the serverless cache. Valid values are ipv4, ipv6, or dual_stack.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.String{ /*START VALIDATORS*/
+				stringvalidator.OneOf(
+					"ipv4",
+					"ipv6",
+					"dual_stack",
+				),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+				stringplanmodifier.RequiresReplaceIfConfigured(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
 		// Property: ReaderEndpoint
@@ -536,7 +590,7 @@ func serverlessCacheResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -549,7 +603,7 @@ func serverlessCacheResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 256),
+							stringvalidator.UTF8LengthBetween(0, 256),
 							stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9 _\\.\\/=+:\\-@]*$"), ""),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -612,6 +666,7 @@ func serverlessCacheResource(ctx context.Context) (resource.Resource, error) {
 		"address":                  "Address",
 		"arn":                      "ARN",
 		"cache_usage_limits":       "CacheUsageLimits",
+		"connection_type":          "ConnectionType",
 		"create_time":              "CreateTime",
 		"daily_snapshot_time":      "DailySnapshotTime",
 		"data_storage":             "DataStorage",
@@ -626,6 +681,7 @@ func serverlessCacheResource(ctx context.Context) (resource.Resource, error) {
 		"major_engine_version":     "MajorEngineVersion",
 		"maximum":                  "Maximum",
 		"minimum":                  "Minimum",
+		"network_type":             "NetworkType",
 		"port":                     "Port",
 		"reader_endpoint":          "ReaderEndpoint",
 		"security_group_ids":       "SecurityGroupIds",

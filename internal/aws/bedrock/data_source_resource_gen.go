@@ -306,6 +306,98 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 		//	            }
 		//	          },
 		//	          "type": "object"
+		//	        },
+		//	        "SyncSchedule": {
+		//	          "additionalProperties": false,
+		//	          "description": "Recurring schedule on which the connector automatically refreshes ingested content. Exactly one frequency variant is set.",
+		//	          "oneOf": [
+		//	            {
+		//	              "required": [
+		//	                "Daily"
+		//	              ]
+		//	            },
+		//	            {
+		//	              "required": [
+		//	                "Weekly"
+		//	              ]
+		//	            },
+		//	            {
+		//	              "required": [
+		//	                "Monthly"
+		//	              ]
+		//	            }
+		//	          ],
+		//	          "properties": {
+		//	            "Daily": {
+		//	              "additionalProperties": false,
+		//	              "description": "A daily refresh. The run time is system-chosen (off-peak) and not customer-configurable.",
+		//	              "type": "object"
+		//	            },
+		//	            "Monthly": {
+		//	              "additionalProperties": false,
+		//	              "description": "A monthly refresh on a specified day of the month.",
+		//	              "properties": {
+		//	                "DayOfMonth": {
+		//	                  "additionalProperties": false,
+		//	                  "description": "Day of the month on which a monthly refresh runs. Exactly one variant is set: an explicit day number, or the last calendar day of the month.",
+		//	                  "oneOf": [
+		//	                    {
+		//	                      "required": [
+		//	                        "DayNumber"
+		//	                      ]
+		//	                    },
+		//	                    {
+		//	                      "required": [
+		//	                        "LastDayOfMonth"
+		//	                      ]
+		//	                    }
+		//	                  ],
+		//	                  "properties": {
+		//	                    "DayNumber": {
+		//	                      "description": "Specific day of the month, 1 through 28 (capped at 28 to avoid month-length ambiguity).",
+		//	                      "maximum": 28,
+		//	                      "minimum": 1,
+		//	                      "type": "integer"
+		//	                    },
+		//	                    "LastDayOfMonth": {
+		//	                      "additionalProperties": false,
+		//	                      "description": "Run on the last calendar day of each month.",
+		//	                      "type": "object"
+		//	                    }
+		//	                  },
+		//	                  "type": "object"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "DayOfMonth"
+		//	              ],
+		//	              "type": "object"
+		//	            },
+		//	            "Weekly": {
+		//	              "additionalProperties": false,
+		//	              "description": "A weekly refresh on a specified day of the week.",
+		//	              "properties": {
+		//	                "DayOfWeek": {
+		//	                  "description": "Day of the week.",
+		//	                  "enum": [
+		//	                    "SUNDAY",
+		//	                    "MONDAY",
+		//	                    "TUESDAY",
+		//	                    "WEDNESDAY",
+		//	                    "THURSDAY",
+		//	                    "FRIDAY",
+		//	                    "SATURDAY"
+		//	                  ],
+		//	                  "type": "string"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "DayOfWeek"
+		//	              ],
+		//	              "type": "object"
+		//	            }
+		//	          },
+		//	          "type": "object"
 		//	        }
 		//	      },
 		//	      "type": "object"
@@ -783,7 +875,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 																Validators: []validator.List{ /*START VALIDATORS*/
 																	listvalidator.SizeBetween(1, 25),
 																	listvalidator.ValueStringsAre(
-																		stringvalidator.LengthAtMost(1000),
+																		stringvalidator.UTF8LengthAtMost(1000),
 																	),
 																}, /*END VALIDATORS*/
 																PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -800,7 +892,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 																Validators: []validator.List{ /*START VALIDATORS*/
 																	listvalidator.SizeBetween(1, 25),
 																	listvalidator.ValueStringsAre(
-																		stringvalidator.LengthAtMost(1000),
+																		stringvalidator.UTF8LengthAtMost(1000),
 																	),
 																}, /*END VALIDATORS*/
 																PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -814,7 +906,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 																Optional:    true,
 																Computed:    true,
 																Validators: []validator.String{ /*START VALIDATORS*/
-																	stringvalidator.LengthBetween(1, 50),
+																	stringvalidator.UTF8LengthBetween(1, 50),
 																	fwvalidators.NotNullString(),
 																}, /*END VALIDATORS*/
 																PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -926,7 +1018,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.String{ /*START VALIDATORS*/
-										stringvalidator.LengthBetween(1, 2048),
+										stringvalidator.UTF8LengthBetween(1, 2048),
 										stringvalidator.RegexMatches(regexp.MustCompile("^https://[A-Za-z0-9][^\\s]*$"), ""),
 										fwvalidators.NotNullString(),
 									}, /*END VALIDATORS*/
@@ -1098,6 +1190,106 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 								objectplanmodifier.UseStateForUnknown(),
 							}, /*END PLAN MODIFIERS*/
 						}, /*END ATTRIBUTE*/
+						// Property: SyncSchedule
+						"sync_schedule": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: Daily
+								"daily": schema.StringAttribute{ /*START ATTRIBUTE*/
+									CustomType:  jsontypes.NormalizedType{},
+									Description: "A daily refresh. The run time is system-chosen (off-peak) and not customer-configurable.",
+									Optional:    true,
+									Computed:    true,
+									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+										stringplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: Monthly
+								"monthly": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: DayOfMonth
+										"day_of_month": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+											Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+												// Property: DayNumber
+												"day_number": schema.Int64Attribute{ /*START ATTRIBUTE*/
+													Description: "Specific day of the month, 1 through 28 (capped at 28 to avoid month-length ambiguity).",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.Int64{ /*START VALIDATORS*/
+														int64validator.Between(1, 28),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+														int64planmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
+												// Property: LastDayOfMonth
+												"last_day_of_month": schema.StringAttribute{ /*START ATTRIBUTE*/
+													CustomType:  jsontypes.NormalizedType{},
+													Description: "Run on the last calendar day of each month.",
+													Optional:    true,
+													Computed:    true,
+													PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+														stringplanmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
+											}, /*END SCHEMA*/
+											Description: "Day of the month on which a monthly refresh runs. Exactly one variant is set: an explicit day number, or the last calendar day of the month.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.Object{ /*START VALIDATORS*/
+												fwvalidators.NotNullObject(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+												objectplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "A monthly refresh on a specified day of the month.",
+									Optional:    true,
+									Computed:    true,
+									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+										objectplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: Weekly
+								"weekly": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: DayOfWeek
+										"day_of_week": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "Day of the week.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												stringvalidator.OneOf(
+													"SUNDAY",
+													"MONDAY",
+													"TUESDAY",
+													"WEDNESDAY",
+													"THURSDAY",
+													"FRIDAY",
+													"SATURDAY",
+												),
+												fwvalidators.NotNullString(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "A weekly refresh on a specified day of the week.",
+									Optional:    true,
+									Computed:    true,
+									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+										objectplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "Recurring schedule on which the connector automatically refreshes ingested content. Exactly one frequency variant is set.",
+							Optional:    true,
+							Computed:    true,
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
 					}, /*END SCHEMA*/
 					Description: "Configuration for managed knowledge base connector data sources.",
 					Optional:    true,
@@ -1115,7 +1307,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 							Optional:    true,
 							Computed:    true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(1, 2048),
+								stringvalidator.UTF8LengthBetween(1, 2048),
 								stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws(-cn|-us-gov|-eusc|-iso(-[b-f])?)?:s3:::[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$"), ""),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
@@ -1129,7 +1321,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 							Optional:    true,
 							Computed:    true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(12, 12),
+								stringvalidator.UTF8LengthBetween(12, 12),
 								stringvalidator.RegexMatches(regexp.MustCompile("^[0-9]{12}$"), ""),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1145,7 +1337,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 1),
 								listvalidator.ValueStringsAre(
-									stringvalidator.LengthBetween(1, 300),
+									stringvalidator.UTF8LengthBetween(1, 300),
 								),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -1186,7 +1378,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 																Validators: []validator.List{ /*START VALIDATORS*/
 																	listvalidator.SizeBetween(1, 25),
 																	listvalidator.ValueStringsAre(
-																		stringvalidator.LengthAtMost(1000),
+																		stringvalidator.UTF8LengthAtMost(1000),
 																	),
 																}, /*END VALIDATORS*/
 																PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -1203,7 +1395,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 																Validators: []validator.List{ /*START VALIDATORS*/
 																	listvalidator.SizeBetween(1, 25),
 																	listvalidator.ValueStringsAre(
-																		stringvalidator.LengthAtMost(1000),
+																		stringvalidator.UTF8LengthAtMost(1000),
 																	),
 																}, /*END VALIDATORS*/
 																PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -1217,7 +1409,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 																Optional:    true,
 																Computed:    true,
 																Validators: []validator.String{ /*START VALIDATORS*/
-																	stringvalidator.LengthBetween(1, 50),
+																	stringvalidator.UTF8LengthBetween(1, 50),
 																	fwvalidators.NotNullString(),
 																}, /*END VALIDATORS*/
 																PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1313,7 +1505,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.String{ /*START VALIDATORS*/
-										stringvalidator.LengthBetween(1, 2048),
+										stringvalidator.UTF8LengthBetween(1, 2048),
 										stringvalidator.RegexMatches(regexp.MustCompile("^https://[A-Za-z0-9][^\\s]*$"), ""),
 										fwvalidators.NotNullString(),
 									}, /*END VALIDATORS*/
@@ -1365,7 +1557,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 																Validators: []validator.List{ /*START VALIDATORS*/
 																	listvalidator.SizeBetween(1, 25),
 																	listvalidator.ValueStringsAre(
-																		stringvalidator.LengthAtMost(1000),
+																		stringvalidator.UTF8LengthAtMost(1000),
 																	),
 																}, /*END VALIDATORS*/
 																PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -1382,7 +1574,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 																Validators: []validator.List{ /*START VALIDATORS*/
 																	listvalidator.SizeBetween(1, 25),
 																	listvalidator.ValueStringsAre(
-																		stringvalidator.LengthAtMost(1000),
+																		stringvalidator.UTF8LengthAtMost(1000),
 																	),
 																}, /*END VALIDATORS*/
 																PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -1396,7 +1588,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 																Optional:    true,
 																Computed:    true,
 																Validators: []validator.String{ /*START VALIDATORS*/
-																	stringvalidator.LengthBetween(1, 50),
+																	stringvalidator.UTF8LengthBetween(1, 50),
 																	fwvalidators.NotNullString(),
 																}, /*END VALIDATORS*/
 																PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1493,7 +1685,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.String{ /*START VALIDATORS*/
-										stringvalidator.LengthBetween(1, 50),
+										stringvalidator.UTF8LengthBetween(1, 50),
 										fwvalidators.NotNullString(),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1634,7 +1826,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 									Validators: []validator.List{ /*START VALIDATORS*/
 										listvalidator.SizeBetween(1, 25),
 										listvalidator.ValueStringsAre(
-											stringvalidator.LengthAtMost(1000),
+											stringvalidator.UTF8LengthAtMost(1000),
 										),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -1651,7 +1843,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 									Validators: []validator.List{ /*START VALIDATORS*/
 										listvalidator.SizeBetween(1, 25),
 										listvalidator.ValueStringsAre(
-											stringvalidator.LengthAtMost(1000),
+											stringvalidator.UTF8LengthAtMost(1000),
 										),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
@@ -1680,7 +1872,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.String{ /*START VALIDATORS*/
-										stringvalidator.LengthBetween(15, 40),
+										stringvalidator.UTF8LengthBetween(15, 40),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 										stringplanmodifier.UseStateForUnknown(),
@@ -1824,7 +2016,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 200),
+				stringvalidator.UTF8LengthBetween(1, 200),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -1911,7 +2103,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthBetween(1, 2048),
+						stringvalidator.UTF8LengthBetween(1, 2048),
 						stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws(-cn|-us-gov|-eusc|-iso(-[b-f])?)?:kms:[a-zA-Z0-9-]*:[0-9]{12}:key/[a-zA-Z0-9-]{36}$"), ""),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -2262,7 +2454,8 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 		//	          "enum": [
 		//	            "BEDROCK_FOUNDATION_MODEL",
 		//	            "BEDROCK_DATA_AUTOMATION",
-		//	            "SMART_PARSING"
+		//	            "SMART_PARSING",
+		//	            "MULTI_MODAL_EMBEDDINGS"
 		//	          ],
 		//	          "type": "string"
 		//	        }
@@ -2490,7 +2683,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.String{ /*START VALIDATORS*/
-										stringvalidator.LengthBetween(1, 2048),
+										stringvalidator.UTF8LengthBetween(1, 2048),
 										stringvalidator.RegexMatches(regexp.MustCompile("^(arn:aws(-cn|-us-gov|-eusc|-iso(-[b-f])?)?:(bedrock):[a-z0-9-]{1,20}:([0-9]{12})?:([a-z-]+/)?)?([a-zA-Z0-9.-]{1,63}){0,2}(([:][a-z0-9-]{1,63}){0,2})?(/[a-z0-9]{1,12})?$"), ""),
 										fwvalidators.NotNullString(),
 									}, /*END VALIDATORS*/
@@ -2544,7 +2737,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.String{ /*START VALIDATORS*/
-												stringvalidator.LengthBetween(1, 2048),
+												stringvalidator.UTF8LengthBetween(1, 2048),
 												stringvalidator.RegexMatches(regexp.MustCompile("^s3://.{1,128}$"), ""),
 												fwvalidators.NotNullString(),
 											}, /*END VALIDATORS*/
@@ -2605,7 +2798,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 														Optional:    true,
 														Computed:    true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(0, 2048),
+															stringvalidator.UTF8LengthBetween(0, 2048),
 															stringvalidator.RegexMatches(regexp.MustCompile("^arn:(aws[a-zA-Z-]*)?:lambda:[a-z]{2}(-gov)?-[a-z]+-\\d{1}:\\d{12}:function:[a-zA-Z0-9-_\\.]+(:(\\$LATEST|[a-zA-Z0-9-_]+))?$"), ""),
 															fwvalidators.NotNullString(),
 														}, /*END VALIDATORS*/
@@ -2694,7 +2887,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 									Optional:    true,
 									Computed:    true,
 									Validators: []validator.String{ /*START VALIDATORS*/
-										stringvalidator.LengthBetween(1, 2048),
+										stringvalidator.UTF8LengthBetween(1, 2048),
 										stringvalidator.RegexMatches(regexp.MustCompile("^(arn:aws(-cn|-us-gov|-eusc|-iso(-[b-f])?)?:(bedrock):[a-z0-9-]{1,20}:([0-9]{12})?:([a-z-]+/)?)?([a-zA-Z0-9.-]{1,63}){0,2}(([:][a-z0-9-]{1,63}){0,2})?(/[a-z0-9]{1,12})?$"), ""),
 										fwvalidators.NotNullString(),
 									}, /*END VALIDATORS*/
@@ -2725,7 +2918,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.String{ /*START VALIDATORS*/
-												stringvalidator.LengthBetween(1, 10000),
+												stringvalidator.UTF8LengthBetween(1, 10000),
 												fwvalidators.NotNullString(),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -2758,6 +2951,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 									"BEDROCK_FOUNDATION_MODEL",
 									"BEDROCK_DATA_AUTOMATION",
 									"SMART_PARSING",
+									"MULTI_MODAL_EMBEDDINGS",
 								),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
@@ -2835,10 +3029,14 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 		"created_at":                                     "CreatedAt",
 		"credentials_secret_arn":                         "CredentialsSecretArn",
 		"custom_transformation_configuration":            "CustomTransformationConfiguration",
+		"daily":                                          "Daily",
 		"data_deletion_policy":                           "DataDeletionPolicy",
 		"data_source_configuration":                      "DataSourceConfiguration",
 		"data_source_id":                                 "DataSourceId",
 		"data_source_status":                             "DataSourceStatus",
+		"day_number":                                     "DayNumber",
+		"day_of_month":                                   "DayOfMonth",
+		"day_of_week":                                    "DayOfWeek",
 		"deletion_protection_configuration":              "DeletionProtectionConfiguration",
 		"deletion_protection_status":                     "DeletionProtectionStatus",
 		"deletion_protection_threshold":                  "DeletionProtectionThreshold",
@@ -2861,6 +3059,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 		"kms_key_arn":                                    "KmsKeyArn",
 		"knowledge_base_id":                              "KnowledgeBaseId",
 		"lambda_arn":                                     "LambdaArn",
+		"last_day_of_month":                              "LastDayOfMonth",
 		"level_configurations":                           "LevelConfigurations",
 		"managed_knowledge_base_connector_configuration": "ManagedKnowledgeBaseConnectorConfiguration",
 		"max_pages":                                      "MaxPages",
@@ -2868,6 +3067,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 		"media_extraction_configuration":                 "MediaExtractionConfiguration",
 		"method":                                         "Method",
 		"model_arn":                                      "ModelArn",
+		"monthly":                                        "Monthly",
 		"name":                                           "Name",
 		"object_type":                                    "ObjectType",
 		"overlap_percentage":                             "OverlapPercentage",
@@ -2890,6 +3090,7 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 		"site_urls":                                      "SiteUrls",
 		"source_configuration":                           "SourceConfiguration",
 		"step_to_apply":                                  "StepToApply",
+		"sync_schedule":                                  "SyncSchedule",
 		"tenant_id":                                      "TenantId",
 		"transformation_function":                        "TransformationFunction",
 		"transformation_lambda_configuration":            "TransformationLambdaConfiguration",
@@ -2905,9 +3106,10 @@ func dataSourceResource(ctx context.Context) (resource.Resource, error) {
 		"video_extraction_configuration":                 "VideoExtractionConfiguration",
 		"video_extraction_status":                        "VideoExtractionStatus",
 		"web_configuration":                              "WebConfiguration",
+		"weekly":                                         "Weekly",
 	})
 
-	opts = opts.WithCreateTimeoutInMinutes(0).WithDeleteTimeoutInMinutes(0)
+	opts = opts.WithCreateTimeoutInMinutes(60).WithDeleteTimeoutInMinutes(60)
 
 	opts = opts.WithUpdateTimeoutInMinutes(0)
 

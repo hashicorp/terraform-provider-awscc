@@ -67,6 +67,25 @@ func capabilityDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	  "additionalProperties": false,
 		//	  "description": "The configuration settings for the capability. The structure of this object varies depending on the capability type. For Argo CD capabilities, you can configure IAM Identity Center integration, RBAC role mappings, and network access settings.",
 		//	  "properties": {
+		//	    "Ack": {
+		//	      "additionalProperties": false,
+		//	      "description": "Configuration settings for an ACK (AWS Controllers for Kubernetes) capability.",
+		//	      "properties": {
+		//	        "DisabledServices": {
+		//	          "description": "A list of ACK service names to disable. Controllers for services in this list are not installed or managed.",
+		//	          "insertionOrder": false,
+		//	          "items": {
+		//	            "type": "string"
+		//	          },
+		//	          "type": "array"
+		//	        },
+		//	        "EnableCrossNamespace": {
+		//	          "description": "Whether cross-namespace references are enabled for ACK controllers. When not specified, the service default applies.",
+		//	          "type": "boolean"
+		//	        }
+		//	      },
+		//	      "type": "object"
+		//	    },
 		//	    "ArgoCd": {
 		//	      "additionalProperties": false,
 		//	      "description": "Configuration settings for an Argo CD capability. This includes the Kubernetes namespace, IAM Identity Center integration, RBAC role mappings, and network access configuration.",
@@ -92,6 +111,13 @@ func capabilityDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	            "IdcInstanceArn"
 		//	          ],
 		//	          "type": "object"
+		//	        },
+		//	        "EndpointPrefix": {
+		//	          "description": "An optional prefix for the Argo CD server endpoint. When specified, EKS uses this prefix to generate the server endpoint; otherwise, the endpoint is generated automatically. This value cannot be changed after the capability is created.",
+		//	          "maxLength": 50,
+		//	          "minLength": 1,
+		//	          "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
+		//	          "type": "string"
 		//	        },
 		//	        "Namespace": {
 		//	          "description": "The Kubernetes namespace where Argo CD resources will be created. If not specified, the default namespace is used.",
@@ -180,6 +206,24 @@ func capabilityDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	}
 		"configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: Ack
+				"ack": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: DisabledServices
+						"disabled_services": schema.ListAttribute{ /*START ATTRIBUTE*/
+							ElementType: types.StringType,
+							Description: "A list of ACK service names to disable. Controllers for services in this list are not installed or managed.",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+						// Property: EnableCrossNamespace
+						"enable_cross_namespace": schema.BoolAttribute{ /*START ATTRIBUTE*/
+							Description: "Whether cross-namespace references are enabled for ACK controllers. When not specified, the service default applies.",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "Configuration settings for an ACK (AWS Controllers for Kubernetes) capability.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
 				// Property: ArgoCd
 				"argo_cd": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
@@ -203,6 +247,11 @@ func capabilityDataSource(ctx context.Context) (datasource.DataSource, error) {
 								}, /*END ATTRIBUTE*/
 							}, /*END SCHEMA*/
 							Description: "Configuration for integrating Argo CD with IAM Identity Center. This allows you to use your organization's identity provider for authentication to Argo CD.",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
+						// Property: EndpointPrefix
+						"endpoint_prefix": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "An optional prefix for the Argo CD server endpoint. When specified, EKS uses this prefix to generate the server endpoint; otherwise, the endpoint is generated automatically. This value cannot be changed after the capability is created.",
 							Computed:    true,
 						}, /*END ATTRIBUTE*/
 						// Property: Namespace
@@ -422,6 +471,7 @@ func capabilityDataSource(ctx context.Context) (datasource.DataSource, error) {
 	opts = opts.WithCloudFormationTypeName("AWS::EKS::Capability").WithTerraformTypeName("awscc_eks_capability")
 	opts = opts.WithTerraformSchema(schema)
 	opts = opts.WithAttributeNameMap(map[string]string{
+		"ack":                         "Ack",
 		"argo_cd":                     "ArgoCd",
 		"arn":                         "Arn",
 		"aws_idc":                     "AwsIdc",
@@ -430,6 +480,9 @@ func capabilityDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"configuration":               "Configuration",
 		"created_at":                  "CreatedAt",
 		"delete_propagation_policy":   "DeletePropagationPolicy",
+		"disabled_services":           "DisabledServices",
+		"enable_cross_namespace":      "EnableCrossNamespace",
+		"endpoint_prefix":             "EndpointPrefix",
 		"id":                          "Id",
 		"idc_instance_arn":            "IdcInstanceArn",
 		"idc_managed_application_arn": "IdcManagedApplicationArn",

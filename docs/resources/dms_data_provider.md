@@ -50,12 +50,13 @@ resource "awscc_dms_data_provider" "example" {
 
 ### Optional
 
-- `data_provider_identifier` (String) The property describes an identifier for the data provider. It is used for describing/deleting/modifying can be name/arn
+- `data_provider_identifier` (String) [DEPRECATED] This property is unused and will be ignored. Identity is managed via the resource ARN (primaryIdentifier) and Name (additionalIdentifier).
 - `data_provider_name` (String) The property describes a name to identify the data provider.
 - `description` (String) The optional description of the data provider.
 - `exact_settings` (Boolean) The property describes the exact settings which can be modified
 - `settings` (Attributes) The property identifies the exact type of settings for the data provider. (see [below for nested schema](#nestedatt--settings))
 - `tags` (Attributes Set) An array of key-value pairs to apply to this resource. (see [below for nested schema](#nestedatt--tags))
+- `virtual` (Boolean) Indicates whether the data provider is virtual.
 
 ### Read-Only
 
@@ -99,7 +100,9 @@ Optional:
 
 - `certificate_arn` (String)
 - `database_name` (String)
+- `encryption_algorithm` (Number)
 - `port` (Number)
+- `security_mechanism` (Number)
 - `server_name` (String)
 - `ssl_mode` (String)
 
@@ -135,6 +138,8 @@ Optional:
 - `certificate_arn` (String)
 - `database_name` (String)
 - `port` (Number)
+- `s3_access_role_arn` (String) The ARN for the role the application uses to access its Amazon S3 bucket.
+- `s3_path` (String) The path for the Amazon S3 bucket that the application uses for accessing the user-defined schema.
 - `server_name` (String)
 - `ssl_mode` (String)
 
@@ -174,6 +179,8 @@ Optional:
 - `certificate_arn` (String)
 - `database_name` (String)
 - `port` (Number)
+- `s3_access_role_arn` (String) The ARN for the role the application uses to access its Amazon S3 bucket.
+- `s3_path` (String) The path for the Amazon S3 bucket that the application uses for accessing the user-defined schema.
 - `secrets_manager_oracle_asm_access_role_arn` (String)
 - `secrets_manager_oracle_asm_secret_id` (String)
 - `secrets_manager_security_db_encryption_access_role_arn` (String)

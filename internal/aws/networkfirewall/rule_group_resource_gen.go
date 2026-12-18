@@ -63,7 +63,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 			Optional: true,
 			Computed: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 512),
+				stringvalidator.UTF8LengthBetween(1, 512),
 				stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -104,6 +104,34 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 		//	    "RuleVariables": {
 		//	      "additionalProperties": false,
 		//	      "properties": {
+		//	        "ContextSets": {
+		//	          "additionalProperties": false,
+		//	          "patternProperties": {
+		//	            "": {
+		//	              "additionalProperties": false,
+		//	              "properties": {
+		//	                "Definition": {
+		//	                  "insertionOrder": true,
+		//	                  "items": {
+		//	                    "maxLength": 64,
+		//	                    "minLength": 1,
+		//	                    "pattern": "^.*$",
+		//	                    "type": "string"
+		//	                  },
+		//	                  "maxItems": 1000,
+		//	                  "minItems": 1,
+		//	                  "type": "array",
+		//	                  "uniqueItems": false
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "Definition"
+		//	              ],
+		//	              "type": "object"
+		//	            }
+		//	          },
+		//	          "type": "object"
+		//	        },
 		//	        "IPSets": {
 		//	          "additionalProperties": false,
 		//	          "patternProperties": {
@@ -171,7 +199,8 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 		//	              "items": {
 		//	                "enum": [
 		//	                  "TLS_SNI",
-		//	                  "HTTP_HOST"
+		//	                  "HTTP_HOST",
+		//	                  "AWS_ROUTE_53_RESOLVED_DOMAIN"
 		//	                ],
 		//	                "type": "string"
 		//	              },
@@ -621,7 +650,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 										Optional:    true,
 										Computed:    true,
 										Validators: []validator.String{ /*START VALIDATORS*/
-											stringvalidator.LengthBetween(1, 256),
+											stringvalidator.UTF8LengthBetween(1, 256),
 											stringvalidator.RegexMatches(regexp.MustCompile("^(arn:aws.*)$"), ""),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -646,6 +675,35 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 				// Property: RuleVariables
 				"rule_variables": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: ContextSets
+						"context_sets":            // Pattern: ""
+						schema.MapNestedAttribute{ /*START ATTRIBUTE*/
+							NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: Definition
+									"definition": schema.ListAttribute{ /*START ATTRIBUTE*/
+										ElementType: types.StringType,
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.List{ /*START VALIDATORS*/
+											listvalidator.SizeBetween(1, 1000),
+											listvalidator.ValueStringsAre(
+												stringvalidator.UTF8LengthBetween(1, 64),
+												stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
+											),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+											listplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+							}, /*END NESTED OBJECT*/
+							Optional: true,
+							Computed: true,
+							PlanModifiers: []planmodifier.Map{ /*START PLAN MODIFIERS*/
+								mapplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
 						// Property: IPSets
 						"ip_sets":                 // Pattern: ""
 						schema.MapNestedAttribute{ /*START ATTRIBUTE*/
@@ -658,7 +716,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 										Computed:    true,
 										Validators: []validator.List{ /*START VALIDATORS*/
 											listvalidator.ValueStringsAre(
-												stringvalidator.LengthAtLeast(1),
+												stringvalidator.UTF8LengthAtLeast(1),
 												stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
 											),
 										}, /*END VALIDATORS*/
@@ -686,7 +744,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 										Computed:    true,
 										Validators: []validator.List{ /*START VALIDATORS*/
 											listvalidator.ValueStringsAre(
-												stringvalidator.LengthAtLeast(1),
+												stringvalidator.UTF8LengthAtLeast(1),
 												stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
 											),
 										}, /*END VALIDATORS*/
@@ -742,6 +800,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 											stringvalidator.OneOf(
 												"TLS_SNI",
 												"HTTP_HOST",
+												"AWS_ROUTE_53_RESOLVED_DOMAIN",
 											),
 										),
 										fwvalidators.NotNullList(),
@@ -774,7 +833,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(0, 1000000),
+								stringvalidator.UTF8LengthBetween(0, 1000000),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 								stringplanmodifier.UseStateForUnknown(),
@@ -809,7 +868,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{ /*START VALIDATORS*/
-													stringvalidator.LengthBetween(1, 1024),
+													stringvalidator.UTF8LengthBetween(1, 1024),
 													stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
 													fwvalidators.NotNullString(),
 												}, /*END VALIDATORS*/
@@ -822,7 +881,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{ /*START VALIDATORS*/
-													stringvalidator.LengthBetween(1, 1024),
+													stringvalidator.UTF8LengthBetween(1, 1024),
 													stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
 													fwvalidators.NotNullString(),
 												}, /*END VALIDATORS*/
@@ -882,7 +941,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{ /*START VALIDATORS*/
-													stringvalidator.LengthBetween(1, 1024),
+													stringvalidator.UTF8LengthBetween(1, 1024),
 													stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
 													fwvalidators.NotNullString(),
 												}, /*END VALIDATORS*/
@@ -895,7 +954,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{ /*START VALIDATORS*/
-													stringvalidator.LengthBetween(1, 1024),
+													stringvalidator.UTF8LengthBetween(1, 1024),
 													stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
 													fwvalidators.NotNullString(),
 												}, /*END VALIDATORS*/
@@ -922,7 +981,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 													Optional: true,
 													Computed: true,
 													Validators: []validator.String{ /*START VALIDATORS*/
-														stringvalidator.LengthBetween(1, 128),
+														stringvalidator.UTF8LengthBetween(1, 128),
 														stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
 														fwvalidators.NotNullString(),
 													}, /*END VALIDATORS*/
@@ -937,7 +996,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
 														listvalidator.ValueStringsAre(
-															stringvalidator.LengthBetween(1, 8192),
+															stringvalidator.UTF8LengthBetween(1, 8192),
 															stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
 														),
 													}, /*END VALIDATORS*/
@@ -986,7 +1045,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 																			Optional: true,
 																			Computed: true,
 																			Validators: []validator.String{ /*START VALIDATORS*/
-																				stringvalidator.LengthBetween(1, 128),
+																				stringvalidator.UTF8LengthBetween(1, 128),
 																				stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9-_ ]+$"), ""),
 																				fwvalidators.NotNullString(),
 																			}, /*END VALIDATORS*/
@@ -1027,7 +1086,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{ /*START VALIDATORS*/
-													stringvalidator.LengthBetween(1, 128),
+													stringvalidator.UTF8LengthBetween(1, 128),
 													stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9]+$"), ""),
 													fwvalidators.NotNullString(),
 												}, /*END VALIDATORS*/
@@ -1122,7 +1181,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 																			Optional: true,
 																			Computed: true,
 																			Validators: []validator.String{ /*START VALIDATORS*/
-																				stringvalidator.LengthBetween(1, 255),
+																				stringvalidator.UTF8LengthBetween(1, 255),
 																				stringvalidator.RegexMatches(regexp.MustCompile("^([a-fA-F\\d:\\.]+/\\d{1,3})$"), ""),
 																				fwvalidators.NotNullString(),
 																			}, /*END VALIDATORS*/
@@ -1197,7 +1256,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 																			Optional: true,
 																			Computed: true,
 																			Validators: []validator.String{ /*START VALIDATORS*/
-																				stringvalidator.LengthBetween(1, 255),
+																				stringvalidator.UTF8LengthBetween(1, 255),
 																				stringvalidator.RegexMatches(regexp.MustCompile("^([a-fA-F\\d:\\.]+/\\d{1,3})$"), ""),
 																				fwvalidators.NotNullString(),
 																			}, /*END VALIDATORS*/
@@ -1395,7 +1454,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 		"rule_group_name": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Required: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 128),
+				stringvalidator.UTF8LengthBetween(1, 128),
 				stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9-]+$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1489,7 +1548,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
@@ -1502,7 +1561,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 255),
+							stringvalidator.UTF8LengthBetween(0, 255),
 							stringvalidator.RegexMatches(regexp.MustCompile("^.*$"), ""),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
@@ -1575,6 +1634,7 @@ func ruleGroupResource(ctx context.Context) (resource.Resource, error) {
 		"actions":                            "Actions",
 		"address_definition":                 "AddressDefinition",
 		"capacity":                           "Capacity",
+		"context_sets":                       "ContextSets",
 		"custom_actions":                     "CustomActions",
 		"definition":                         "Definition",
 		"description":                        "Description",

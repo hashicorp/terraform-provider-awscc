@@ -23,6 +23,7 @@ website/node_modules
 .idea
 *.iml
 *.test
+.bob/
 
 website/vendor
 
@@ -33,8 +34,6 @@ website/vendor
 # Keep windows files with windows line endings
 *.winfile eol=crlf
 
-# Update Schema Package Exclusions
-internal/update/makes_error.txt
 last_resource.txt
 
 # Make target logs
@@ -45,3 +44,7 @@ last_resource.txt
 .make-startup-errors.log
 
 *_test.json
+
+# bigdiffer tool binary
+/bigdiffer
+/internal/tools/bigdiffer/bigdiffer

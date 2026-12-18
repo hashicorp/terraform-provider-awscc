@@ -99,7 +99,7 @@
     },
     "SecurityPolicy": {
       "type": "string",
-      "description": ""
+      "description": "The Transport Layer Security (TLS) version + cipher suite for this DomainName."
     },
     "EndpointAccessMode": {
       "type": "string",
@@ -128,7 +128,12 @@
     "tagOnCreate": true,
     "tagUpdatable": true,
     "cloudFormationSystemTags": true,
-    "tagProperty": "/properties/Tags"
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "apigateway:PUT",
+      "apigateway:DELETE",
+      "apigateway:GET"
+    ]
   },
   "additionalProperties": false,
   "primaryIdentifier": [
@@ -149,7 +154,11 @@
       "permissions": [
         "apigateway:POST",
         "apigateway:PUT",
-        "apigateway:GET"
+        "apigateway:GET",
+        "apigateway:AddCertificateToDomain",
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "cloudfront:UpdateDistribution"
       ]
     },
     "read": {
@@ -161,13 +170,20 @@
       "permissions": [
         "apigateway:GET",
         "apigateway:PUT",
-        "apigateway:PATCH"
+        "apigateway:PATCH",
+        "apigateway:DELETE",
+        "apigateway:AddCertificateToDomain",
+        "apigateway:RemoveCertificateFromDomain",
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "cloudfront:UpdateDistribution"
       ]
     },
     "delete": {
       "permissions": [
         "apigateway:GET",
-        "apigateway:DELETE"
+        "apigateway:DELETE",
+        "apigateway:RemoveCertificateFromDomain"
       ]
     },
     "list": {

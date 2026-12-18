@@ -200,6 +200,7 @@ resource "awscc_ecs_task_definition" "example" {
 - `task_role_arn` (String) The short name or full Amazon Resource Name (ARN) of the IAMlong role that grants containers in the task permission to call AWS APIs on your behalf. For more information, see [Amazon ECS Task Role](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html) in the *Amazon Elastic Container Service Developer Guide*.
  IAM roles for tasks on Windows require that the ``-EnableTaskIAMRole`` option is set when you launch the Amazon ECS-optimized Windows AMI. Your containers must also run some configuration code to use the feature. For more information, see [Windows IAM roles for tasks](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/windows_task_IAM_roles.html) in the *Amazon Elastic Container Service Developer Guide*.
   String validation is done on the ECS side. If an invalid string value is given for ``TaskRoleArn``, it may cause the Cloudformation job to hang.
+- `trusted_execution_configuration` (Attributes) (see [below for nested schema](#nestedatt--trusted_execution_configuration))
 - `volumes` (Attributes Set) The list of data volume definitions for the task. For more information, see [Using data volumes in tasks](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using_data_volumes.html) in the *Amazon Elastic Container Service Developer Guide*.
   The ``host`` and ``sourcePath`` parameters aren't supported for tasks run on FARGATElong. (see [below for nested schema](#nestedatt--volumes))
 
@@ -558,7 +559,7 @@ Optional:
  The default ephemeral port range for Docker version 1.6.0 and later is listed on the instance under ``/proc/sys/net/ipv4/ip_local_port_range``. If this kernel parameter is unavailable, the default ephemeral port range from 49153 through 65535 (Linux) or 49152 through 65535 (Windows) is used. Do not attempt to specify a host port in the ephemeral port range as these are reserved for automatic assignment. In general, ports below 32768 are outside of the ephemeral port range.
  The default reserved ports are 22 for SSH, the Docker ports 2375 and 2376, and the Amazon ECS container agent ports 51678-51680. Any host port that was previously specified in a running task is also reserved while the task is running. That is, after a task stops, the host port is released. The current reserved ports are displayed in the ``remainingResources`` of [DescribeContainerInstances](https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_DescribeContainerInstances.html) output. A container instance can have up to 100 reserved ports at a time. This number includes the default reserved ports. Automatically assigned ports aren't included in the 100 reserved ports quota.
 - `name` (String) The name that's used for the port mapping. This parameter is the name that you use in the ``serviceConnectConfiguration`` and the ``vpcLatticeConfigurations`` of a service. The name can include up to 64 characters. The characters can include lowercase letters, numbers, underscores (_), and hyphens (-). The name can't start with a hyphen.
-- `protocol` (String) The protocol used for the port mapping. Valid values are ``tcp`` and ``udp``. The default is ``tcp``. ``protocol`` is immutable in a Service Connect service. Updating this field requires a service deletion and redeployment.
+- `protocol` (String) The protocol that's used for the port mapping. Valid values are ``tcp`` and ``udp`` (case-sensitive). The default is ``tcp``. Amazon ECS treats any other specified value as ``tcp``. ``protocol`` is immutable in a Service Connect service. To update this field, you must delete and redeploy the service.
 
 
 <a id="nestedatt--container_definitions--repository_credentials"></a>
@@ -575,11 +576,29 @@ Optional:
 
 Optional:
 
+- `sharing_strategy` (Attributes) (see [below for nested schema](#nestedatt--container_definitions--resource_requirements--sharing_strategy))
 - `type` (String) The type of resource to assign to a container.
 - `value` (String) The value for the specified resource type.
  When the type is ``GPU``, the value is the number of physical ``GPUs`` the Amazon ECS container agent reserves for the container. The number of GPUs that's reserved for all containers in a task can't exceed the number of available GPUs on the container instance that the task is launched on. You can also specify ``ALL`` to allocate all available GPUs on the instance to the container.
  When the type is ``NeuronDevice``, the value must be ``ALL``. This allocates all available Neuron devices on the instance to the container. Only one container in a task can specify ``NeuronDevice`` resources. This resource type is only supported on Managed Instances.
  When the type is ``InferenceAccelerator``, the ``value`` matches the ``deviceName`` for an [InferenceAccelerator](https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_InferenceAccelerator.html) specified in a task definition.
+
+<a id="nestedatt--container_definitions--resource_requirements--sharing_strategy"></a>
+### Nested Schema for `container_definitions.resource_requirements.sharing_strategy`
+
+Optional:
+
+- `nvidia_mps` (Attributes) (see [below for nested schema](#nestedatt--container_definitions--resource_requirements--sharing_strategy--nvidia_mps))
+
+<a id="nestedatt--container_definitions--resource_requirements--sharing_strategy--nvidia_mps"></a>
+### Nested Schema for `container_definitions.resource_requirements.sharing_strategy.nvidia_mps`
+
+Optional:
+
+- `max_compute_percent` (Number) The maximum percentage of the GPU's compute capacity that the container can use.
+- `memory` (Number) The amount of GPU memory, in MiB, allocated to the container.
+
+
 
 
 <a id="nestedatt--container_definitions--restart_policy"></a>
@@ -704,6 +723,15 @@ Optional:
 
 - `key` (String) One part of a key-value pair that make up a tag. A ``key`` is a general label that acts like a category for more specific tag values.
 - `value` (String) The optional part of a key-value pair that make up a tag. A ``value`` acts as a descriptor within a tag category (key).
+
+
+<a id="nestedatt--trusted_execution_configuration"></a>
+### Nested Schema for `trusted_execution_configuration`
+
+Optional:
+
+- `attestation_policy` (String) A base64-encoded attestation policy that verifies the workload before the task runs. Only valid when IsolationMode is CONFIDENTIAL_SANDBOX.
+- `isolation_mode` (String) The isolation mode for the task. SHARED uses standard shared placement. ISOLATED_SANDBOX runs the task in its own isolated sandbox on a shared instance with hypervisor-level isolation. CONFIDENTIAL_SANDBOX runs the task in an isolated sandbox and supports an attestation policy to verify the workload before it runs.
 
 
 <a id="nestedatt--volumes"></a>

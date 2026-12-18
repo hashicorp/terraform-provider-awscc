@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
@@ -71,7 +72,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 1000),
+							stringvalidator.UTF8LengthBetween(1, 1000),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -225,10 +226,50 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthAtMost(615),
+				stringvalidator.UTF8LengthAtMost(615),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: DevOpsAgentConfiguration
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "additionalProperties": false,
+		//	  "description": "Links the service to an AWS DevOps Agent Agent Space. Provide AgentSpaceArn to connect the service; omit this property to leave an existing link unchanged. The DevOps Agent integration is governed by the service's resilience policy and operates in analysis-only mode.",
+		//	  "properties": {
+		//	    "AgentSpaceArn": {
+		//	      "description": "The ARN of the DevOps Agent Agent Space to link to this service.",
+		//	      "pattern": "",
+		//	      "type": "string"
+		//	    }
+		//	  },
+		//	  "required": [
+		//	    "AgentSpaceArn"
+		//	  ],
+		//	  "type": "object"
+		//	}
+		"dev_ops_agent_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: AgentSpaceArn
+				"agent_space_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Description: "The ARN of the DevOps Agent Agent Space to link to this service.",
+					Optional:    true,
+					Computed:    true,
+					Validators: []validator.String{ /*START VALIDATORS*/
+						fwvalidators.NotNullString(),
+					}, /*END VALIDATORS*/
+					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+						stringplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Description: "Links the service to an AWS DevOps Agent Agent Space. Provide AgentSpaceArn to connect the service; omit this property to leave an existing link unchanged. The DevOps Agent integration is governed by the service's resilience policy and operates in analysis-only mode.",
+			Optional:    true,
+			Computed:    true,
+			PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+				objectplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
 		// Property: EffectivePolicyValues
@@ -490,6 +531,72 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//	                "pattern": "",
 		//	                "type": "string"
 		//	              },
+		//	              "LabelSelector": {
+		//	                "additionalProperties": false,
+		//	                "description": "Kubernetes label selector that scopes discovery to matching objects in the specified namespaces. An object must satisfy both MatchLabels and MatchExpressions. Specify at least one of them; a selector carrying neither is treated as though no selector were supplied, and all supported objects in the specified namespaces are discovered.",
+		//	                "properties": {
+		//	                  "MatchExpressions": {
+		//	                    "description": "Label selector requirements an object must satisfy to be discovered. Up to 20 requirements, all of which must match.",
+		//	                    "insertionOrder": false,
+		//	                    "items": {
+		//	                      "additionalProperties": false,
+		//	                      "description": "A single label selector requirement. Specify Values when Operator is IN or NOT_IN, and omit Values when Operator is EXISTS or DOES_NOT_EXIST.",
+		//	                      "properties": {
+		//	                        "Key": {
+		//	                          "description": "Label key the requirement applies to.",
+		//	                          "maxLength": 317,
+		//	                          "minLength": 1,
+		//	                          "pattern": "^([a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?/)?[a-zA-Z0-9]([-a-zA-Z0-9_.]{0,61}[a-zA-Z0-9])?$",
+		//	                          "type": "string"
+		//	                        },
+		//	                        "Operator": {
+		//	                          "description": "Operator applied to the label key.",
+		//	                          "enum": [
+		//	                            "IN",
+		//	                            "NOT_IN",
+		//	                            "EXISTS",
+		//	                            "DOES_NOT_EXIST"
+		//	                          ],
+		//	                          "type": "string"
+		//	                        },
+		//	                        "Values": {
+		//	                          "description": "Label values the requirement compares against. Up to 20 values. Required for IN and NOT_IN; omit for EXISTS and DOES_NOT_EXIST.",
+		//	                          "insertionOrder": false,
+		//	                          "items": {
+		//	                            "maxLength": 63,
+		//	                            "minLength": 0,
+		//	                            "type": "string"
+		//	                          },
+		//	                          "maxItems": 20,
+		//	                          "minItems": 1,
+		//	                          "type": "array"
+		//	                        }
+		//	                      },
+		//	                      "required": [
+		//	                        "Key",
+		//	                        "Operator"
+		//	                      ],
+		//	                      "type": "object"
+		//	                    },
+		//	                    "maxItems": 20,
+		//	                    "minItems": 1,
+		//	                    "type": "array"
+		//	                  },
+		//	                  "MatchLabels": {
+		//	                    "additionalProperties": false,
+		//	                    "description": "Label key/value pairs an object must carry to be discovered. Up to 20 pairs.",
+		//	                    "patternProperties": {
+		//	                      "": {
+		//	                        "maxLength": 63,
+		//	                        "minLength": 0,
+		//	                        "type": "string"
+		//	                      }
+		//	                    },
+		//	                    "type": "object"
+		//	                  }
+		//	                },
+		//	                "type": "object"
+		//	              },
 		//	              "Namespaces": {
 		//	                "description": "EKS namespaces.",
 		//	                "insertionOrder": false,
@@ -595,6 +702,94 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 											stringplanmodifier.UseStateForUnknown(),
 										}, /*END PLAN MODIFIERS*/
 									}, /*END ATTRIBUTE*/
+									// Property: LabelSelector
+									"label_selector": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: MatchExpressions
+											"match_expressions": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+												NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+													Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+														// Property: Key
+														"key": schema.StringAttribute{ /*START ATTRIBUTE*/
+															Description: "Label key the requirement applies to.",
+															Optional:    true,
+															Computed:    true,
+															Validators: []validator.String{ /*START VALIDATORS*/
+																stringvalidator.UTF8LengthBetween(1, 317),
+																stringvalidator.RegexMatches(regexp.MustCompile("^([a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?/)?[a-zA-Z0-9]([-a-zA-Z0-9_.]{0,61}[a-zA-Z0-9])?$"), ""),
+																fwvalidators.NotNullString(),
+															}, /*END VALIDATORS*/
+															PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+																stringplanmodifier.UseStateForUnknown(),
+															}, /*END PLAN MODIFIERS*/
+														}, /*END ATTRIBUTE*/
+														// Property: Operator
+														"operator": schema.StringAttribute{ /*START ATTRIBUTE*/
+															Description: "Operator applied to the label key.",
+															Optional:    true,
+															Computed:    true,
+															Validators: []validator.String{ /*START VALIDATORS*/
+																stringvalidator.OneOf(
+																	"IN",
+																	"NOT_IN",
+																	"EXISTS",
+																	"DOES_NOT_EXIST",
+																),
+																fwvalidators.NotNullString(),
+															}, /*END VALIDATORS*/
+															PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+																stringplanmodifier.UseStateForUnknown(),
+															}, /*END PLAN MODIFIERS*/
+														}, /*END ATTRIBUTE*/
+														// Property: Values
+														"values": schema.ListAttribute{ /*START ATTRIBUTE*/
+															ElementType: types.StringType,
+															Description: "Label values the requirement compares against. Up to 20 values. Required for IN and NOT_IN; omit for EXISTS and DOES_NOT_EXIST.",
+															Optional:    true,
+															Computed:    true,
+															Validators: []validator.List{ /*START VALIDATORS*/
+																listvalidator.SizeBetween(1, 20),
+																listvalidator.ValueStringsAre(
+																	stringvalidator.UTF8LengthBetween(0, 63),
+																),
+															}, /*END VALIDATORS*/
+															PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+																generic.Multiset(),
+																listplanmodifier.UseStateForUnknown(),
+															}, /*END PLAN MODIFIERS*/
+														}, /*END ATTRIBUTE*/
+													}, /*END SCHEMA*/
+												}, /*END NESTED OBJECT*/
+												Description: "Label selector requirements an object must satisfy to be discovered. Up to 20 requirements, all of which must match.",
+												Optional:    true,
+												Computed:    true,
+												Validators: []validator.List{ /*START VALIDATORS*/
+													listvalidator.SizeBetween(1, 20),
+												}, /*END VALIDATORS*/
+												PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+													generic.Multiset(),
+													listplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+											// Property: MatchLabels
+											"match_labels":      // Pattern: ""
+											schema.MapAttribute{ /*START ATTRIBUTE*/
+												ElementType: types.StringType,
+												Description: "Label key/value pairs an object must carry to be discovered. Up to 20 pairs.",
+												Optional:    true,
+												Computed:    true,
+												PlanModifiers: []planmodifier.Map{ /*START PLAN MODIFIERS*/
+													mapplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+										Description: "Kubernetes label selector that scopes discovery to matching objects in the specified namespaces. An object must satisfy both MatchLabels and MatchExpressions. Specify at least one of them; a selector carrying neither is treated as though no selector were supplied, and all supported objects in the specified namespaces are discovered.",
+										Optional:    true,
+										Computed:    true,
+										PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+											objectplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
 									// Property: Namespaces
 									"namespaces": schema.ListAttribute{ /*START ATTRIBUTE*/
 										ElementType: types.StringType,
@@ -627,7 +822,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 											Optional:    true,
 											Computed:    true,
 											Validators: []validator.String{ /*START VALIDATORS*/
-												stringvalidator.LengthBetween(1, 128),
+												stringvalidator.UTF8LengthBetween(1, 128),
 												fwvalidators.NotNullString(),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -710,7 +905,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 2048),
+				stringvalidator.UTF8LengthBetween(1, 2048),
 				stringvalidator.RegexMatches(regexp.MustCompile("^((arn:aws(-[^:]+)?:kms:[a-zA-Z0-9-]*:[0-9]{12}:((key/[a-zA-Z0-9-]{36})|(alias/[a-zA-Z0-9-_/]+)))|([a-zA-Z0-9-]{36})|(alias/[a-zA-Z0-9-_/]+))$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -771,7 +966,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		//	    },
 		//	    "InvokerRoleName": {
 		//	      "description": "Name of the invoker IAM role.",
-		//	      "pattern": "^[A-Za-z0-9_+=,.@\\-]{1,64}$",
+		//	      "pattern": "^(([A-Za-z0-9_+=,.@\\-]+/){1,511})?[A-Za-z0-9_+=,.@\\-]{1,64}$",
 		//	      "type": "string"
 		//	    }
 		//	  },
@@ -792,7 +987,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthBetween(20, 2048),
+									stringvalidator.UTF8LengthBetween(20, 2048),
 									stringvalidator.RegexMatches(regexp.MustCompile("^arn:(aws|aws-cn|aws-iso|aws-iso-[a-z]{1}|aws-us-gov):iam::[0-9]{12}:role\\/(([^\\/][\\x21-\\x7E]+\\/){1,511})?[A-Za-z0-9_+=,.@-]{1,64}$"), ""),
 									fwvalidators.NotNullString(),
 								}, /*END VALIDATORS*/
@@ -828,7 +1023,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.RegexMatches(regexp.MustCompile("^[A-Za-z0-9_+=,.@\\-]{1,64}$"), ""),
+						stringvalidator.RegexMatches(regexp.MustCompile("^(([A-Za-z0-9_+=,.@\\-]+/){1,511})?[A-Za-z0-9_+=,.@\\-]{1,64}$"), ""),
 						fwvalidators.NotNullString(),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -972,7 +1167,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 										Optional:    true,
 										Computed:    true,
 										Validators: []validator.String{ /*START VALIDATORS*/
-											stringvalidator.LengthBetween(3, 512),
+											stringvalidator.UTF8LengthBetween(3, 512),
 											stringvalidator.RegexMatches(regexp.MustCompile("^(s3://)?[a-z0-9][a-z0-9.-]{1,61}[a-z0-9](/.*)?$"), ""),
 											fwvalidators.NotNullString(),
 										}, /*END VALIDATORS*/
@@ -1066,7 +1261,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1079,7 +1274,7 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 256),
+							stringvalidator.UTF8LengthBetween(0, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1143,52 +1338,58 @@ func serviceResource(ctx context.Context) (resource.Resource, error) {
 		})
 
 	opts = opts.WithAttributeNameMap(map[string]string{
-		"assertions":               "Assertions",
-		"associated_systems":       "AssociatedSystems",
-		"availability_slo":         "AvailabilitySlo",
-		"bucket_owner":             "BucketOwner",
-		"bucket_path":              "BucketPath",
-		"cfn_stack_arn":            "CfnStackArn",
-		"cluster_arn":              "ClusterArn",
-		"created_at":               "CreatedAt",
-		"cross_account_role_arn":   "CrossAccountRoleArn",
-		"cross_account_role_arns":  "CrossAccountRoleArns",
-		"dependency_discovery":     "DependencyDiscovery",
-		"description":              "Description",
-		"design_file_s3_url":       "DesignFileS3Url",
-		"effective_policy_values":  "EffectivePolicyValues",
-		"eks":                      "Eks",
-		"external_id":              "ExternalId",
-		"input_sources":            "InputSources",
-		"invoker_role_name":        "InvokerRoleName",
-		"key":                      "Key",
-		"kms_key_id":               "KmsKeyId",
-		"multi_az_dr_approach":     "MultiAzDrApproach",
-		"multi_az_rpo":             "MultiAzRpo",
-		"multi_az_rto":             "MultiAzRto",
-		"multi_region_dr_approach": "MultiRegionDrApproach",
-		"multi_region_rpo":         "MultiRegionRpo",
-		"multi_region_rto":         "MultiRegionRto",
-		"name":                     "Name",
-		"namespaces":               "Namespaces",
-		"permission_model":         "PermissionModel",
-		"policy_arn":               "PolicyArn",
-		"policy_name":              "PolicyName",
-		"regions":                  "Regions",
-		"report_configuration":     "ReportConfiguration",
-		"report_output":            "ReportOutput",
-		"resource_configuration":   "ResourceConfiguration",
-		"resource_tags":            "ResourceTags",
-		"s3":                       "S3",
-		"service_arn":              "ServiceArn",
-		"system_arn":               "SystemArn",
-		"tags":                     "Tags",
-		"text":                     "Text",
-		"tf_state_file_url":        "TfStateFileUrl",
-		"updated_at":               "UpdatedAt",
-		"user_journey_ids":         "UserJourneyIds",
-		"value":                    "Value",
-		"values":                   "Values",
+		"agent_space_arn":             "AgentSpaceArn",
+		"assertions":                  "Assertions",
+		"associated_systems":          "AssociatedSystems",
+		"availability_slo":            "AvailabilitySlo",
+		"bucket_owner":                "BucketOwner",
+		"bucket_path":                 "BucketPath",
+		"cfn_stack_arn":               "CfnStackArn",
+		"cluster_arn":                 "ClusterArn",
+		"created_at":                  "CreatedAt",
+		"cross_account_role_arn":      "CrossAccountRoleArn",
+		"cross_account_role_arns":     "CrossAccountRoleArns",
+		"dependency_discovery":        "DependencyDiscovery",
+		"description":                 "Description",
+		"design_file_s3_url":          "DesignFileS3Url",
+		"dev_ops_agent_configuration": "DevOpsAgentConfiguration",
+		"effective_policy_values":     "EffectivePolicyValues",
+		"eks":                         "Eks",
+		"external_id":                 "ExternalId",
+		"input_sources":               "InputSources",
+		"invoker_role_name":           "InvokerRoleName",
+		"key":                         "Key",
+		"kms_key_id":                  "KmsKeyId",
+		"label_selector":              "LabelSelector",
+		"match_expressions":           "MatchExpressions",
+		"match_labels":                "MatchLabels",
+		"multi_az_dr_approach":        "MultiAzDrApproach",
+		"multi_az_rpo":                "MultiAzRpo",
+		"multi_az_rto":                "MultiAzRto",
+		"multi_region_dr_approach":    "MultiRegionDrApproach",
+		"multi_region_rpo":            "MultiRegionRpo",
+		"multi_region_rto":            "MultiRegionRto",
+		"name":                        "Name",
+		"namespaces":                  "Namespaces",
+		"operator":                    "Operator",
+		"permission_model":            "PermissionModel",
+		"policy_arn":                  "PolicyArn",
+		"policy_name":                 "PolicyName",
+		"regions":                     "Regions",
+		"report_configuration":        "ReportConfiguration",
+		"report_output":               "ReportOutput",
+		"resource_configuration":      "ResourceConfiguration",
+		"resource_tags":               "ResourceTags",
+		"s3":                          "S3",
+		"service_arn":                 "ServiceArn",
+		"system_arn":                  "SystemArn",
+		"tags":                        "Tags",
+		"text":                        "Text",
+		"tf_state_file_url":           "TfStateFileUrl",
+		"updated_at":                  "UpdatedAt",
+		"user_journey_ids":            "UserJourneyIds",
+		"value":                       "Value",
+		"values":                      "Values",
 	})
 
 	opts = opts.WithWriteOnlyPropertyPaths([]string{

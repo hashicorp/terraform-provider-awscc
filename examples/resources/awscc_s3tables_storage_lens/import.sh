@@ -1,0 +1,1 @@
+$ terraform import awscc_s3tables_storage_lens.example "storage_lens_arn"

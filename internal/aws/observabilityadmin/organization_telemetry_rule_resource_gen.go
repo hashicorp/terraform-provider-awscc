@@ -242,6 +242,13 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 		//	          },
 		//	          "type": "object"
 		//	        },
+		//	        "KmsKeyArn": {
+		//	          "description": "The Amazon Resource Name (ARN) of the customer-managed AWS KMS key used to encrypt the destination log groups specified in the Telemetry Rule.",
+		//	          "maxLength": 2048,
+		//	          "minLength": 1,
+		//	          "pattern": "^arn:aws[a-zA-Z-]*:kms:[a-z0-9-]+:\\d{12}:key/(mrk-)?[a-f0-9-]+$",
+		//	          "type": "string"
+		//	        },
 		//	        "LogDeliveryParameters": {
 		//	          "additionalProperties": false,
 		//	          "description": "Parameters for log delivery configuration",
@@ -251,13 +258,36 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 		//	              "insertionOrder": false,
 		//	              "items": {
 		//	                "enum": [
-		//	                  "SECURITY_FINDING_LOGS"
+		//	                  "SECURITY_FINDING_LOGS",
+		//	                  "S3_SERVER_ACCESS_LOGS",
+		//	                  "ACCESS_LOGS",
+		//	                  "CONNECTION_LOGS",
+		//	                  "ALB_ACCESS_LOGS",
+		//	                  "ALB_CONNECTION_LOGS",
+		//	                  "ALB_HEALTH_CHECK_LOGS"
 		//	                ],
 		//	                "type": "string"
 		//	              },
 		//	              "minItems": 1,
 		//	              "type": "array",
 		//	              "uniqueItems": true
+		//	            }
+		//	          },
+		//	          "type": "object"
+		//	        },
+		//	        "MskMonitoringParameters": {
+		//	          "additionalProperties": false,
+		//	          "description": "Configuration parameters for Amazon MSK cluster monitoring.",
+		//	          "properties": {
+		//	            "EnhancedMonitoring": {
+		//	              "description": "The level of enhanced monitoring for the MSK cluster.",
+		//	              "enum": [
+		//	                "DEFAULT",
+		//	                "PER_BROKER",
+		//	                "PER_TOPIC_PER_BROKER",
+		//	                "PER_TOPIC_PER_PARTITION"
+		//	              ],
+		//	              "type": "string"
 		//	            }
 		//	          },
 		//	          "type": "object"
@@ -447,7 +477,13 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 		//	        "AWS::EKS::Cluster",
 		//	        "AWS::ElasticLoadBalancingV2::LoadBalancer",
 		//	        "AWS::EC2::Instance",
-		//	        "AWS::SecurityHub::Hub"
+		//	        "AWS::SecurityHub::Hub",
+		//	        "AWS::SecurityHub::HubV2",
+		//	        "AWS::S3::Bucket",
+		//	        "AWS::MSK::Cluster",
+		//	        "AWS::CloudFront::Distribution",
+		//	        "AWS::CloudWatch::OTelEnrichment",
+		//	        "AWS::XRay::TransactionSearchConfig"
 		//	      ],
 		//	      "type": "string"
 		//	    },
@@ -482,7 +518,9 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 		//	      "description": "Telemetry Type associated with the Organization Telemetry Rule",
 		//	      "enum": [
 		//	        "Logs",
-		//	        "Metrics"
+		//	        "Traces",
+		//	        "Metrics",
+		//	        "Insights"
 		//	      ],
 		//	      "type": "string"
 		//	    }
@@ -555,7 +593,7 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 															Optional:    true,
 															Computed:    true,
 															Validators: []validator.String{ /*START VALIDATORS*/
-																stringvalidator.LengthBetween(1, 1000),
+																stringvalidator.UTF8LengthBetween(1, 1000),
 															}, /*END VALIDATORS*/
 															PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 																stringplanmodifier.UseStateForUnknown(),
@@ -699,6 +737,19 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 								objectplanmodifier.UseStateForUnknown(),
 							}, /*END PLAN MODIFIERS*/
 						}, /*END ATTRIBUTE*/
+						// Property: KmsKeyArn
+						"kms_key_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "The Amazon Resource Name (ARN) of the customer-managed AWS KMS key used to encrypt the destination log groups specified in the Telemetry Rule.",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.String{ /*START VALIDATORS*/
+								stringvalidator.UTF8LengthBetween(1, 2048),
+								stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws[a-zA-Z-]*:kms:[a-z0-9-]+:\\d{12}:key/(mrk-)?[a-f0-9-]+$"), ""),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+								stringplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
 						// Property: LogDeliveryParameters
 						"log_delivery_parameters": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
@@ -713,6 +764,12 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 										setvalidator.ValueStringsAre(
 											stringvalidator.OneOf(
 												"SECURITY_FINDING_LOGS",
+												"S3_SERVER_ACCESS_LOGS",
+												"ACCESS_LOGS",
+												"CONNECTION_LOGS",
+												"ALB_ACCESS_LOGS",
+												"ALB_CONNECTION_LOGS",
+												"ALB_HEALTH_CHECK_LOGS",
 											),
 										),
 									}, /*END VALIDATORS*/
@@ -722,6 +779,34 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 								}, /*END ATTRIBUTE*/
 							}, /*END SCHEMA*/
 							Description: "Parameters for log delivery configuration",
+							Optional:    true,
+							Computed:    true,
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: MskMonitoringParameters
+						"msk_monitoring_parameters": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: EnhancedMonitoring
+								"enhanced_monitoring": schema.StringAttribute{ /*START ATTRIBUTE*/
+									Description: "The level of enhanced monitoring for the MSK cluster.",
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.String{ /*START VALIDATORS*/
+										stringvalidator.OneOf(
+											"DEFAULT",
+											"PER_BROKER",
+											"PER_TOPIC_PER_BROKER",
+											"PER_TOPIC_PER_PARTITION",
+										),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+										stringplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "Configuration parameters for Amazon MSK cluster monitoring.",
 							Optional:    true,
 							Computed:    true,
 							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
@@ -872,7 +957,7 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 																			Optional:    true,
 																			Computed:    true,
 																			Validators: []validator.String{ /*START VALIDATORS*/
-																				stringvalidator.LengthBetween(1, 1024),
+																				stringvalidator.UTF8LengthBetween(1, 1024),
 																				stringvalidator.RegexMatches(regexp.MustCompile("^[0-9A-Za-z_\\-:]+$"), ""),
 																			}, /*END VALIDATORS*/
 																			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -959,7 +1044,7 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 														Optional:    true,
 														Computed:    true,
 														Validators: []validator.String{ /*START VALIDATORS*/
-															stringvalidator.LengthBetween(1, 64),
+															stringvalidator.UTF8LengthBetween(1, 64),
 															fwvalidators.NotNullString(),
 														}, /*END VALIDATORS*/
 														PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1020,6 +1105,7 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 					PlanModifiers: []planmodifier.Set{ /*START PLAN MODIFIERS*/
 						setplanmodifier.UseStateForUnknown(),
 					}, /*END PLAN MODIFIERS*/
+					// Regions is a write-only property.
 				}, /*END ATTRIBUTE*/
 				// Property: ResourceType
 				"resource_type": schema.StringAttribute{ /*START ATTRIBUTE*/
@@ -1034,6 +1120,12 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 							"AWS::ElasticLoadBalancingV2::LoadBalancer",
 							"AWS::EC2::Instance",
 							"AWS::SecurityHub::Hub",
+							"AWS::SecurityHub::HubV2",
+							"AWS::S3::Bucket",
+							"AWS::MSK::Cluster",
+							"AWS::CloudFront::Distribution",
+							"AWS::CloudWatch::OTelEnrichment",
+							"AWS::XRay::TransactionSearchConfig",
 						),
 					}, /*END VALIDATORS*/
 				}, /*END ATTRIBUTE*/
@@ -1085,7 +1177,9 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 					Validators: []validator.String{ /*START VALIDATORS*/
 						stringvalidator.OneOf(
 							"Logs",
+							"Traces",
 							"Metrics",
+							"Insights",
 						),
 					}, /*END VALIDATORS*/
 				}, /*END ATTRIBUTE*/
@@ -1124,7 +1218,7 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 			Description: "The name of the organization telemetry rule",
 			Required:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 100),
+				stringvalidator.UTF8LengthBetween(1, 100),
 				stringvalidator.RegexMatches(regexp.MustCompile("^[0-9A-Za-z-]+$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1172,7 +1266,7 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1185,7 +1279,7 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 256),
+							stringvalidator.UTF8LengthBetween(0, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -1244,12 +1338,14 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 		"destination_type":                     "DestinationType",
 		"elb_load_balancer_logging_parameters": "ELBLoadBalancerLoggingParameters",
 		"ends_with":                            "EndsWith",
+		"enhanced_monitoring":                  "EnhancedMonitoring",
 		"equals":                               "Equals",
 		"field":                                "Field",
 		"field_delimiter":                      "FieldDelimiter",
 		"field_selectors":                      "FieldSelectors",
 		"filters":                              "Filters",
 		"key":                                  "Key",
+		"kms_key_arn":                          "KmsKeyArn",
 		"label_name":                           "LabelName",
 		"label_name_condition":                 "LabelNameCondition",
 		"log_delivery_parameters":              "LogDeliveryParameters",
@@ -1259,6 +1355,7 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 		"logging_filter":                       "LoggingFilter",
 		"max_aggregation_interval":             "MaxAggregationInterval",
 		"method":                               "Method",
+		"msk_monitoring_parameters":            "MskMonitoringParameters",
 		"name":                                 "Name",
 		"not_ends_with":                        "NotEndsWith",
 		"not_equals":                           "NotEquals",
@@ -1290,6 +1387,9 @@ func organizationTelemetryRuleResource(ctx context.Context) (resource.Resource, 
 		"waf_logging_parameters":               "WAFLoggingParameters",
 	})
 
+	opts = opts.WithWriteOnlyPropertyPaths([]string{
+		"/properties/Rule/Regions",
+	})
 	opts = opts.WithCreateTimeoutInMinutes(0).WithDeleteTimeoutInMinutes(0)
 
 	opts = opts.WithUpdateTimeoutInMinutes(0)

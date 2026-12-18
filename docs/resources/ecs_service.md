@@ -131,6 +131,7 @@ resource "awscc_ecs_service" "nginx" {
  When you use Amazon ECS managed tags, you must set the ``propagateTags`` request parameter.
 - `enable_execute_command` (Boolean) Determines whether the execute command functionality is turned on for the service. If ``true``, the execute command functionality is turned on for all containers in tasks as part of the service.
 - `force_new_deployment` (Attributes) Determines whether to force a new deployment of the service. By default, deployments aren't forced. You can use this option to start a new deployment with no service definition changes. For example, you can update a service's tasks to use a newer Docker image with the same image/tag combination (``my_image:latest``) or to roll Fargate tasks onto a newer platform version. (see [below for nested schema](#nestedatt--force_new_deployment))
+- `gateway_connectors` (Attributes List) (see [below for nested schema](#nestedatt--gateway_connectors))
 - `health_check_grace_period_seconds` (Number) The period of time, in seconds, that the Amazon ECS service scheduler ignores unhealthy Elastic Load Balancing, VPC Lattice, and container health checks after a task has first started. If you do not specify a health check grace period value, the default value of 0 is used. If you do not use any of the health checks, then ``healthCheckGracePeriodSeconds`` is unused.
  If your service has more running tasks than desired, unhealthy tasks in the grace period might be stopped to reach the desired count.
 - `launch_type` (String) The launch type on which to run your service. For more information, see [Amazon ECS Launch Types](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/launch_types.html) in the *Amazon Elastic Container Service Developer Guide*.
@@ -230,6 +231,7 @@ Optional:
 - `canary_configuration` (Attributes) Configuration for canary deployment strategy. Only valid when the deployment strategy is ``CANARY``. This configuration enables shifting a fixed percentage of traffic for testing, followed by shifting the remaining traffic after a bake period. (see [below for nested schema](#nestedatt--deployment_configuration--canary_configuration))
 - `deployment_circuit_breaker` (Attributes) The deployment circuit breaker can only be used for services using the rolling update (``ECS``) deployment type.
   The *deployment circuit breaker* determines whether a service deployment will fail if the service can't reach a steady state. If you use the deployment circuit breaker, a service deployment will transition to a failed state and stop launching new tasks. If you use the rollback option, when a service deployment fails, the service is rolled back to the last deployment that completed successfully. For more information, see [Rolling update](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html) in the *Amazon Elastic Container Service Developer Guide* (see [below for nested schema](#nestedatt--deployment_configuration--deployment_circuit_breaker))
+- `early_success_criteria` (Attributes) The early success criteria configuration for a rolling deployment. With early success criteria, you can configure an Amazon ECS deployment to complete faster. Amazon ECS declares a deployment successful once a target percentage of tasks are healthy, instead of waiting for the service to fully stabilize. (see [below for nested schema](#nestedatt--deployment_configuration--early_success_criteria))
 - `lifecycle_hooks` (Attributes List) An array of deployment lifecycle hook objects to run custom logic or pause the deployment at specific stages of the deployment lifecycle. (see [below for nested schema](#nestedatt--deployment_configuration--lifecycle_hooks))
 - `linear_configuration` (Attributes) Configuration for linear deployment strategy. Only valid when the deployment strategy is ``LINEAR``. This configuration enables progressive traffic shifting in equal percentage increments with configurable bake times between each step. (see [below for nested schema](#nestedatt--deployment_configuration--linear_configuration))
 - `maximum_percent` (Number) If a service is using the rolling update (``ECS``) deployment type, the ``maximumPercent`` parameter represents an upper limit on the number of your service's tasks that are allowed in the ``RUNNING`` or ``PENDING`` state during a deployment, as a percentage of the ``desiredCount`` (rounded down to the nearest integer). This parameter enables you to define the deployment batch size. For example, if your service is using the ``REPLICA`` service scheduler and has a ``desiredCount`` of four tasks and a ``maximumPercent`` value of 200%, the scheduler may start four new tasks before stopping the four older tasks (provided that the cluster resources required to do this are available). The default ``maximumPercent`` value for a service using the ``REPLICA`` service scheduler is 200%.
@@ -284,18 +286,32 @@ Optional:
 Optional:
 
 - `enable` (Boolean) Determines whether to use the deployment circuit breaker logic for the service.
-- `reset_on_healthy_task` (Boolean)
+- `reset_on_healthy_task` (Boolean) Specifies whether the deployment circuit breaker resets its failure count when a task reaches a healthy state. When set to ``true``, a task that reaches a healthy state resets the failure count to ``0``. When set to ``false``, Amazon ECS does not reset the failure count. The default is ``true``.
 - `rollback` (Boolean) Determines whether to configure Amazon ECS to roll back the service if a service deployment fails. If rollback is on, when a service deployment fails, the service is rolled back to the last deployment that completed successfully.
-- `threshold_configuration` (Attributes) (see [below for nested schema](#nestedatt--deployment_configuration--deployment_circuit_breaker--threshold_configuration))
+- `threshold_configuration` (Attributes) The threshold configuration that controls when the deployment circuit breaker triggers. The ``type`` and ``value`` together determine how many task failures are tolerated before the circuit breaker activates. (see [below for nested schema](#nestedatt--deployment_configuration--deployment_circuit_breaker--threshold_configuration))
 
 <a id="nestedatt--deployment_configuration--deployment_circuit_breaker--threshold_configuration"></a>
 ### Nested Schema for `deployment_configuration.deployment_circuit_breaker.threshold_configuration`
 
 Optional:
 
-- `type` (String)
-- `value` (Number)
+- `type` (String) Determines how Amazon ECS uses ``value`` to calculate the failure threshold. For the percentage types (``BOUNDED_PERCENT`` and ``UNBOUNDED_PERCENT``), Amazon ECS multiplies ``value`` by the latest service desired count. For ``COUNT``, Amazon ECS uses ``value`` directly as the threshold. The default is ``BOUNDED_PERCENT``.
+- `value` (Number) Specifies the integer that Amazon ECS uses to calculate the failure threshold. When ``type`` is ``COUNT``, this value is the failure threshold itself. When ``type`` is a percentage type, Amazon ECS multiplies this value by the latest service desired count to produce the failure threshold. The default is ``50``.
 
+
+
+<a id="nestedatt--deployment_configuration--early_success_criteria"></a>
+### Nested Schema for `deployment_configuration.early_success_criteria`
+
+Optional:
+
+- `enable` (Boolean) Specifies whether to use the early success criteria for the service deployment. When set to ``false``, the deployment uses the default behavior, where Amazon ECS considers the deployment successful when the target service revision fully stabilizes and the previous tasks are removed. The default value is ``false``.
+ When set to ``true``, Amazon ECS monitors the deployment to meet early success criteria. You must also specify ``healthyPercent`` and ``sourceServiceRevisionCleanup``.
+- `healthy_percent` (Number) The percentage of healthy tasks that the target service revision must reach before Amazon ECS considers the deployment successful. This percentage is relative to the service's ``desiredCount`` and must be an integer between ``0`` and ``100``. This value must be greater than or equal to the ``minimumHealthyPercent`` value.
+ After this percentage of tasks is healthy and the bake time elapses, Amazon ECS completes the deployment. Amazon ECS continues to scale the target service revision to 100 percent in the background.
+- `source_service_revision_cleanup` (String) The time when Amazon ECS removes the source revisions' tasks relative to deployment completion. The valid values are:
+  +  ``BLOCKING``—Amazon ECS removes the previous tasks before it marks the deployment as successful.
+  +  ``DEFERRED``—Amazon ECS marks the deployment successful, and then removes the previous tasks in the background.
 
 
 <a id="nestedatt--deployment_configuration--lifecycle_hooks"></a>
@@ -414,6 +430,57 @@ Optional:
 - `force_new_deployment_nonce` (String) When you change the``ForceNewDeploymentNonce`` value in your template, it signals ECS to start a new deployment even though no other service parameters have changed. The value must be a unique, time- varying value like a timestamp, random string, or sequence number. Use this property when you want to ensure your tasks pick up the latest version of a Docker image that uses the same tag but has been updated in the registry.
 
 
+<a id="nestedatt--gateway_connectors"></a>
+### Nested Schema for `gateway_connectors`
+
+Optional:
+
+- `deregistration_delay` (Attributes) (see [below for nested schema](#nestedatt--gateway_connectors--deregistration_delay))
+- `filters` (Attributes) (see [below for nested schema](#nestedatt--gateway_connectors--filters))
+- `health_check` (Attributes) (see [below for nested schema](#nestedatt--gateway_connectors--health_check))
+- `port_name` (String)
+
+<a id="nestedatt--gateway_connectors--deregistration_delay"></a>
+### Nested Schema for `gateway_connectors.deregistration_delay`
+
+Optional:
+
+- `timeout_seconds` (Number)
+
+
+<a id="nestedatt--gateway_connectors--filters"></a>
+### Nested Schema for `gateway_connectors.filters`
+
+Optional:
+
+- `access_types` (List of String)
+
+
+<a id="nestedatt--gateway_connectors--health_check"></a>
+### Nested Schema for `gateway_connectors.health_check`
+
+Optional:
+
+- `health_check_interval_seconds` (Number)
+- `health_check_path` (String)
+- `health_check_port` (Number)
+- `health_check_protocol` (String)
+- `health_check_timeout_seconds` (Number)
+- `healthy_threshold_count` (Number)
+- `matcher` (Attributes) (see [below for nested schema](#nestedatt--gateway_connectors--health_check--matcher))
+- `unhealthy_threshold_count` (Number)
+
+<a id="nestedatt--gateway_connectors--health_check--matcher"></a>
+### Nested Schema for `gateway_connectors.health_check.matcher`
+
+Optional:
+
+- `grpc_code` (String)
+- `http_code` (String)
+
+
+
+
 <a id="nestedatt--load_balancers"></a>
 ### Nested Schema for `load_balancers`
 
@@ -509,6 +576,7 @@ Optional:
 
 - `access_log_configuration` (Attributes) The configuration for Service Connect access logging. Access logs capture detailed information about requests made to your service, including request patterns, response codes, and timing data. They can be useful for debugging connectivity issues, monitoring service performance, and auditing service-to-service communication for security and compliance purposes.
   To enable access logs, you must also specify a ``logConfiguration`` in the ``serviceConnectConfiguration``. (see [below for nested schema](#nestedatt--service_connect_configuration--access_log_configuration))
+- `container_configurations` (Attributes List) (see [below for nested schema](#nestedatt--service_connect_configuration--container_configurations))
 - `enabled` (Boolean) Specifies whether to use Service Connect with this service.
 - `log_configuration` (Attributes) The log configuration for the container. This parameter maps to ``LogConfig`` in the docker container create command and the ``--log-driver`` option to docker run.
  By default, containers use the same logging driver that the Docker daemon uses. However, the container might use a different logging driver than the Docker daemon by specifying a log driver configuration in the container definition.
@@ -532,6 +600,14 @@ Optional:
 - `format` (String) The format for Service Connect access log output. Choose TEXT for human-readable logs or JSON for structured data that integrates well with log analysis tools.
 - `include_query_parameters` (String) Specifies whether to include query parameters in Service Connect access logs.
  When enabled, query parameters from HTTP requests are included in the access logs. Consider security and privacy implications when enabling this feature, as query parameters may contain sensitive information such as request IDs and tokens. By default, this parameter is ``DISABLED``.
+
+
+<a id="nestedatt--service_connect_configuration--container_configurations"></a>
+### Nested Schema for `service_connect_configuration.container_configurations`
+
+Optional:
+
+- `log_level` (String)
 
 
 <a id="nestedatt--service_connect_configuration--log_configuration"></a>
@@ -752,9 +828,19 @@ Optional:
 
 Optional:
 
+- `advanced_configuration` (Attributes) The advanced settings for VPC Lattice used in blue/green deployments. Specify the alternate target group and listener rules required for traffic shifting during blue/green deployments. For more information, see [Required resources for Amazon ECS blue/green deployments](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/blue-green-deployment-implementation.html) in the *Amazon Elastic Container Service Developer Guide*. (see [below for nested schema](#nestedatt--vpc_lattice_configurations--advanced_configuration))
 - `port_name` (String) The name of the port mapping to register in the VPC Lattice target group. This is the name of the ``portMapping`` you defined in your task definition.
 - `role_arn` (String) The ARN of the IAM role to associate with this VPC Lattice configuration. This is the Amazon ECS infrastructure IAM role that is used to manage your VPC Lattice infrastructure.
 - `target_group_arn` (String) The full Amazon Resource Name (ARN) of the target group or groups associated with the VPC Lattice configuration that the Amazon ECS tasks will be registered to.
+
+<a id="nestedatt--vpc_lattice_configurations--advanced_configuration"></a>
+### Nested Schema for `vpc_lattice_configurations.advanced_configuration`
+
+Optional:
+
+- `alternate_target_group_arn` (String) The Amazon Resource Name (ARN) of the alternate target group associated with the VPC Lattice Configuration for Amazon ECS blue/green deployments.
+- `production_listener_rule` (String) The Amazon Resource Name (ARN) that identifies the production listener rule or listener for routing production traffic.
+- `test_listener_rule` (String) The Amazon Resource Name (ARN) that identifies the test listener rule or listener for routing test traffic.
 
 ## Import
 

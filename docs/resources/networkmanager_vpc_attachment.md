@@ -122,9 +122,9 @@ resource "awscc_networkmanager_vpc_attachment" "example" {
 
 ### Optional
 
+- `nat_gateway_rules` (Attributes Set) The complete set of NAT gateway rules on the attachment. Updating this property replaces the entire rule set, and rules left out of the new value are removed. To remove all rules, specify an empty list or remove this property. NAT gateway support can't be enabled without rules, so it is then disabled unless NatGatewaySupport is specified. Only the core network owner can configure NAT gateway rules. The rules aren't returned when the attachment is read, so drift detection doesn't check them. Not available in AWS GovCloud (US). (see [below for nested schema](#nestedatt--nat_gateway_rules))
+- `nat_gateway_support` (String) Whether NAT gateway support is enabled on the attachment. Required when NatGatewayRules lists rules. Set to DISABLE with NatGatewayRules to keep the rules on the attachment without translating traffic, and set it to ENABLE to activate them again. An attachment that is pending acceptance applies this setting once it is accepted. Only the core network owner can configure or read NAT gateway settings. Not available in AWS GovCloud (US).
 - `options` (Attributes) Vpc options of the attachment. (see [below for nested schema](#nestedatt--options))
-- `proposed_network_function_group_change` (Attributes) The attachment to move from one network function group to another. (see [below for nested schema](#nestedatt--proposed_network_function_group_change))
-- `proposed_segment_change` (Attributes) The attachment to move from one segment to another. (see [below for nested schema](#nestedatt--proposed_segment_change))
 - `routing_policy_label` (String) Routing policy label
 - `tags` (Attributes Set) Tags for the attachment. (see [below for nested schema](#nestedatt--tags))
 
@@ -138,12 +138,25 @@ resource "awscc_networkmanager_vpc_attachment" "example" {
 - `edge_location` (String) The Region where the edge is located.
 - `id` (String) Uniquely identifies the resource.
 - `last_modification_errors` (List of String) Errors from the last modification of the attachment.
+- `nat_system_route_support` (Boolean) Whether system routes are installed for the NAT CIDRs of the attachment's NAT gateway rules. On VPC attachments this is always true and is not configurable. Not available in AWS GovCloud (US).
 - `network_function_group_name` (String) The name of the network function group attachment.
 - `owner_account_id` (String) Owner account of the attachment.
+- `proposed_network_function_group_change` (Attributes) The attachment to move from one network function group to another. (see [below for nested schema](#nestedatt--proposed_network_function_group_change))
+- `proposed_segment_change` (Attributes) The attachment to move from one segment to another. (see [below for nested schema](#nestedatt--proposed_segment_change))
 - `resource_arn` (String) The ARN of the Resource.
 - `segment_name` (String) The name of the segment attachment..
 - `state` (String) State of the attachment.
 - `updated_at` (String) Last update time of the attachment.
+
+<a id="nestedatt--nat_gateway_rules"></a>
+### Nested Schema for `nat_gateway_rules`
+
+Optional:
+
+- `match_source_cidr` (String) The IPv4 CIDR that source traffic is matched against for translation.
+- `nat_cidr` (String) The IPv4 CIDR that matched source traffic is translated into. Must have the same prefix length as MatchSourceCidr.
+- `rule_number` (Number) The rule number that uniquely identifies the NAT rule on the attachment.
+
 
 <a id="nestedatt--options"></a>
 ### Nested Schema for `options`
@@ -156,10 +169,19 @@ Optional:
 - `security_group_referencing_support` (Boolean) Indicates whether to enable Security Group Referencing Support for Vpc Attachment. Valid Values: true | false
 
 
+<a id="nestedatt--tags"></a>
+### Nested Schema for `tags`
+
+Optional:
+
+- `key` (String) The key name of the tag. You can specify a value that is 1 to 128 Unicode characters in length and cannot be prefixed with aws:. You can use any of the following characters: the set of Unicode letters, digits, whitespace, _, ., /, =, +, and -.
+- `value` (String) The value for the tag. You can specify a value that is 0 to 256 Unicode characters in length and cannot be prefixed with aws:. You can use any of the following characters: the set of Unicode letters, digits, whitespace, _, ., /, =, +, and -.
+
+
 <a id="nestedatt--proposed_network_function_group_change"></a>
 ### Nested Schema for `proposed_network_function_group_change`
 
-Optional:
+Read-Only:
 
 - `attachment_policy_rule_number` (Number) The rule number in the policy document that applies to this change.
 - `network_function_group_name` (String) The name of the network function group to change.
@@ -168,7 +190,7 @@ Optional:
 <a id="nestedatt--proposed_network_function_group_change--tags"></a>
 ### Nested Schema for `proposed_network_function_group_change.tags`
 
-Optional:
+Read-Only:
 
 - `key` (String) The key name of the tag. You can specify a value that is 1 to 128 Unicode characters in length and cannot be prefixed with aws:. You can use any of the following characters: the set of Unicode letters, digits, whitespace, _, ., /, =, +, and -.
 - `value` (String) The value for the tag. You can specify a value that is 0 to 256 Unicode characters in length and cannot be prefixed with aws:. You can use any of the following characters: the set of Unicode letters, digits, whitespace, _, ., /, =, +, and -.
@@ -178,7 +200,7 @@ Optional:
 <a id="nestedatt--proposed_segment_change"></a>
 ### Nested Schema for `proposed_segment_change`
 
-Optional:
+Read-Only:
 
 - `attachment_policy_rule_number` (Number) The rule number in the policy document that applies to this change.
 - `segment_name` (String) The name of the segment to change.
@@ -187,17 +209,7 @@ Optional:
 <a id="nestedatt--proposed_segment_change--tags"></a>
 ### Nested Schema for `proposed_segment_change.tags`
 
-Optional:
-
-- `key` (String) The key name of the tag. You can specify a value that is 1 to 128 Unicode characters in length and cannot be prefixed with aws:. You can use any of the following characters: the set of Unicode letters, digits, whitespace, _, ., /, =, +, and -.
-- `value` (String) The value for the tag. You can specify a value that is 0 to 256 Unicode characters in length and cannot be prefixed with aws:. You can use any of the following characters: the set of Unicode letters, digits, whitespace, _, ., /, =, +, and -.
-
-
-
-<a id="nestedatt--tags"></a>
-### Nested Schema for `tags`
-
-Optional:
+Read-Only:
 
 - `key` (String) The key name of the tag. You can specify a value that is 1 to 128 Unicode characters in length and cannot be prefixed with aws:. You can use any of the following characters: the set of Unicode letters, digits, whitespace, _, ., /, =, +, and -.
 - `value` (String) The value for the tag. You can specify a value that is 0 to 256 Unicode characters in length and cannot be prefixed with aws:. You can use any of the following characters: the set of Unicode letters, digits, whitespace, _, ., /, =, +, and -.

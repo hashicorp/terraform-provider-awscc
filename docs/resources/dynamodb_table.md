@@ -146,7 +146,7 @@ resource "awscc_dynamodb_table" "example" {
 
 - `attribute_definitions` (Attributes List) A list of attributes that describe the key schema for the table and indexes.
  This property is required to create a DDB table.
- Update requires: [Some interruptions](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-update-behaviors.html#update-some-interrupt). Replacement if you edit an existing AttributeDefinition. (see [below for nested schema](#nestedatt--attribute_definitions))
+ You can add an ``AttributeDefinition`` without interruption. Changing the type of an existing ``AttributeDefinition`` requires replacement of the table. (see [below for nested schema](#nestedatt--attribute_definitions))
 - `billing_mode` (String) Specify how you are charged for read and write throughput and how you manage capacity.
  Valid values include:
   +  ``PAY_PER_REQUEST`` - We recommend using ``PAY_PER_REQUEST`` for most DynamoDB workloads. ``PAY_PER_REQUEST`` sets the billing mode to [On-demand capacity mode](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/on-demand-capacity-mode.html). 
@@ -182,6 +182,7 @@ resource "awscc_dynamodb_table" "example" {
  For more information, see [Tag](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-resource-tags.html). (see [below for nested schema](#nestedatt--tags))
 - `time_to_live_specification` (Attributes) Specifies the Time to Live (TTL) settings for the table.
   For detailed information about the limits in DynamoDB, see [Limits in Amazon DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Limits.html) in the Amazon DynamoDB Developer Guide. (see [below for nested schema](#nestedatt--time_to_live_specification))
+- `vector_indexes` (Attributes Set) (see [below for nested schema](#nestedatt--vector_indexes))
 - `warm_throughput` (Attributes) Represents the warm throughput (in read units per second and write units per second) for creating a table. (see [below for nested schema](#nestedatt--warm_throughput))
 
 ### Read-Only
@@ -277,6 +278,7 @@ Optional:
   +  ``ALL`` - All of the table attributes are projected into the index.
   
  When using the DynamoDB console, ``ALL`` is selected by default.
+ You can't modify the projection of an existing index. To change the projected attributes, you must delete the index and create a new one with the projection that you want.
 
 
 <a id="nestedatt--global_secondary_indexes--provisioned_throughput"></a>
@@ -389,6 +391,7 @@ Optional:
   +  ``ALL`` - All of the table attributes are projected into the index.
   
  When using the DynamoDB console, ``ALL`` is selected by default.
+ You can't modify the projection of an existing index. To change the projected attributes, you must delete the index and create a new one with the projection that you want.
 
 
 
@@ -455,6 +458,8 @@ Optional:
   +  ``NEW_IMAGE`` - The entire item, as it appears after it was modified, is written to the stream.
   +  ``OLD_IMAGE`` - The entire item, as it appeared before it was modified, is written to the stream.
   +  ``NEW_AND_OLD_IMAGES`` - Both the new and the old item images of the item are written to the stream.
+- `tags` (Attributes Set) Specifies the tags to apply to the DDB stream. Stream tags are independent of table tags.
+ For an overview on tagging DynamoDB resources, see [Tagging for DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Tagging.html) in the *Amazon DynamoDB Developer Guide*. (see [below for nested schema](#nestedatt--stream_specification--tags))
 
 <a id="nestedatt--stream_specification--resource_policy"></a>
 ### Nested Schema for `stream_specification.resource_policy`
@@ -462,6 +467,15 @@ Optional:
 Optional:
 
 - `policy_document` (String) A resource-based policy document that contains permissions to add to the specified DDB table, index, or both. In a CFNshort template, you can provide the policy in JSON or YAML format because CFNshort converts YAML to JSON before submitting it to DDB. For more information about resource-based policies, see [Using resource-based policies for](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/access-control-resource-based.html) and [Resource-based policy examples](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/rbac-examples.html).
+
+
+<a id="nestedatt--stream_specification--tags"></a>
+### Nested Schema for `stream_specification.tags`
+
+Optional:
+
+- `key` (String) The key of the tag. Tag keys are case sensitive. Each DynamoDB table can only have up to one tag with the same key. If you try to add an existing tag (same key), the existing tag value will be updated to the new value.
+- `value` (String) The value of the tag. Tag values are case-sensitive and can be null.
 
 
 
@@ -483,6 +497,52 @@ Optional:
    +  The ``AttributeName`` property is required when enabling the TTL, or when TTL is already enabled.
   +  To update this property, you must first disable TTL and then enable TTL with the new attribute name.
 - `enabled` (Boolean) Indicates whether TTL is to be enabled (true) or disabled (false) on the table.
+
+
+<a id="nestedatt--vector_indexes"></a>
+### Nested Schema for `vector_indexes`
+
+Optional:
+
+- `dimensions` (Number)
+- `distance_function` (String)
+- `index_name` (String)
+- `projection` (Attributes) Represents attributes that are copied (projected) from the table into an index. These are in addition to the primary key attributes and index key attributes, which are automatically projected. (see [below for nested schema](#nestedatt--vector_indexes--projection))
+- `search_schema` (Attributes Set) (see [below for nested schema](#nestedatt--vector_indexes--search_schema))
+- `vector_attribute` (Attributes) (see [below for nested schema](#nestedatt--vector_indexes--vector_attribute))
+
+<a id="nestedatt--vector_indexes--projection"></a>
+### Nested Schema for `vector_indexes.projection`
+
+Optional:
+
+- `non_key_attributes` (List of String) Represents the non-key attribute names which will be projected into the index.
+ For global and local secondary indexes, the total count of ``NonKeyAttributes`` summed across all of the secondary indexes, must not exceed 100. If you project the same attribute into two different indexes, this counts as two distinct attributes when determining the total. This limit only applies when you specify the ProjectionType of ``INCLUDE``. You still can specify the ProjectionType of ``ALL`` to project all attributes from the source table, even if the table has more than 100 attributes.
+- `projection_type` (String) The set of attributes that are projected into the index:
+  +  ``KEYS_ONLY`` - Only the index and primary keys are projected into the index.
+  +  ``INCLUDE`` - In addition to the attributes described in ``KEYS_ONLY``, the secondary index will include other non-key attributes that you specify.
+  +  ``ALL`` - All of the table attributes are projected into the index.
+  
+ When using the DynamoDB console, ``ALL`` is selected by default.
+ You can't modify the projection of an existing index. To change the projected attributes, you must delete the index and create a new one with the projection that you want.
+
+
+<a id="nestedatt--vector_indexes--search_schema"></a>
+### Nested Schema for `vector_indexes.search_schema`
+
+Optional:
+
+- `attribute_name` (String)
+- `search_schema_element_type` (String)
+
+
+<a id="nestedatt--vector_indexes--vector_attribute"></a>
+### Nested Schema for `vector_indexes.vector_attribute`
+
+Optional:
+
+- `attribute_name` (String)
+
 
 
 <a id="nestedatt--warm_throughput"></a>

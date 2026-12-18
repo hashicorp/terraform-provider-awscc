@@ -94,9 +94,28 @@ Read-Only:
 - `encrypted` (Boolean)
 - `iops` (Number)
 - `kms_key_id` (String)
+- `multi_availability_zone_configuration` (Attributes) (see [below for nested schema](#nestedatt--launch_template_configs--overrides--block_device_mappings--ebs--multi_availability_zone_configuration))
 - `snapshot_id` (String)
 - `volume_size` (Number)
 - `volume_type` (String)
+
+<a id="nestedatt--launch_template_configs--overrides--block_device_mappings--ebs--multi_availability_zone_configuration"></a>
+### Nested Schema for `launch_template_configs.overrides.block_device_mappings.ebs.multi_availability_zone_configuration`
+
+Read-Only:
+
+- `configuration_type` (String)
+- `standby_availability_zones` (Attributes List) (see [below for nested schema](#nestedatt--launch_template_configs--overrides--block_device_mappings--ebs--multi_availability_zone_configuration--standby_availability_zones))
+
+<a id="nestedatt--launch_template_configs--overrides--block_device_mappings--ebs--multi_availability_zone_configuration--standby_availability_zones"></a>
+### Nested Schema for `launch_template_configs.overrides.block_device_mappings.ebs.multi_availability_zone_configuration.standby_availability_zones`
+
+Read-Only:
+
+- `availability_zone` (String)
+- `availability_zone_id` (String)
+
+
 
 
 
@@ -338,7 +357,27 @@ Read-Only:
 
 Read-Only:
 
+- `allocation_strategy` (String)
+- `capacity_reservation_target` (Attributes) (see [below for nested schema](#nestedatt--reserved_capacity_options--capacity_reservation_target))
 - `reservation_types` (List of String)
+- `reserved_capacity_fallback_options` (Attributes) (see [below for nested schema](#nestedatt--reserved_capacity_options--reserved_capacity_fallback_options))
+
+<a id="nestedatt--reserved_capacity_options--capacity_reservation_target"></a>
+### Nested Schema for `reserved_capacity_options.capacity_reservation_target`
+
+Read-Only:
+
+- `capacity_reservation_ids` (List of String)
+- `capacity_reservation_resource_group_arns` (List of String)
+
+
+<a id="nestedatt--reserved_capacity_options--reserved_capacity_fallback_options"></a>
+### Nested Schema for `reserved_capacity_options.reserved_capacity_fallback_options`
+
+Read-Only:
+
+- `market_types` (List of String)
+
 
 
 <a id="nestedatt--spot_options"></a>

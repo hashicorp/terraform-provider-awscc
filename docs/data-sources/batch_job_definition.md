@@ -294,6 +294,7 @@ Read-Only:
 - `execution_role_arn` (String)
 - `ipc_mode` (String)
 - `network_configuration` (Attributes) (see [below for nested schema](#nestedatt--ecs_properties--task_properties--network_configuration))
+- `network_mode` (String)
 - `pid_mode` (String)
 - `platform_version` (String)
 - `runtime_platform` (Attributes) (see [below for nested schema](#nestedatt--ecs_properties--task_properties--runtime_platform))
@@ -547,6 +548,7 @@ Read-Only:
 - `image_pull_secrets` (Attributes List) (see [below for nested schema](#nestedatt--eks_properties--pod_properties--image_pull_secrets))
 - `init_containers` (Attributes List) (see [below for nested schema](#nestedatt--eks_properties--pod_properties--init_containers))
 - `metadata` (Attributes) (see [below for nested schema](#nestedatt--eks_properties--pod_properties--metadata))
+- `security_context` (Attributes) (see [below for nested schema](#nestedatt--eks_properties--pod_properties--security_context))
 - `service_account_name` (String)
 - `share_process_namespace` (Boolean)
 - `volumes` (Attributes List) (see [below for nested schema](#nestedatt--eks_properties--pod_properties--volumes))
@@ -590,11 +592,31 @@ Read-Only:
 Read-Only:
 
 - `allow_privilege_escalation` (Boolean)
+- `capabilities` (Attributes) (see [below for nested schema](#nestedatt--eks_properties--pod_properties--containers--security_context--capabilities))
 - `privileged` (Boolean)
 - `read_only_root_filesystem` (Boolean)
 - `run_as_group` (Number)
 - `run_as_non_root` (Boolean)
 - `run_as_user` (Number)
+- `seccomp_profile` (Attributes) (see [below for nested schema](#nestedatt--eks_properties--pod_properties--containers--security_context--seccomp_profile))
+
+<a id="nestedatt--eks_properties--pod_properties--containers--security_context--capabilities"></a>
+### Nested Schema for `eks_properties.pod_properties.containers.security_context.capabilities`
+
+Read-Only:
+
+- `add` (List of String)
+- `drop` (List of String)
+
+
+<a id="nestedatt--eks_properties--pod_properties--containers--security_context--seccomp_profile"></a>
+### Nested Schema for `eks_properties.pod_properties.containers.security_context.seccomp_profile`
+
+Read-Only:
+
+- `localhost_profile` (String)
+- `type` (String)
+
 
 
 <a id="nestedatt--eks_properties--pod_properties--containers--volume_mounts"></a>
@@ -656,11 +678,31 @@ Read-Only:
 Read-Only:
 
 - `allow_privilege_escalation` (Boolean)
+- `capabilities` (Attributes) (see [below for nested schema](#nestedatt--eks_properties--pod_properties--init_containers--security_context--capabilities))
 - `privileged` (Boolean)
 - `read_only_root_filesystem` (Boolean)
 - `run_as_group` (Number)
 - `run_as_non_root` (Boolean)
 - `run_as_user` (Number)
+- `seccomp_profile` (Attributes) (see [below for nested schema](#nestedatt--eks_properties--pod_properties--init_containers--security_context--seccomp_profile))
+
+<a id="nestedatt--eks_properties--pod_properties--init_containers--security_context--capabilities"></a>
+### Nested Schema for `eks_properties.pod_properties.init_containers.security_context.capabilities`
+
+Read-Only:
+
+- `add` (List of String)
+- `drop` (List of String)
+
+
+<a id="nestedatt--eks_properties--pod_properties--init_containers--security_context--seccomp_profile"></a>
+### Nested Schema for `eks_properties.pod_properties.init_containers.security_context.seccomp_profile`
+
+Read-Only:
+
+- `localhost_profile` (String)
+- `type` (String)
+
 
 
 <a id="nestedatt--eks_properties--pod_properties--init_containers--volume_mounts"></a>
@@ -683,6 +725,27 @@ Read-Only:
 - `annotations` (Map of String)
 - `labels` (Map of String)
 - `namespace` (String)
+
+
+<a id="nestedatt--eks_properties--pod_properties--security_context"></a>
+### Nested Schema for `eks_properties.pod_properties.security_context`
+
+Read-Only:
+
+- `fs_group` (Number)
+- `run_as_group` (Number)
+- `run_as_non_root` (Boolean)
+- `run_as_user` (Number)
+- `seccomp_profile` (Attributes) (see [below for nested schema](#nestedatt--eks_properties--pod_properties--security_context--seccomp_profile))
+
+<a id="nestedatt--eks_properties--pod_properties--security_context--seccomp_profile"></a>
+### Nested Schema for `eks_properties.pod_properties.security_context.seccomp_profile`
+
+Read-Only:
+
+- `localhost_profile` (String)
+- `type` (String)
+
 
 
 <a id="nestedatt--eks_properties--pod_properties--volumes"></a>
@@ -1218,6 +1281,7 @@ Read-Only:
 - `image_pull_secrets` (Attributes List) (see [below for nested schema](#nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--image_pull_secrets))
 - `init_containers` (Attributes List) (see [below for nested schema](#nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--init_containers))
 - `metadata` (Attributes) (see [below for nested schema](#nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--metadata))
+- `security_context` (Attributes) (see [below for nested schema](#nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--security_context))
 - `service_account_name` (String)
 - `share_process_namespace` (Boolean)
 - `volumes` (Attributes List) (see [below for nested schema](#nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--volumes))
@@ -1261,11 +1325,31 @@ Read-Only:
 Read-Only:
 
 - `allow_privilege_escalation` (Boolean)
+- `capabilities` (Attributes) (see [below for nested schema](#nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--containers--security_context--capabilities))
 - `privileged` (Boolean)
 - `read_only_root_filesystem` (Boolean)
 - `run_as_group` (Number)
 - `run_as_non_root` (Boolean)
 - `run_as_user` (Number)
+- `seccomp_profile` (Attributes) (see [below for nested schema](#nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--containers--security_context--seccomp_profile))
+
+<a id="nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--containers--security_context--capabilities"></a>
+### Nested Schema for `node_properties.node_range_properties.eks_properties.pod_properties.containers.security_context.capabilities`
+
+Read-Only:
+
+- `add` (List of String)
+- `drop` (List of String)
+
+
+<a id="nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--containers--security_context--seccomp_profile"></a>
+### Nested Schema for `node_properties.node_range_properties.eks_properties.pod_properties.containers.security_context.seccomp_profile`
+
+Read-Only:
+
+- `localhost_profile` (String)
+- `type` (String)
+
 
 
 <a id="nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--containers--volume_mounts"></a>
@@ -1327,11 +1411,31 @@ Read-Only:
 Read-Only:
 
 - `allow_privilege_escalation` (Boolean)
+- `capabilities` (Attributes) (see [below for nested schema](#nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--init_containers--security_context--capabilities))
 - `privileged` (Boolean)
 - `read_only_root_filesystem` (Boolean)
 - `run_as_group` (Number)
 - `run_as_non_root` (Boolean)
 - `run_as_user` (Number)
+- `seccomp_profile` (Attributes) (see [below for nested schema](#nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--init_containers--security_context--seccomp_profile))
+
+<a id="nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--init_containers--security_context--capabilities"></a>
+### Nested Schema for `node_properties.node_range_properties.eks_properties.pod_properties.init_containers.security_context.capabilities`
+
+Read-Only:
+
+- `add` (List of String)
+- `drop` (List of String)
+
+
+<a id="nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--init_containers--security_context--seccomp_profile"></a>
+### Nested Schema for `node_properties.node_range_properties.eks_properties.pod_properties.init_containers.security_context.seccomp_profile`
+
+Read-Only:
+
+- `localhost_profile` (String)
+- `type` (String)
+
 
 
 <a id="nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--init_containers--volume_mounts"></a>
@@ -1354,6 +1458,27 @@ Read-Only:
 - `annotations` (Map of String)
 - `labels` (Map of String)
 - `namespace` (String)
+
+
+<a id="nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--security_context"></a>
+### Nested Schema for `node_properties.node_range_properties.eks_properties.pod_properties.security_context`
+
+Read-Only:
+
+- `fs_group` (Number)
+- `run_as_group` (Number)
+- `run_as_non_root` (Boolean)
+- `run_as_user` (Number)
+- `seccomp_profile` (Attributes) (see [below for nested schema](#nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--security_context--seccomp_profile))
+
+<a id="nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--security_context--seccomp_profile"></a>
+### Nested Schema for `node_properties.node_range_properties.eks_properties.pod_properties.security_context.seccomp_profile`
+
+Read-Only:
+
+- `localhost_profile` (String)
+- `type` (String)
+
 
 
 <a id="nestedatt--node_properties--node_range_properties--eks_properties--pod_properties--volumes"></a>

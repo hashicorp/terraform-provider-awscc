@@ -1,0 +1,226 @@
+{
+  "typeName": "AWS::AmplifyGen3::DomainAssociation",
+  "description": "Resource Type definition for AWS::AmplifyGen3::DomainAssociation, a custom domain of an AWS Amplify Gen 3 app.",
+  "definitions": {
+    "AliasRouting": {
+      "type": "object",
+      "description": "Routes the domain to an alias of an environment.",
+      "properties": {
+        "AliasArn": {
+          "type": "string",
+          "description": "The ARN of the alias.",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "AliasArn"
+      ]
+    },
+    "RedirectRouting": {
+      "type": "object",
+      "description": "Redirects requests for the domain to a URL.",
+      "properties": {
+        "TargetUrl": {
+          "type": "string",
+          "description": "The URL to redirect to.",
+          "minLength": 8,
+          "maxLength": 2048,
+          "pattern": "^https://.*$"
+        },
+        "StatusCode": {
+          "type": "string",
+          "description": "The HTTP status code of the redirect.",
+          "enum": [
+            "HTTP_301",
+            "HTTP_302",
+            "HTTP_307",
+            "HTTP_308"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "TargetUrl",
+        "StatusCode"
+      ]
+    },
+    "Routing": {
+      "type": "object",
+      "description": "Where requests for the domain go. Specify exactly one of Alias and Redirect.",
+      "properties": {
+        "Alias": {
+          "$ref": "#/definitions/AliasRouting",
+          "description": "Routes the domain to an alias of an environment."
+        },
+        "Redirect": {
+          "$ref": "#/definitions/RedirectRouting",
+          "description": "Redirects requests for the domain to a URL."
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "Alias"
+          ]
+        },
+        {
+          "required": [
+            "Redirect"
+          ]
+        }
+      ]
+    },
+    "Tag": {
+      "description": "A key-value pair to associate with a resource.",
+      "type": "object",
+      "properties": {
+        "Key": {
+          "type": "string",
+          "description": "The tag key.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9 _\\.:\\/=+\\-@]+$"
+        },
+        "Value": {
+          "type": "string",
+          "description": "The tag value.",
+          "minLength": 0,
+          "maxLength": 256,
+          "pattern": "^[a-zA-Z0-9 _\\.:\\/=+\\-@]*$"
+        }
+      },
+      "required": [
+        "Key",
+        "Value"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "AppName": {
+      "type": "string",
+      "description": "The name of the app.",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "DomainName": {
+      "type": "string",
+      "description": "The custom domain name.",
+      "minLength": 4,
+      "maxLength": 64,
+      "pattern": "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.){1,31}[a-z]{2,}$"
+    },
+    "DomainAssociationArn": {
+      "type": "string",
+      "description": "The ARN of the domain association.",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^arn:(aws|aws-cn|aws-us-gov):amplifygen3:[a-z0-9-]+:[0-9]{12}:app/[a-zA-Z0-9]([a-zA-Z0-9_-]*[a-zA-Z0-9])?/domain/([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.){1,31}[a-z]{2,}$"
+    },
+    "Routing": {
+      "$ref": "#/definitions/Routing",
+      "description": "Where requests for the domain go. Specify exactly one of Alias and Redirect."
+    },
+    "DnsManagementType": {
+      "type": "string",
+      "description": "Who manages the domain's DNS records. ROUTE_53: the service creates them in a Route 53 hosted zone of the account. MANUAL: the customer creates the records. NS_DELEGATION: the service creates a hosted zone and the customer delegates the domain to its name servers.",
+      "enum": [
+        "ROUTE_53",
+        "MANUAL",
+        "NS_DELEGATION"
+      ]
+    },
+    "CreatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the domain association was created."
+    },
+    "Tags": {
+      "description": "Tags to apply to the resource.",
+      "type": "array",
+      "uniqueItems": true,
+      "insertionOrder": false,
+      "items": {
+        "$ref": "#/definitions/Tag"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "AppName",
+    "DomainName",
+    "Routing",
+    "DnsManagementType"
+  ],
+  "readOnlyProperties": [
+    "/properties/DomainAssociationArn",
+    "/properties/CreatedAt"
+  ],
+  "createOnlyProperties": [
+    "/properties/AppName",
+    "/properties/DomainName",
+    "/properties/DnsManagementType"
+  ],
+  "replacementStrategy": "delete_then_create",
+  "primaryIdentifier": [
+    "/properties/DomainAssociationArn"
+  ],
+  "additionalIdentifiers": [
+    [
+      "/properties/AppName",
+      "/properties/DomainName"
+    ]
+  ],
+  "tagging": {
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "cloudFormationSystemTags": true,
+    "tagProperty": "/properties/Tags",
+    "permissions": [
+      "amplifygen3:TagResource",
+      "amplifygen3:UntagResource",
+      "amplifygen3:ListTagsForResource"
+    ]
+  },
+  "handlers": {
+    "create": {
+      "permissions": [
+        "amplifygen3:CreateDomainAssociation",
+        "amplifygen3:GetDomainAssociation",
+        "amplifygen3:ListTagsForResource",
+        "amplifygen3:TagResource"
+      ]
+    },
+    "read": {
+      "permissions": [
+        "amplifygen3:GetDomainAssociation",
+        "amplifygen3:ListTagsForResource"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "amplifygen3:GetDomainAssociation",
+        "amplifygen3:ListTagsForResource",
+        "amplifygen3:TagResource",
+        "amplifygen3:UntagResource",
+        "amplifygen3:UpdateDomainAssociation"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "amplifygen3:DeleteDomainAssociation",
+        "amplifygen3:GetDomainAssociation",
+        "amplifygen3:ListTagsForResource"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "amplifygen3:ListDomainAssociationsForAccount"
+      ]
+    }
+  }
+}

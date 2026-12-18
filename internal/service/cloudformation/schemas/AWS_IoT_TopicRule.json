@@ -81,6 +81,9 @@
         "Http": {
           "$ref": "#/definitions/HttpAction"
         },
+        "InfluxDB": {
+          "$ref": "#/definitions/InfluxDBAction"
+        },
         "IotAnalytics": {
           "$ref": "#/definitions/IotAnalyticsAction"
         },
@@ -547,6 +550,66 @@
         "TimeInSeconds"
       ]
     },
+    "InfluxDBAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "DestinationArn": {
+          "type": "string"
+        },
+        "RoleArn": {
+          "type": "string"
+        },
+        "DatabaseName": {
+          "type": "string"
+        },
+        "TableName": {
+          "type": "string"
+        },
+        "Organization": {
+          "type": "string"
+        },
+        "TimestampUnit": {
+          "type": "string"
+        },
+        "Tags": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "": {
+              "type": "string"
+            }
+          }
+        },
+        "BatchConfig": {
+          "$ref": "#/definitions/InfluxDBBatchConfig"
+        }
+      },
+      "required": [
+        "DestinationArn",
+        "RoleArn",
+        "DatabaseName",
+        "TableName"
+      ]
+    },
+    "InfluxDBBatchConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "MaxBatchSize": {
+          "type": "integer"
+        },
+        "MaxBatchOpenMs": {
+          "type": "integer"
+        },
+        "MaxBatchSizeBytes": {
+          "type": "integer"
+        },
+        "BatchAcrossTopics": {
+          "type": "boolean"
+        }
+      }
+    },
     "KafkaAction": {
       "type": "object",
       "additionalProperties": false,
@@ -995,7 +1058,9 @@
   ],
   "deprecatedProperties": [
     "/properties/TopicRulePayload/ErrorAction/IotAnalytics",
-    "/properties/TopicRulePayload/Actions/*/IotAnalytics"
+    "/properties/TopicRulePayload/Actions/*/IotAnalytics",
+    "/properties/TopicRulePayload/ErrorAction/IotEvents",
+    "/properties/TopicRulePayload/Actions/*/IotEvents"
   ],
   "handlers": {
     "create": {

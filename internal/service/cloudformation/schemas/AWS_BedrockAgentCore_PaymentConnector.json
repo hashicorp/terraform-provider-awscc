@@ -18,14 +18,30 @@
         "READY",
         "CREATE_FAILED",
         "UPDATE_FAILED",
-        "DELETE_FAILED"
+        "DELETE_FAILED",
+        "AWS_MARKETPLACE_SUBSCRIPTION_REQUIRED",
+        "PENDING_AUTHENTICATION",
+        "PROVISIONING",
+        "AUTHENTICATION_EXPIRED",
+        "AUTHENTICATION_FAILED"
       ]
     },
     "PaymentConnectorType": {
       "type": "string",
       "enum": [
         "CoinbaseCDP",
-        "StripePrivy"
+        "StripePrivy",
+        "Stripe",
+        "PayPal",
+        "AmazonPay",
+        "AwsBilling"
+      ]
+    },
+    "PaymentConnectorProvisionMode": {
+      "type": "string",
+      "enum": [
+        "MANUAL",
+        "QUICK_CREATE"
       ]
     },
     "CredentialsProviderConfiguration": {
@@ -35,6 +51,15 @@
           "$ref": "#/definitions/PaymentCredentialProviderConfiguration"
         },
         "StripePrivy": {
+          "$ref": "#/definitions/PaymentCredentialProviderConfiguration"
+        },
+        "Stripe": {
+          "$ref": "#/definitions/PaymentCredentialProviderConfiguration"
+        },
+        "PayPal": {
+          "$ref": "#/definitions/PaymentCredentialProviderConfiguration"
+        },
+        "AmazonPay": {
           "$ref": "#/definitions/PaymentCredentialProviderConfiguration"
         }
       },
@@ -85,13 +110,17 @@
     "ConnectorType": {
       "$ref": "#/definitions/PaymentConnectorType"
     },
+    "ProvisionMode": {
+      "$ref": "#/definitions/PaymentConnectorProvisionMode",
+      "description": "The provision mode for creating the connector. MANUAL requires CredentialProviderConfigurations; QUICK_CREATE orchestrates OAuth consent and credential provisioning."
+    },
     "CredentialProviderConfigurations": {
       "type": "array",
-      "description": "The credential provider configurations for the connector",
+      "description": "The credential provider configurations for the connector. Required when ProvisionMode is MANUAL or not specified. Empty for QUICK_CREATE until provisioning completes.",
       "items": {
         "$ref": "#/definitions/CredentialsProviderConfiguration"
       },
-      "minItems": 1,
+      "minItems": 0,
       "maxItems": 1,
       "insertionOrder": false
     },
@@ -107,25 +136,41 @@
       "type": "string",
       "format": "date-time",
       "description": "The timestamp when the connector was last updated"
+    },
+    "AuthorizationUrl": {
+      "type": "string",
+      "description": "The URL the user must open to complete OAuth consent. Only present when ConnectorStatus is PENDING_AUTHENTICATION.",
+      "pattern": "^https://[^\\p{C}]*$",
+      "maxLength": 4096
+    },
+    "AwsBillingIamRoleArn": {
+      "type": "string",
+      "description": "The ARN of the AWS Marketplace service-linked role in the payment manager's account, set by the service. Only present for AwsBilling connectors.",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^arn:aws(-[^:]+)?:iam::([0-9]{12})?:role/.+$"
     }
   },
   "additionalProperties": false,
   "required": [
     "PaymentManagerId",
     "ConnectorName",
-    "ConnectorType",
-    "CredentialProviderConfigurations"
+    "ConnectorType"
   ],
   "readOnlyProperties": [
     "/properties/PaymentConnectorId",
     "/properties/PaymentConnectorArn",
     "/properties/ConnectorStatus",
     "/properties/ConnectorCreatedAt",
-    "/properties/ConnectorLastUpdatedAt"
+    "/properties/ConnectorLastUpdatedAt",
+    "/properties/AuthorizationUrl",
+    "/properties/AwsBillingIamRoleArn"
   ],
   "createOnlyProperties": [
     "/properties/PaymentManagerId",
-    "/properties/ConnectorName"
+    "/properties/ConnectorName",
+    "/properties/ProvisionMode",
+    "/properties/ConnectorType"
   ],
   "primaryIdentifier": [
     "/properties/PaymentConnectorArn"
@@ -143,7 +188,9 @@
     "create": {
       "permissions": [
         "bedrock-agentcore:CreatePaymentConnector",
-        "bedrock-agentcore:GetPaymentConnector"
+        "bedrock-agentcore:GetPaymentConnector",
+        "bedrock-agentcore:GetPaymentCredentialProvider",
+        "iam:GetRole"
       ]
     },
     "read": {
@@ -154,7 +201,8 @@
     "update": {
       "permissions": [
         "bedrock-agentcore:UpdatePaymentConnector",
-        "bedrock-agentcore:GetPaymentConnector"
+        "bedrock-agentcore:GetPaymentConnector",
+        "bedrock-agentcore:GetPaymentCredentialProvider"
       ]
     },
     "delete": {
@@ -179,5 +227,8 @@
         ]
       }
     }
-  }
+  },
+  "writeOnlyProperties": [
+    "/properties/ProvisionMode"
+  ]
 }

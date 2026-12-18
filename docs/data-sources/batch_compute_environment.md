@@ -25,6 +25,7 @@ Data Source schema for AWS::Batch::ComputeEnvironment
 - `compute_environment_name` (String)
 - `compute_resources` (Attributes) (see [below for nested schema](#nestedatt--compute_resources))
 - `context` (String)
+- `ecs_settings` (Attributes) (see [below for nested schema](#nestedatt--ecs_settings))
 - `eks_configuration` (Attributes) (see [below for nested schema](#nestedatt--eks_configuration))
 - `replace_compute_environment` (Boolean)
 - `service_role` (String)
@@ -41,6 +42,7 @@ Read-Only:
 
 - `allocation_strategy` (String)
 - `bid_percentage` (Number)
+- `capacity_tags` (Map of String) Capacity-level tags for compute environments.
 - `desiredv_cpus` (Number)
 - `ec_2_configuration` (Attributes List) (see [below for nested schema](#nestedatt--compute_resources--ec_2_configuration))
 - `ec_2_key_pair` (String)
@@ -48,6 +50,7 @@ Read-Only:
 - `instance_role` (String)
 - `instance_types` (List of String)
 - `launch_template` (Attributes) (see [below for nested schema](#nestedatt--compute_resources--launch_template))
+- `managed_instances_provider` (Attributes) (see [below for nested schema](#nestedatt--compute_resources--managed_instances_provider))
 - `maxv_cpus` (Number)
 - `minv_cpus` (Number)
 - `placement_group` (String)
@@ -94,6 +97,84 @@ Read-Only:
 
 
 
+<a id="nestedatt--compute_resources--managed_instances_provider"></a>
+### Nested Schema for `compute_resources.managed_instances_provider`
+
+Read-Only:
+
+- `infrastructure_optimization` (Attributes) (see [below for nested schema](#nestedatt--compute_resources--managed_instances_provider--infrastructure_optimization))
+- `infrastructure_role_arn` (String)
+- `instance_launch_template` (Attributes) (see [below for nested schema](#nestedatt--compute_resources--managed_instances_provider--instance_launch_template))
+- `propagate_tags` (String)
+
+<a id="nestedatt--compute_resources--managed_instances_provider--infrastructure_optimization"></a>
+### Nested Schema for `compute_resources.managed_instances_provider.infrastructure_optimization`
+
+Read-Only:
+
+- `scale_in_after` (Number)
+
+
+<a id="nestedatt--compute_resources--managed_instances_provider--instance_launch_template"></a>
+### Nested Schema for `compute_resources.managed_instances_provider.instance_launch_template`
+
+Read-Only:
+
+- `capacity_option_type` (String)
+- `capacity_reservations` (Attributes) (see [below for nested schema](#nestedatt--compute_resources--managed_instances_provider--instance_launch_template--capacity_reservations))
+- `ec_2_instance_profile_arn` (String)
+- `fips_enabled` (Boolean)
+- `instance_metadata_tags_propagation` (Boolean)
+- `instance_requirements` (Attributes) (see [below for nested schema](#nestedatt--compute_resources--managed_instances_provider--instance_launch_template--instance_requirements))
+- `local_storage_configuration` (Attributes) (see [below for nested schema](#nestedatt--compute_resources--managed_instances_provider--instance_launch_template--local_storage_configuration))
+- `monitoring` (String)
+- `network_configuration` (Attributes) (see [below for nested schema](#nestedatt--compute_resources--managed_instances_provider--instance_launch_template--network_configuration))
+- `storage_configuration` (Attributes) (see [below for nested schema](#nestedatt--compute_resources--managed_instances_provider--instance_launch_template--storage_configuration))
+
+<a id="nestedatt--compute_resources--managed_instances_provider--instance_launch_template--capacity_reservations"></a>
+### Nested Schema for `compute_resources.managed_instances_provider.instance_launch_template.capacity_reservations`
+
+Read-Only:
+
+- `reservation_group_arn` (String)
+- `reservation_preference` (String)
+
+
+<a id="nestedatt--compute_resources--managed_instances_provider--instance_launch_template--instance_requirements"></a>
+### Nested Schema for `compute_resources.managed_instances_provider.instance_launch_template.instance_requirements`
+
+Read-Only:
+
+- `allowed_instance_types` (List of String)
+
+
+<a id="nestedatt--compute_resources--managed_instances_provider--instance_launch_template--local_storage_configuration"></a>
+### Nested Schema for `compute_resources.managed_instances_provider.instance_launch_template.local_storage_configuration`
+
+Read-Only:
+
+- `use_local_storage` (Boolean)
+
+
+<a id="nestedatt--compute_resources--managed_instances_provider--instance_launch_template--network_configuration"></a>
+### Nested Schema for `compute_resources.managed_instances_provider.instance_launch_template.network_configuration`
+
+Read-Only:
+
+- `security_groups` (List of String)
+- `subnets` (List of String)
+
+
+<a id="nestedatt--compute_resources--managed_instances_provider--instance_launch_template--storage_configuration"></a>
+### Nested Schema for `compute_resources.managed_instances_provider.instance_launch_template.storage_configuration`
+
+Read-Only:
+
+- `storage_size_gi_b` (Number)
+
+
+
+
 <a id="nestedatt--compute_resources--scaling_policy"></a>
 ### Nested Schema for `compute_resources.scaling_policy`
 
@@ -103,13 +184,31 @@ Read-Only:
 
 
 
+<a id="nestedatt--ecs_settings"></a>
+### Nested Schema for `ecs_settings`
+
+Read-Only:
+
+- `container_insights` (String) The CloudWatch Container Insights setting applied to the Amazon ECS cluster that backs this compute environment. After you set this property, you can't revert it to the default (unset) state in which the setting is managed outside of AWS Batch. If you remove this property after previously setting it, AWS Batch treats the omission as DISABLED, because the underlying API has no way to unset the value. Because of this, if a stack rollback would return this property to its previous unset state, AWS Batch sets it to DISABLED instead.
+
+
 <a id="nestedatt--eks_configuration"></a>
 ### Nested Schema for `eks_configuration`
 
 Read-Only:
 
+- `access_entry` (Attributes) The EKS access entry configuration for the compute environment. Controls whether AWS Batch manages the EKS access entry for the compute environment's service role, or inherits it from the cluster. (see [below for nested schema](#nestedatt--eks_configuration--access_entry))
 - `eks_cluster_arn` (String)
 - `kubernetes_namespace` (String)
+
+<a id="nestedatt--eks_configuration--access_entry"></a>
+### Nested Schema for `eks_configuration.access_entry`
+
+Read-Only:
+
+- `desired_state` (String) The desired state of the EKS access entry managed by AWS Batch. When omitted, AWS Batch applies INHERIT_FROM_CLUSTER.
+- `status` (String) The read-only status of the EKS access entry, returned by DescribeComputeEnvironments.
+
 
 
 <a id="nestedatt--update_policy"></a>

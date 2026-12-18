@@ -25,6 +25,7 @@ Data Source schema for AWS::BedrockAgentCore::Gateway
 - `authorizer_type` (String)
 - `created_at` (String)
 - `description` (String)
+- `domain_override` (Attributes) (see [below for nested schema](#nestedatt--domain_override))
 - `exception_level` (String)
 - `gateway_arn` (String)
 - `gateway_identifier` (String)
@@ -32,7 +33,7 @@ Data Source schema for AWS::BedrockAgentCore::Gateway
 - `interceptor_configurations` (Attributes List) (see [below for nested schema](#nestedatt--interceptor_configurations))
 - `kms_key_arn` (String)
 - `name` (String)
-- `policy_engine_configuration` (Attributes) The configuration for a policy engine associated with a gateway. A policy engine is a collection of policies that evaluates and authorizes agent tool calls. When associated with a gateway, the policy engine intercepts all agent requests and determines whether to allow or deny each action based on the defined policies. (see [below for nested schema](#nestedatt--policy_engine_configuration))
+- `policy_engine_configuration` (Attributes) (see [below for nested schema](#nestedatt--policy_engine_configuration))
 - `protocol_configuration` (Attributes) (see [below for nested schema](#nestedatt--protocol_configuration))
 - `protocol_type` (String)
 - `role_arn` (String)
@@ -40,6 +41,8 @@ Data Source schema for AWS::BedrockAgentCore::Gateway
 - `status_reasons` (List of String)
 - `tags` (Map of String)
 - `updated_at` (String)
+- `waf_configuration` (Attributes) (see [below for nested schema](#nestedatt--waf_configuration))
+- `web_acl_arn` (String)
 - `workload_identity_details` (Attributes) (see [below for nested schema](#nestedatt--workload_identity_details))
 
 <a id="nestedatt--authorizer_configuration"></a>
@@ -54,40 +57,109 @@ Read-Only:
 
 Read-Only:
 
+- `advertised_scope_mapping` (Map of String) Maps an originalScope (from allowedScopes) to an advertisedScope
+exposed in WWW-Authenticate / Protected Resource Metadata.
 - `allowed_audience` (List of String)
 - `allowed_clients` (List of String)
 - `allowed_scopes` (List of String)
+- `certificate_configurations` (Attributes List) (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--certificate_configurations))
 - `custom_claims` (Attributes List) (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--custom_claims))
 - `discovery_url` (String)
+- `private_endpoint` (Attributes) (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint))
+
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--certificate_configurations"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.certificate_configurations`
+
+Read-Only:
+
+- `s3` (Attributes) (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--certificate_configurations--s3))
+- `secrets_manager` (Attributes) (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--certificate_configurations--secrets_manager))
+
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--certificate_configurations--s3"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.certificate_configurations.s3`
+
+Read-Only:
+
+- `bucket_owner_account_id` (String)
+- `uri` (String)
+
+
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--certificate_configurations--secrets_manager"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.certificate_configurations.secrets_manager`
+
+Read-Only:
+
+- `secret_arn` (String)
+
+
 
 <a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--custom_claims"></a>
 ### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.custom_claims`
 
 Read-Only:
 
-- `authorizing_claim_match_value` (Attributes) The value or values in the custom claim to match and relationship of match (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--custom_claims--authorizing_claim_match_value))
-- `inbound_token_claim_name` (String) The name of the custom claim to validate
-- `inbound_token_claim_value_type` (String) Token claim data type
+- `authorizing_claim_match_value` (Attributes) (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--custom_claims--authorizing_claim_match_value))
+- `inbound_token_claim_name` (String)
+- `inbound_token_claim_value_type` (String)
 
 <a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--custom_claims--authorizing_claim_match_value"></a>
 ### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.custom_claims.authorizing_claim_match_value`
 
 Read-Only:
 
-- `claim_match_operator` (String) The relationship between the claim field value and the value or values being matched
-- `claim_match_value` (Attributes) The value or values in the custom claim to match for (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--custom_claims--authorizing_claim_match_value--claim_match_value))
+- `claim_match_operator` (String)
+- `claim_match_value` (Attributes) (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--custom_claims--authorizing_claim_match_value--claim_match_value))
 
 <a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--custom_claims--authorizing_claim_match_value--claim_match_value"></a>
 ### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.custom_claims.authorizing_claim_match_value.claim_match_value`
 
 Read-Only:
 
-- `match_value_string` (String) The string value to match for
-- `match_value_string_list` (List of String) The list of strings to check for a match
+- `match_value_string` (String)
+- `match_value_string_list` (List of String)
 
 
 
 
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.private_endpoint`
+
+Read-Only:
+
+- `managed_vpc_resource` (Attributes) (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint--managed_vpc_resource))
+- `self_managed_lattice_resource` (Attributes) (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint--self_managed_lattice_resource))
+
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint--managed_vpc_resource"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.private_endpoint.managed_vpc_resource`
+
+Read-Only:
+
+- `endpoint_ip_address_type` (String)
+- `routing_domain` (String)
+- `security_group_ids` (List of String)
+- `subnet_ids` (List of String)
+- `tags` (Map of String)
+- `vpc_identifier` (String)
+
+
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint--self_managed_lattice_resource"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.private_endpoint.self_managed_lattice_resource`
+
+Read-Only:
+
+- `resource_configuration_identifier` (String)
+
+
+
+
+
+<a id="nestedatt--domain_override"></a>
+### Nested Schema for `domain_override`
+
+Read-Only:
+
+- `alternate_domains` (List of String)
+- `default_domain` (String)
 
 
 <a id="nestedatt--interceptor_configurations"></a>
@@ -98,6 +170,8 @@ Read-Only:
 - `input_configuration` (Attributes) (see [below for nested schema](#nestedatt--interceptor_configurations--input_configuration))
 - `interception_points` (List of String)
 - `interceptor` (Attributes) (see [below for nested schema](#nestedatt--interceptor_configurations--interceptor))
+- `response_interception_mode` (String)
+- `response_streaming_configuration` (Attributes) (see [below for nested schema](#nestedatt--interceptor_configurations--response_streaming_configuration))
 
 <a id="nestedatt--interceptor_configurations--input_configuration"></a>
 ### Nested Schema for `interceptor_configurations.input_configuration`
@@ -105,6 +179,23 @@ Read-Only:
 Read-Only:
 
 - `pass_request_headers` (Boolean)
+- `payload_filter` (Attributes) (see [below for nested schema](#nestedatt--interceptor_configurations--input_configuration--payload_filter))
+
+<a id="nestedatt--interceptor_configurations--input_configuration--payload_filter"></a>
+### Nested Schema for `interceptor_configurations.input_configuration.payload_filter`
+
+Read-Only:
+
+- `exclude` (Attributes List) (see [below for nested schema](#nestedatt--interceptor_configurations--input_configuration--payload_filter--exclude))
+
+<a id="nestedatt--interceptor_configurations--input_configuration--payload_filter--exclude"></a>
+### Nested Schema for `interceptor_configurations.input_configuration.payload_filter.exclude`
+
+Read-Only:
+
+- `field` (String)
+
+
 
 
 <a id="nestedatt--interceptor_configurations--interceptor"></a>
@@ -123,14 +214,22 @@ Read-Only:
 
 
 
+<a id="nestedatt--interceptor_configurations--response_streaming_configuration"></a>
+### Nested Schema for `interceptor_configurations.response_streaming_configuration`
+
+Read-Only:
+
+- `max_events_per_invocation` (Number)
+
+
 
 <a id="nestedatt--policy_engine_configuration"></a>
 ### Nested Schema for `policy_engine_configuration`
 
 Read-Only:
 
-- `arn` (String) The ARN of the policy engine. The policy engine contains Cedar policies that define fine-grained authorization rules specifying who can perform what actions on which resources as agents interact through the gateway.
-- `mode` (String) The enforcement mode for the policy engine. LOG_ONLY - The policy engine evaluates each action against your policies and adds traces on whether tool calls would be allowed or denied, but does not enforce the decision. Use this mode to test and validate policies before enabling enforcement. ENFORCE - The policy engine evaluates actions against your policies and enforces decisions by allowing or denying agent operations. Test and validate policies in LOG_ONLY mode before enabling enforcement to avoid unintended denials or adversely affecting production traffic.
+- `arn` (String)
+- `mode` (String)
 
 
 <a id="nestedatt--protocol_configuration"></a>
@@ -145,6 +244,7 @@ Read-Only:
 
 Read-Only:
 
+- `disable_mcp_list_tools_pagination` (Boolean)
 - `instructions` (String)
 - `search_type` (String)
 - `session_configuration` (Attributes) (see [below for nested schema](#nestedatt--protocol_configuration--mcp--session_configuration))
@@ -167,6 +267,14 @@ Read-Only:
 - `enable_response_streaming` (Boolean)
 
 
+
+
+<a id="nestedatt--waf_configuration"></a>
+### Nested Schema for `waf_configuration`
+
+Read-Only:
+
+- `failure_mode` (String)
 
 
 <a id="nestedatt--workload_identity_details"></a>

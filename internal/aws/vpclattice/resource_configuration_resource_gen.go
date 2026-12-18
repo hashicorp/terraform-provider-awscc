@@ -77,7 +77,7 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 			Optional: true,
 			Computed: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(3, 255),
+				stringvalidator.UTF8LengthBetween(3, 255),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -97,7 +97,7 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 			Optional: true,
 			Computed: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(20, 20),
+				stringvalidator.UTF8LengthBetween(20, 20),
 				stringvalidator.RegexMatches(regexp.MustCompile("^dv-[a-fA-F0-9]{17}$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -117,7 +117,7 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 			Optional: true,
 			Computed: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(3, 255),
+				stringvalidator.UTF8LengthBetween(3, 255),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -151,13 +151,14 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 		"name": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Required: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(3, 40),
+				stringvalidator.UTF8LengthBetween(3, 40),
 			}, /*END VALIDATORS*/
 		}, /*END ATTRIBUTE*/
 		// Property: PortRanges
 		// CloudFormation resource type schema:
 		//
 		//	{
+		//	  "description": "The port ranges the resource configuration listens on, as single ports or ranges (for example, 80 or 1001-2000). Applies to SINGLE, GROUP, CHILD, and CIDR resource configurations. For a CIDR resource configuration with ProtocolType TCP_UDP, these ranges cover both TCP and UDP traffic, so include port 53 to carry DNS to the network segment.",
 		//	  "insertionOrder": false,
 		//	  "items": {
 		//	    "maxLength": 11,
@@ -169,11 +170,12 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 		//	}
 		"port_ranges": schema.ListAttribute{ /*START ATTRIBUTE*/
 			ElementType: types.StringType,
+			Description: "The port ranges the resource configuration listens on, as single ports or ranges (for example, 80 or 1001-2000). Applies to SINGLE, GROUP, CHILD, and CIDR resource configurations. For a CIDR resource configuration with ProtocolType TCP_UDP, these ranges cover both TCP and UDP traffic, so include port 53 to carry DNS to the network segment.",
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
 				listvalidator.ValueStringsAre(
-					stringvalidator.LengthBetween(1, 11),
+					stringvalidator.UTF8LengthBetween(1, 11),
 					stringvalidator.RegexMatches(regexp.MustCompile("^((\\d{1,5}\\-\\d{1,5})|(\\d+))$"), ""),
 				),
 			}, /*END VALIDATORS*/
@@ -186,17 +188,21 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 		// CloudFormation resource type schema:
 		//
 		//	{
+		//	  "description": "The protocol the resource configuration accepts. SINGLE and GROUP resource configurations support TCP. CIDR resource configurations support TCP and TCP_UDP; use TCP_UDP to carry UDP traffic such as DNS on port 53.",
 		//	  "enum": [
-		//	    "TCP"
+		//	    "TCP",
+		//	    "TCP_UDP"
 		//	  ],
 		//	  "type": "string"
 		//	}
 		"protocol_type": schema.StringAttribute{ /*START ATTRIBUTE*/
-			Optional: true,
-			Computed: true,
+			Description: "The protocol the resource configuration accepts. SINGLE and GROUP resource configurations support TCP. CIDR resource configurations support TCP and TCP_UDP; use TCP_UDP to carry UDP traffic such as DNS on port 53.",
+			Optional:    true,
+			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
 				stringvalidator.OneOf(
 					"TCP",
+					"TCP_UDP",
 				),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -239,6 +245,28 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 		//	      "pattern": "^arn.*",
 		//	      "type": "string"
 		//	    },
+		//	    "CidrResource": {
+		//	      "additionalProperties": false,
+		//	      "description": "The CIDR ranges that make up a CIDR resource configuration. Only valid when ResourceConfigurationType is CIDR, and the resource gateway must have ResourceConfigDnsResolution set to IN_VPC.",
+		//	      "properties": {
+		//	        "CidrRanges": {
+		//	          "description": "The IPv4 CIDR ranges reachable through this resource configuration, in CIDR notation (for example, 10.0.0.0/24).",
+		//	          "insertionOrder": false,
+		//	          "items": {
+		//	            "maxLength": 50,
+		//	            "minLength": 1,
+		//	            "type": "string"
+		//	          },
+		//	          "maxItems": 10,
+		//	          "minItems": 1,
+		//	          "type": "array"
+		//	        }
+		//	      },
+		//	      "required": [
+		//	        "CidrRanges"
+		//	      ],
+		//	      "type": "object"
+		//	    },
 		//	    "DnsResource": {
 		//	      "additionalProperties": false,
 		//	      "properties": {
@@ -277,11 +305,40 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 					Optional: true,
 					Computed: true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthAtMost(1224),
+						stringvalidator.UTF8LengthAtMost(1224),
 						stringvalidator.RegexMatches(regexp.MustCompile("^arn.*"), ""),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 						stringplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+				// Property: CidrResource
+				"cidr_resource": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: CidrRanges
+						"cidr_ranges": schema.ListAttribute{ /*START ATTRIBUTE*/
+							ElementType: types.StringType,
+							Description: "The IPv4 CIDR ranges reachable through this resource configuration, in CIDR notation (for example, 10.0.0.0/24).",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.List{ /*START VALIDATORS*/
+								listvalidator.SizeBetween(1, 10),
+								listvalidator.ValueStringsAre(
+									stringvalidator.UTF8LengthBetween(1, 50),
+								),
+								fwvalidators.NotNullList(),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+								generic.Multiset(),
+								listplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "The CIDR ranges that make up a CIDR resource configuration. Only valid when ResourceConfigurationType is CIDR, and the resource gateway must have ResourceConfigDnsResolution set to IN_VPC.",
+					Optional:    true,
+					Computed:    true,
+					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+						objectplanmodifier.UseStateForUnknown(),
 					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
 				// Property: DnsResource
@@ -292,7 +349,7 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(3, 255),
+								stringvalidator.UTF8LengthBetween(3, 255),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -327,7 +384,7 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 					Optional: true,
 					Computed: true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthBetween(4, 39),
+						stringvalidator.UTF8LengthBetween(4, 39),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 						stringplanmodifier.UseStateForUnknown(),
@@ -353,7 +410,7 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 			Optional: true,
 			Computed: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(22, 22),
+				stringvalidator.UTF8LengthBetween(22, 22),
 				stringvalidator.RegexMatches(regexp.MustCompile("^rcfg-[0-9a-z]{17}$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -369,7 +426,8 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 		//	    "GROUP",
 		//	    "CHILD",
 		//	    "SINGLE",
-		//	    "ARN"
+		//	    "ARN",
+		//	    "CIDR"
 		//	  ],
 		//	  "type": "string"
 		//	}
@@ -381,6 +439,7 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 					"CHILD",
 					"SINGLE",
 					"ARN",
+					"CIDR",
 				),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -438,7 +497,7 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -450,7 +509,7 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 256),
+							stringvalidator.UTF8LengthBetween(1, 256),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 							stringplanmodifier.UseStateForUnknown(),
@@ -498,6 +557,8 @@ func resourceConfigurationResource(ctx context.Context) (resource.Resource, erro
 		"allow_association_to_sharable_service_network": "AllowAssociationToSharableServiceNetwork",
 		"arn":                               "Arn",
 		"arn_resource":                      "ArnResource",
+		"cidr_ranges":                       "CidrRanges",
+		"cidr_resource":                     "CidrResource",
 		"custom_domain_name":                "CustomDomainName",
 		"dns_resource":                      "DnsResource",
 		"domain_name":                       "DomainName",

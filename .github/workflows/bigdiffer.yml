@@ -1,0 +1,91 @@
+# Copyright IBM Corp. 2021, 2026
+# "SPDX-License-Identifier: MPL-2.0"
+
+name: bigdiffer
+
+on:
+  push:
+    branches:
+      - main
+      - "release/**"
+  pull_request:
+    paths:
+      - .github/workflows/bigdiffer.yml
+      - go.sum
+      - GNUmakefile
+      - internal/tools/bigdiffer/**
+      - internal/provider/all_schemas.hcl
+      - internal/provider/registrations_gen.go
+      - internal/provider/import_examples_gen.json
+      - internal/service/cloudformation/schemas/**
+
+permissions:
+  contents: read # Needed for checkout
+
+jobs:
+  bigdiffer:
+    name: bigdiffer test + check
+    runs-on: custom-ubuntu-22.04-large
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: tools/go.mod
+      - name: go env
+        run: |
+          echo "GOCACHE=$(go env GOCACHE)" >> $GITHUB_ENV
+          echo "CACHE_DATE=$(date +%Y-%m-%d)" >> $GITHUB_ENV
+      # Restore the Go build cache with daily rotation and prefix fallback, so a
+      # PR touching internal/** (which is exactly what triggers this workflow)
+      # still starts warm instead of recompiling the whole module from scratch.
+      - name: Restore Go build cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache-go-build
+        continue-on-error: true
+        timeout-minutes: 3
+        with:
+          path: ${{ env.GOCACHE }}
+          key: ${{ runner.os }}-go-build-${{ hashFiles('go.sum') }}-${{ env.CACHE_DATE }}
+          restore-keys: |
+            ${{ runner.os }}-go-build-${{ hashFiles('go.sum') }}-
+            ${{ runner.os }}-go-build-
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        continue-on-error: true
+        timeout-minutes: 2
+        with:
+          path: ~/go/pkg/mod
+          key: ${{ runner.os }}-go-pkg-mod-${{ hashFiles('go.sum') }}
+      # Needed to access private repositories. Unfortunately, this cannot be restricted to specific repositories
+      - run: git config --global url."https://${{ secrets.PRIVATE_GOMOD_TOKEN }}:x-oauth-basic@github.com/hashicorp".insteadOf "https://github.com/hashicorp"
+      # Unit tests plus full-corpus generation tests. Offline: uses the
+      # committed schema cache, never queries AWS (the live -sync/e2e paths
+      # are opt-in and skipped here).
+      - run: go test ./internal/tools/bigdiffer/... -timeout 20m
+      # Verify all_schemas.hcl is normalized and anomaly-free (offline).
+      - run: go run ./internal/tools/bigdiffer -lint
+      # Engine-drift gate: regenerate the whole corpus offline from the
+      # committed overlay + cache
+      # through the same generate -> compile -> decide pipeline -reconcile
+      # uses, promotion switched off, and fail on any regeneration/compile
+      # failure or any output (including import_examples_gen.json) that
+      # differs from committed (bigdiffer-design.md §6, §10); offline like
+      # -lint, no AWS access needed.
+      - run: go run ./internal/tools/bigdiffer -check
+      # Trim test binaries and stale entries so the saved cache stays small
+      # enough to extract reliably on the next run.
+      - name: Cleanup Go build cache before save
+        if: always()
+        run: |
+          if [ -d "$GOCACHE" ]; then
+            find "$GOCACHE" -name '*.test' -type f -delete 2>/dev/null || true
+            find "$GOCACHE" -type f -mtime +1 -delete 2>/dev/null || true
+            find "$GOCACHE" -type d -empty -delete 2>/dev/null || true
+          fi
+      - name: Save Go build cache
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always() && steps.cache-go-build.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 5
+        with:
+          path: ${{ env.GOCACHE }}
+          key: ${{ runner.os }}-go-build-${{ hashFiles('go.sum') }}-${{ env.CACHE_DATE }}

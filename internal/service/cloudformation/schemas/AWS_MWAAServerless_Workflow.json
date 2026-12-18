@@ -5,7 +5,7 @@
   "definitions": {
     "Arn": {
       "type": "string",
-      "pattern": "^arn:aws(?:-(?:cn|us-gov|iso|iso-b|iso-e|iso-f))?:airflow-serverless:([a-z]{2}-[a-z]+-[0-9]{1}):([0-9]{12}):workflow\/([a-zA-Z0-9][a-zA-Z0-9\\.\\-_]{0,254}-[a-zA-z0-9]{10})$",
+      "pattern": "^arn:aws(?:-(?:cn|us-gov|iso|iso-b|iso-e|iso-f))?:airflow-serverless:([a-z]{2}-(?:[a-z]+-)+[0-9]{1}):([0-9]{12}):workflow\/([a-zA-Z0-9][a-zA-Z0-9\\.\\-_]{0,254}-[a-zA-Z0-9]{10})$",
       "maxLength": 2048,
       "minLength": 1
     },
@@ -44,6 +44,41 @@
         },
         "VersionId": {
           "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CodeS3Location": {
+      "type": "object",
+      "required": [
+        "Bucket",
+        "ObjectKey"
+      ],
+      "properties": {
+        "Bucket": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 63
+        },
+        "ObjectKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "VersionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      },
+      "additionalProperties": false
+    },
+    "Code": {
+      "type": "object",
+      "description": "The location of code artifacts in Amazon S3 for the workflow. Modeled as a single-member container so it stays extensible to future artifact types (e.g. OCI images).",
+      "properties": {
+        "S3Location": {
+          "$ref": "#/definitions/CodeS3Location"
         }
       },
       "additionalProperties": false
@@ -96,6 +131,32 @@
           }
         }
       },
+      "additionalProperties": false
+    },
+    "Environment": {
+      "type": "object",
+      "description": "Contains the environment variables that tasks in a workflow use during execution.",
+      "required": [
+        "Variables"
+      ],
+      "properties": {
+        "Variables": {
+          "$ref": "#/definitions/EnvironmentVariables"
+        }
+      },
+      "additionalProperties": false
+    },
+    "EnvironmentVariables": {
+      "type": "object",
+      "description": "A map of environment variable names to values. Up to 50 variables. Names must start with a letter and contain only letters, numbers, and underscores. Names starting with AWS_ or AIRFLOW__ are reserved, except AIRFLOW__WORKERS__SECRETS_BACKEND, AIRFLOW__WORKERS__SECRETS_BACKEND_KWARGS, and names prefixed with AIRFLOW__WORKERS__SECRETS_BACKEND_KWARG__.",
+      "patternProperties": {
+        "": {
+          "type": "string",
+          "maxLength": 255
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 50,
       "additionalProperties": false
     },
     "WorkflowVersion": {
@@ -157,6 +218,12 @@
     "DefinitionS3Location": {
       "$ref": "#/definitions/S3Location"
     },
+    "Code": {
+      "$ref": "#/definitions/Code"
+    },
+    "CodeSnapshottedAt": {
+      "$ref": "#/definitions/Timestamp"
+    },
     "RoleArn": {
       "$ref": "#/definitions/RoleArn"
     },
@@ -168,6 +235,9 @@
     },
     "NetworkConfiguration": {
       "$ref": "#/definitions/NetworkConfiguration"
+    },
+    "Environment": {
+      "$ref": "#/definitions/Environment"
     },
     "WorkflowVersion": {
       "$ref": "#/definitions/WorkflowVersion"
@@ -205,7 +275,8 @@
     "/properties/CreatedAt",
     "/properties/ModifiedAt",
     "/properties/WorkflowStatus",
-    "/properties/ScheduleConfiguration"
+    "/properties/ScheduleConfiguration",
+    "/properties/CodeSnapshottedAt"
   ],
   "createOnlyProperties": [
     "/properties/Name",

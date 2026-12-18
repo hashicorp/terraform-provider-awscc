@@ -26,7 +26,7 @@ Data Source schema for AWS::Glue::Catalog
 - `catalog_properties` (Attributes) A structure that specifies data lake access properties and other custom properties. (see [below for nested schema](#nestedatt--catalog_properties))
 - `create_database_default_permissions` (Attributes List) An array of PrincipalPermissions objects for default database permissions. (see [below for nested schema](#nestedatt--create_database_default_permissions))
 - `create_table_default_permissions` (Attributes List) An array of PrincipalPermissions objects for default table permissions. (see [below for nested schema](#nestedatt--create_table_default_permissions))
-- `create_time` (Number) The time at which the catalog was created.
+- `create_time` (String) The time at which the catalog was created.
 - `description` (String) A description of the catalog.
 - `federated_catalog` (Attributes) A FederatedCatalog structure that references an entity outside the Glue Data Catalog. (see [below for nested schema](#nestedatt--federated_catalog))
 - `name` (String) The name of the catalog to create.
@@ -35,7 +35,7 @@ Data Source schema for AWS::Glue::Catalog
 - `resource_arn` (String) The Amazon Resource Name (ARN) of the catalog.
 - `tags` (Attributes Set) An array of key-value pairs to apply to this resource. (see [below for nested schema](#nestedatt--tags))
 - `target_redshift_catalog` (Attributes) A structure that describes a target catalog for resource linking. (see [below for nested schema](#nestedatt--target_redshift_catalog))
-- `update_time` (Number) The time at which the catalog was last updated.
+- `update_time` (String) The time at which the catalog was last updated.
 
 <a id="nestedatt--catalog_properties"></a>
 ### Nested Schema for `catalog_properties`
@@ -101,7 +101,77 @@ Read-Only:
 Read-Only:
 
 - `connection_name` (String) The name of the connection to an external data source.
+- `connection_type` (String) The type of connection used to access the federated catalog. Synchronization is only supported for certain connection types.
 - `identifier` (String) A unique identifier for the federated catalog.
+- `sync_configuration` (Attributes) Configuration for synchronizing a federated catalog with its external data source. Removing this property does not disable synchronization: Glue keeps the stored configuration for anything omitted from an update. To stop synchronizing, set the Status of each mode to DISABLED. (see [below for nested schema](#nestedatt--federated_catalog--sync_configuration))
+
+<a id="nestedatt--federated_catalog--sync_configuration"></a>
+### Nested Schema for `federated_catalog.sync_configuration`
+
+Read-Only:
+
+- `assets_sync_configuration` (Attributes) Configuration for synchronizing assets from the external data source. Omitting this property on an update leaves the stored configuration unchanged; set Status to DISABLED to stop synchronizing assets. (see [below for nested schema](#nestedatt--federated_catalog--sync_configuration--assets_sync_configuration))
+- `lineage_sync_configuration` (Attributes) Configuration for synchronizing lineage from the external data source. Omitting this property on an update leaves the stored configuration unchanged; set Status to DISABLED to stop synchronizing lineage. (see [below for nested schema](#nestedatt--federated_catalog--sync_configuration--lineage_sync_configuration))
+- `role_arn` (String) The IAM role, in the catalog owner's account, that the crawlers Glue manages on your behalf assume.
+
+<a id="nestedatt--federated_catalog--sync_configuration--assets_sync_configuration"></a>
+### Nested Schema for `federated_catalog.sync_configuration.assets_sync_configuration`
+
+Read-Only:
+
+- `managed_crawler_details` (Attributes) The state of the crawler Glue manages on your behalf for a synchronization mode. Returned by the service; Glue rejects it as input. (see [below for nested schema](#nestedatt--federated_catalog--sync_configuration--assets_sync_configuration--managed_crawler_details))
+- `refresh_interval_minutes` (Number) How often the crawler synchronizes assets, in minutes. Glue enforces a service-side minimum that may be higher than the minimum accepted here.
+- `status` (String) Whether asset synchronization is enabled.
+
+<a id="nestedatt--federated_catalog--sync_configuration--assets_sync_configuration--managed_crawler_details"></a>
+### Nested Schema for `federated_catalog.sync_configuration.assets_sync_configuration.managed_crawler_details`
+
+Read-Only:
+
+- `crawler_arn` (String) The Amazon Resource Name (ARN) of the crawler.
+- `error` (Attributes) Details about an error. (see [below for nested schema](#nestedatt--federated_catalog--sync_configuration--assets_sync_configuration--managed_crawler_details--error))
+- `status` (String) The provisioning state of the crawler.
+
+<a id="nestedatt--federated_catalog--sync_configuration--assets_sync_configuration--managed_crawler_details--error"></a>
+### Nested Schema for `federated_catalog.sync_configuration.assets_sync_configuration.managed_crawler_details.error`
+
+Read-Only:
+
+- `error_code` (String) The code associated with this error.
+- `error_message` (String) A message describing the error.
+
+
+
+
+<a id="nestedatt--federated_catalog--sync_configuration--lineage_sync_configuration"></a>
+### Nested Schema for `federated_catalog.sync_configuration.lineage_sync_configuration`
+
+Read-Only:
+
+- `managed_crawler_details` (Attributes) The state of the crawler Glue manages on your behalf for a synchronization mode. Returned by the service; Glue rejects it as input. (see [below for nested schema](#nestedatt--federated_catalog--sync_configuration--lineage_sync_configuration--managed_crawler_details))
+- `refresh_interval_minutes` (Number) How often the crawler synchronizes lineage, in minutes. Glue enforces a service-side minimum that may be higher than the minimum accepted here.
+- `status` (String) Whether lineage synchronization is enabled.
+
+<a id="nestedatt--federated_catalog--sync_configuration--lineage_sync_configuration--managed_crawler_details"></a>
+### Nested Schema for `federated_catalog.sync_configuration.lineage_sync_configuration.managed_crawler_details`
+
+Read-Only:
+
+- `crawler_arn` (String) The Amazon Resource Name (ARN) of the crawler.
+- `error` (Attributes) Details about an error. (see [below for nested schema](#nestedatt--federated_catalog--sync_configuration--lineage_sync_configuration--managed_crawler_details--error))
+- `status` (String) The provisioning state of the crawler.
+
+<a id="nestedatt--federated_catalog--sync_configuration--lineage_sync_configuration--managed_crawler_details--error"></a>
+### Nested Schema for `federated_catalog.sync_configuration.lineage_sync_configuration.managed_crawler_details.error`
+
+Read-Only:
+
+- `error_code` (String) The code associated with this error.
+- `error_message` (String) A message describing the error.
+
+
+
+
 
 
 <a id="nestedatt--tags"></a>

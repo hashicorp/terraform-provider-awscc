@@ -107,7 +107,9 @@ resource "awscc_dynamodb_global_table" "example" {
 - `sse_specification` (Attributes) (see [below for nested schema](#nestedatt--sse_specification))
 - `stream_specification` (Attributes) (see [below for nested schema](#nestedatt--stream_specification))
 - `table_name` (String)
+- `table_type` (String)
 - `time_to_live_specification` (Attributes) (see [below for nested schema](#nestedatt--time_to_live_specification))
+- `vector_indexes` (Attributes Set) (see [below for nested schema](#nestedatt--vector_indexes))
 - `warm_throughput` (Attributes) (see [below for nested schema](#nestedatt--warm_throughput))
 - `write_on_demand_throughput_settings` (Attributes) (see [below for nested schema](#nestedatt--write_on_demand_throughput_settings))
 - `write_provisioned_throughput_settings` (Attributes) (see [below for nested schema](#nestedatt--write_provisioned_throughput_settings))
@@ -130,6 +132,7 @@ Optional:
 
 - `contributor_insights_specification` (Attributes) (see [below for nested schema](#nestedatt--replicas--contributor_insights_specification))
 - `deletion_protection_enabled` (Boolean)
+- `disassociation_protection_enabled` (Boolean)
 - `global_secondary_indexes` (Attributes Set) (see [below for nested schema](#nestedatt--replicas--global_secondary_indexes))
 - `global_table_settings_replication_mode` (String)
 - `kinesis_stream_specification` (Attributes) (see [below for nested schema](#nestedatt--replicas--kinesis_stream_specification))
@@ -273,6 +276,7 @@ Optional:
 Optional:
 
 - `resource_policy` (Attributes) (see [below for nested schema](#nestedatt--replicas--replica_stream_specification--resource_policy))
+- `tags` (Attributes Set) (see [below for nested schema](#nestedatt--replicas--replica_stream_specification--tags))
 
 <a id="nestedatt--replicas--replica_stream_specification--resource_policy"></a>
 ### Nested Schema for `replicas.replica_stream_specification.resource_policy`
@@ -280,6 +284,15 @@ Optional:
 Optional:
 
 - `policy_document` (String)
+
+
+<a id="nestedatt--replicas--replica_stream_specification--tags"></a>
+### Nested Schema for `replicas.replica_stream_specification.tags`
+
+Optional:
+
+- `key` (String)
+- `value` (String)
 
 
 
@@ -499,6 +512,45 @@ Optional:
 
 - `attribute_name` (String)
 - `enabled` (Boolean)
+
+
+<a id="nestedatt--vector_indexes"></a>
+### Nested Schema for `vector_indexes`
+
+Optional:
+
+- `dimensions` (Number)
+- `distance_function` (String)
+- `index_name` (String)
+- `projection` (Attributes) (see [below for nested schema](#nestedatt--vector_indexes--projection))
+- `search_schema` (Attributes Set) (see [below for nested schema](#nestedatt--vector_indexes--search_schema))
+- `vector_attribute` (Attributes) (see [below for nested schema](#nestedatt--vector_indexes--vector_attribute))
+
+<a id="nestedatt--vector_indexes--projection"></a>
+### Nested Schema for `vector_indexes.projection`
+
+Optional:
+
+- `non_key_attributes` (Set of String)
+- `projection_type` (String)
+
+
+<a id="nestedatt--vector_indexes--search_schema"></a>
+### Nested Schema for `vector_indexes.search_schema`
+
+Optional:
+
+- `attribute_name` (String)
+- `search_schema_element_type` (String)
+
+
+<a id="nestedatt--vector_indexes--vector_attribute"></a>
+### Nested Schema for `vector_indexes.vector_attribute`
+
+Optional:
+
+- `attribute_name` (String)
+
 
 
 <a id="nestedatt--warm_throughput"></a>

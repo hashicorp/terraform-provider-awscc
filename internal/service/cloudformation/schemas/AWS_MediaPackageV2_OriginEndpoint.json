@@ -31,6 +31,24 @@
         "ISM"
       ]
     },
+    "ContentKeyPeriodConfiguration": {
+      "type": "object",
+      "description": "<p>The configuration that controls the content key period timing information that MediaPackage signals to your DRM key provider.</p>",
+      "properties": {
+        "ContentKeyPeriodTiming": {
+          "$ref": "#/definitions/ContentKeyPeriodTiming"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ContentKeyPeriodTiming": {
+      "type": "string",
+      "enum": [
+        "INDEX_ONLY",
+        "START_END_ONLY",
+        "INDEX_WITH_START_END"
+      ]
+    },
     "CustomAdType": {
       "type": "string",
       "enum": [
@@ -41,7 +59,15 @@
         "NETWORK"
       ]
     },
+    "DashAudioTimelinePattern": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "PATTERNED"
+      ]
+    },
     "DashAvailabilityStartTimeConfiguration": {
+      "description": "<p>The configuration for the DASH <code>availabilityStartTime</code> attribute of the Media Presentation Description (MPD). Use this configuration to set a custom availability start time for your DASH manifest.</p>",
       "oneOf": [
         {
           "type": "object",
@@ -49,6 +75,7 @@
           "properties": {
             "FixedAvailabilityStartTime": {
               "type": "string",
+              "description": "<p>The fixed availability start time for the DASH manifest, in ISO 8601 date-time format. The value must have hourly granularity, meaning that the minutes, seconds, and fractional seconds must be zero. The value must be on or after <code>2024-01-01T00:00:00Z</code> and must be at least 14 days before the current time.</p>",
               "format": "date-time"
             }
           },
@@ -57,6 +84,13 @@
           ],
           "additionalProperties": false
         }
+      ]
+    },
+    "DashBandwidthReportingMode": {
+      "type": "string",
+      "enum": [
+        "AVERAGE",
+        "MAX"
       ]
     },
     "DashBaseUrl": {
@@ -98,13 +132,6 @@
       "enum": [
         "STANDARD",
         "NONE"
-      ]
-    },
-    "DashAudioTimelinePattern": {
-      "type": "string",
-      "enum": [
-        "NONE",
-        "PATTERNED"
       ]
     },
     "DashDrmSignaling": {
@@ -418,6 +445,9 @@
           "type": "string",
           "description": "<p>Optionally specify the clip start time for all of your manifest egress requests. When you include clip start time, note that you cannot use clip start time query parameters for this manifest's endpoint URL.</p>",
           "format": "date-time"
+        },
+        "Multiview": {
+          "$ref": "#/definitions/MultiviewFilterConfiguration"
         }
       },
       "additionalProperties": false
@@ -513,6 +543,9 @@
         },
         "Compactness": {
           "$ref": "#/definitions/DashCompactness"
+        },
+        "BandwidthReportingMode": {
+          "$ref": "#/definitions/DashBandwidthReportingMode"
         },
         "AudioTimelinePattern": {
           "$ref": "#/definitions/DashAudioTimelinePattern"
@@ -618,7 +651,7 @@
           "$ref": "#/definitions/ScteHls"
         },
         "FilterConfiguration": {
-          "$ref": "#/definitions/FilterConfiguration"
+          "$ref": "#/definitions/LowLatencyHlsFilterConfiguration"
         },
         "StartTag": {
           "$ref": "#/definitions/StartTag"
@@ -648,7 +681,7 @@
           "description": "<p>The name of the MSS manifest. This name is appended to the origin endpoint URL to create the unique path for accessing this specific MSS manifest.</p>"
         },
         "FilterConfiguration": {
-          "$ref": "#/definitions/FilterConfiguration"
+          "$ref": "#/definitions/MssFilterConfiguration"
         },
         "ManifestWindowSeconds": {
           "type": "integer",
@@ -674,6 +707,51 @@
       "enum": [
         "FULL",
         "COMPACT"
+      ]
+    },
+    "MultiviewFilterConfiguration": {
+      "type": "object",
+      "description": "<p>The multiview combination for a pinned manifest. MediaPackage serves the manifest with this layout and these sources, so players request it without an <code>aws.multiview</code> query parameter.</p> <p>If a request for a pinned manifest also includes an <code>aws.multiview</code> query parameter, MediaPackage rejects the request, even when that parameter requests the same combination.</p>",
+      "properties": {
+        "Layout": {
+          "$ref": "#/definitions/MultiviewLayoutType"
+        },
+        "Sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "description": "<p>The source channels to composite, in tile order. Each channel must be one of the <code>AvailableSources</code> of the channel that this origin endpoint is on, and the number of channels must equal the number of tiles in <code>Layout</code>.</p>"
+        }
+      },
+      "required": [
+        "Layout",
+        "Sources"
+      ],
+      "additionalProperties": false
+    },
+    "MultiviewLayoutType": {
+      "type": "string",
+      "description": "<p>A tile layout for a multiview channel. Each layout determines how many source tiles are composited into the output and how those tiles are arranged.</p> <p>The allowed values are:</p> <ul> <li> <p> <code>LAYOUT_2EH</code> ? Two tiles of equal size, arranged horizontally.</p> </li> <li> <p> <code>LAYOUT_2PL</code> ? Two tiles, with one larger primary tile.</p> </li> <li> <p> <code>LAYOUT_3EL</code> ? Three tiles of equal size, arranged in two columns.</p> </li> <li> <p> <code>LAYOUT_3PL</code> ? Three tiles, with one larger primary tile on the left and two stacked on the right.</p> </li> <li> <p> <code>LAYOUT_4E</code> ? Four tiles of equal size, arranged in a two-by-two grid.</p> </li> <li> <p> <code>LAYOUT_4PL</code> ? Four tiles, with one larger primary tile on the left and three stacked on the right.</p> </li> </ul>",
+      "enum": [
+        "LAYOUT_2EH",
+        "LAYOUT_2PL",
+        "LAYOUT_3EL",
+        "LAYOUT_3PL",
+        "LAYOUT_4E",
+        "LAYOUT_4PL"
+      ]
+    },
+    "OutputTimestampMode": {
+      "type": "string",
+      "enum": [
+        "PASSTHROUGH",
+        "REBASED_TO_CHANNEL_START"
       ]
     },
     "PresetSpeke20Audio": {
@@ -828,6 +906,9 @@
         },
         "Encryption": {
           "$ref": "#/definitions/Encryption"
+        },
+        "OutputTimestampMode": {
+          "$ref": "#/definitions/OutputTimestampMode"
         }
       },
       "additionalProperties": false
@@ -873,6 +954,12 @@
           "minLength": 20,
           "pattern": "^arn:([^:\\n]+):acm:([^:\\n]+):([0-9]+):certificate/[a-zA-Z0-9-_]+$",
           "description": "<p>The ARN for the certificate that you imported to Amazon Web Services Certificate Manager to add content key encryption to this endpoint. For this feature to work, your DRM key provider must support content key encryption.</p>"
+        },
+        "SpekeVersion": {
+          "$ref": "#/definitions/SpekeVersion"
+        },
+        "ContentKeyPeriodConfiguration": {
+          "$ref": "#/definitions/ContentKeyPeriodConfiguration"
         }
       },
       "required": [
@@ -883,6 +970,13 @@
         "Url"
       ],
       "additionalProperties": false
+    },
+    "SpekeVersion": {
+      "type": "string",
+      "enum": [
+        "V2_0",
+        "V2_1"
+      ]
     },
     "StartTag": {
       "type": "object",
@@ -901,6 +995,13 @@
         "TimeOffset"
       ],
       "additionalProperties": false
+    },
+    "StreamNameOutputMode": {
+      "type": "string",
+      "enum": [
+        "INDEX",
+        "PASSTHROUGH_NAME"
+      ]
     },
     "TsEncryptionMethod": {
       "type": "string",
@@ -931,6 +1032,86 @@
         },
         "Value": {
           "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "LowLatencyHlsFilterConfiguration": {
+      "type": "object",
+      "description": "<p>Filter configuration includes settings for manifest filtering, start and end times, and time delay that apply to all of your egress requests for this manifest. </p>",
+      "properties": {
+        "ManifestFilter": {
+          "type": "string",
+          "maxLength": 1024,
+          "minLength": 1,
+          "description": "<p>Optionally specify one or more manifest filters for all of your manifest egress requests. When you include a manifest filter, note that you cannot use an identical manifest filter query parameter for this manifest's endpoint URL.</p>"
+        },
+        "DrmSettings": {
+          "type": "string",
+          "maxLength": 1024,
+          "minLength": 1,
+          "description": "<p>Optionally specify one or more DRM settings for all of your manifest egress requests. When you include a DRM setting, note that you cannot use an identical DRM setting query parameter for this manifest's endpoint URL.</p>"
+        },
+        "Start": {
+          "type": "string",
+          "description": "<p>Optionally specify the start time for all of your manifest egress requests. When you include start time, note that you cannot use start time query parameters for this manifest's endpoint URL.</p>",
+          "format": "date-time"
+        },
+        "End": {
+          "type": "string",
+          "description": "<p>Optionally specify the end time for all of your manifest egress requests. When you include end time, note that you cannot use end time query parameters for this manifest's endpoint URL.</p>",
+          "format": "date-time"
+        },
+        "TimeDelaySeconds": {
+          "type": "integer",
+          "maximum": 1209600,
+          "minimum": 0,
+          "description": "<p>Optionally specify the time delay for all of your manifest egress requests. Enter a value that is smaller than your endpoint's startover window. When you include time delay, note that you cannot use time delay query parameters for this manifest's endpoint URL.</p>"
+        },
+        "ClipStartTime": {
+          "type": "string",
+          "description": "<p>Optionally specify the clip start time for all of your manifest egress requests. When you include clip start time, note that you cannot use clip start time query parameters for this manifest's endpoint URL.</p>",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MssFilterConfiguration": {
+      "type": "object",
+      "description": "<p>Filter configuration includes settings for manifest filtering, start and end times, and time delay that apply to all of your egress requests for this manifest. </p>",
+      "properties": {
+        "ManifestFilter": {
+          "type": "string",
+          "maxLength": 1024,
+          "minLength": 1,
+          "description": "<p>Optionally specify one or more manifest filters for all of your manifest egress requests. When you include a manifest filter, note that you cannot use an identical manifest filter query parameter for this manifest's endpoint URL.</p>"
+        },
+        "DrmSettings": {
+          "type": "string",
+          "maxLength": 1024,
+          "minLength": 1,
+          "description": "<p>Optionally specify one or more DRM settings for all of your manifest egress requests. When you include a DRM setting, note that you cannot use an identical DRM setting query parameter for this manifest's endpoint URL.</p>"
+        },
+        "Start": {
+          "type": "string",
+          "description": "<p>Optionally specify the start time for all of your manifest egress requests. When you include start time, note that you cannot use start time query parameters for this manifest's endpoint URL.</p>",
+          "format": "date-time"
+        },
+        "End": {
+          "type": "string",
+          "description": "<p>Optionally specify the end time for all of your manifest egress requests. When you include end time, note that you cannot use end time query parameters for this manifest's endpoint URL.</p>",
+          "format": "date-time"
+        },
+        "TimeDelaySeconds": {
+          "type": "integer",
+          "maximum": 1209600,
+          "minimum": 0,
+          "description": "<p>Optionally specify the time delay for all of your manifest egress requests. Enter a value that is smaller than your endpoint's startover window. When you include time delay, note that you cannot use time delay query parameters for this manifest's endpoint URL.</p>"
+        },
+        "ClipStartTime": {
+          "type": "string",
+          "description": "<p>Optionally specify the clip start time for all of your manifest egress requests. When you include clip start time, note that you cannot use clip start time query parameters for this manifest's endpoint URL.</p>",
+          "format": "date-time"
         }
       },
       "additionalProperties": false
@@ -1017,6 +1198,9 @@
       "maximum": 1209600,
       "minimum": 0,
       "description": "<p>The size of the window (in seconds) to create a window of the live stream that's available for on-demand viewing. Viewers can start-over or catch-up on content that falls within the window. The maximum startover window is 1,209,600 seconds (14 days).</p>"
+    },
+    "StreamNameOutputMode": {
+      "$ref": "#/definitions/StreamNameOutputMode"
     },
     "UriSeparator": {
       "$ref": "#/definitions/UriSeparator"

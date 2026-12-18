@@ -116,13 +116,22 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 		//	        "type": "string"
 		//	      },
 		//	      "AvailabilityStartTimeConfiguration": {
+		//	        "description": "\u003cp\u003eThe configuration for the DASH \u003ccode\u003eavailabilityStartTime\u003c/code\u003e attribute of the Media Presentation Description (MPD). Use this configuration to set a custom availability start time for your DASH manifest.\u003c/p\u003e",
 		//	        "properties": {
 		//	          "FixedAvailabilityStartTime": {
+		//	            "description": "\u003cp\u003eThe fixed availability start time for the DASH manifest, in ISO 8601 date-time format. The value must have hourly granularity, meaning that the minutes, seconds, and fractional seconds must be zero. The value must be on or after \u003ccode\u003e2024-01-01T00:00:00Z\u003c/code\u003e and must be at least 14 days before the current time.\u003c/p\u003e",
 		//	            "format": "date-time",
 		//	            "type": "string"
 		//	          }
 		//	        },
 		//	        "type": "object"
+		//	      },
+		//	      "BandwidthReportingMode": {
+		//	        "enum": [
+		//	          "AVERAGE",
+		//	          "MAX"
+		//	        ],
+		//	        "type": "string"
 		//	      },
 		//	      "BaseUrls": {
 		//	        "description": "\u003cp\u003eThe base URL to use for retrieving segments.\u003c/p\u003e",
@@ -264,6 +273,41 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 		//	            "maxLength": 1024,
 		//	            "minLength": 1,
 		//	            "type": "string"
+		//	          },
+		//	          "Multiview": {
+		//	            "additionalProperties": false,
+		//	            "description": "\u003cp\u003eThe multiview combination for a pinned manifest. MediaPackage serves the manifest with this layout and these sources, so players request it without an \u003ccode\u003eaws.multiview\u003c/code\u003e query parameter.\u003c/p\u003e \u003cp\u003eIf a request for a pinned manifest also includes an \u003ccode\u003eaws.multiview\u003c/code\u003e query parameter, MediaPackage rejects the request, even when that parameter requests the same combination.\u003c/p\u003e",
+		//	            "properties": {
+		//	              "Layout": {
+		//	                "description": "\u003cp\u003eA tile layout for a multiview channel. Each layout determines how many source tiles are composited into the output and how those tiles are arranged.\u003c/p\u003e \u003cp\u003eThe allowed values are:\u003c/p\u003e \u003cul\u003e \u003cli\u003e \u003cp\u003e \u003ccode\u003eLAYOUT_2EH\u003c/code\u003e ? Two tiles of equal size, arranged horizontally.\u003c/p\u003e \u003c/li\u003e \u003cli\u003e \u003cp\u003e \u003ccode\u003eLAYOUT_2PL\u003c/code\u003e ? Two tiles, with one larger primary tile.\u003c/p\u003e \u003c/li\u003e \u003cli\u003e \u003cp\u003e \u003ccode\u003eLAYOUT_3EL\u003c/code\u003e ? Three tiles of equal size, arranged in two columns.\u003c/p\u003e \u003c/li\u003e \u003cli\u003e \u003cp\u003e \u003ccode\u003eLAYOUT_3PL\u003c/code\u003e ? Three tiles, with one larger primary tile on the left and two stacked on the right.\u003c/p\u003e \u003c/li\u003e \u003cli\u003e \u003cp\u003e \u003ccode\u003eLAYOUT_4E\u003c/code\u003e ? Four tiles of equal size, arranged in a two-by-two grid.\u003c/p\u003e \u003c/li\u003e \u003cli\u003e \u003cp\u003e \u003ccode\u003eLAYOUT_4PL\u003c/code\u003e ? Four tiles, with one larger primary tile on the left and three stacked on the right.\u003c/p\u003e \u003c/li\u003e \u003c/ul\u003e",
+		//	                "enum": [
+		//	                  "LAYOUT_2EH",
+		//	                  "LAYOUT_2PL",
+		//	                  "LAYOUT_3EL",
+		//	                  "LAYOUT_3PL",
+		//	                  "LAYOUT_4E",
+		//	                  "LAYOUT_4PL"
+		//	                ],
+		//	                "type": "string"
+		//	              },
+		//	              "Sources": {
+		//	                "description": "\u003cp\u003eThe source channels to composite, in tile order. Each channel must be one of the \u003ccode\u003eAvailableSources\u003c/code\u003e of the channel that this origin endpoint is on, and the number of channels must equal the number of tiles in \u003ccode\u003eLayout\u003c/code\u003e.\u003c/p\u003e",
+		//	                "items": {
+		//	                  "maxLength": 256,
+		//	                  "minLength": 1,
+		//	                  "pattern": "^[a-zA-Z0-9_-]+$",
+		//	                  "type": "string"
+		//	                },
+		//	                "maxItems": 50,
+		//	                "minItems": 1,
+		//	                "type": "array"
+		//	              }
+		//	            },
+		//	            "required": [
+		//	              "Layout",
+		//	              "Sources"
+		//	            ],
+		//	            "type": "object"
 		//	          },
 		//	          "Start": {
 		//	            "description": "\u003cp\u003eOptionally specify the start time for all of your manifest egress requests. When you include start time, note that you cannot use start time query parameters for this manifest's endpoint URL.\u003c/p\u003e",
@@ -468,10 +512,16 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
 							// Property: FixedAvailabilityStartTime
 							"fixed_availability_start_time": schema.StringAttribute{ /*START ATTRIBUTE*/
-								CustomType: timetypes.RFC3339Type{},
-								Computed:   true,
+								CustomType:  timetypes.RFC3339Type{},
+								Description: "<p>The fixed availability start time for the DASH manifest, in ISO 8601 date-time format. The value must have hourly granularity, meaning that the minutes, seconds, and fractional seconds must be zero. The value must be on or after <code>2024-01-01T00:00:00Z</code> and must be at least 14 days before the current time.</p>",
+								Computed:    true,
 							}, /*END ATTRIBUTE*/
 						}, /*END SCHEMA*/
+						Description: "<p>The configuration for the DASH <code>availabilityStartTime</code> attribute of the Media Presentation Description (MPD). Use this configuration to set a custom availability start time for your DASH manifest.</p>",
+						Computed:    true,
+					}, /*END ATTRIBUTE*/
+					// Property: BandwidthReportingMode
+					"bandwidth_reporting_mode": schema.StringAttribute{ /*START ATTRIBUTE*/
 						Computed: true,
 					}, /*END ATTRIBUTE*/
 					// Property: BaseUrls
@@ -582,6 +632,24 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 							// Property: ManifestFilter
 							"manifest_filter": schema.StringAttribute{ /*START ATTRIBUTE*/
 								Description: "<p>Optionally specify one or more manifest filters for all of your manifest egress requests. When you include a manifest filter, note that you cannot use an identical manifest filter query parameter for this manifest's endpoint URL.</p>",
+								Computed:    true,
+							}, /*END ATTRIBUTE*/
+							// Property: Multiview
+							"multiview": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: Layout
+									"layout": schema.StringAttribute{ /*START ATTRIBUTE*/
+										Description: "<p>A tile layout for a multiview channel. Each layout determines how many source tiles are composited into the output and how those tiles are arranged.</p> <p>The allowed values are:</p> <ul> <li> <p> <code>LAYOUT_2EH</code> ? Two tiles of equal size, arranged horizontally.</p> </li> <li> <p> <code>LAYOUT_2PL</code> ? Two tiles, with one larger primary tile.</p> </li> <li> <p> <code>LAYOUT_3EL</code> ? Three tiles of equal size, arranged in two columns.</p> </li> <li> <p> <code>LAYOUT_3PL</code> ? Three tiles, with one larger primary tile on the left and two stacked on the right.</p> </li> <li> <p> <code>LAYOUT_4E</code> ? Four tiles of equal size, arranged in a two-by-two grid.</p> </li> <li> <p> <code>LAYOUT_4PL</code> ? Four tiles, with one larger primary tile on the left and three stacked on the right.</p> </li> </ul>",
+										Computed:    true,
+									}, /*END ATTRIBUTE*/
+									// Property: Sources
+									"sources": schema.ListAttribute{ /*START ATTRIBUTE*/
+										ElementType: types.StringType,
+										Description: "<p>The source channels to composite, in tile order. Each channel must be one of the <code>AvailableSources</code> of the channel that this origin endpoint is on, and the number of channels must equal the number of tiles in <code>Layout</code>.</p>",
+										Computed:    true,
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+								Description: "<p>The multiview combination for a pinned manifest. MediaPackage serves the manifest with this layout and these sources, so players request it without an <code>aws.multiview</code> query parameter.</p> <p>If a request for a pinned manifest also includes an <code>aws.multiview</code> query parameter, MediaPackage rejects the request, even when that parameter requests the same combination.</p>",
 								Computed:    true,
 							}, /*END ATTRIBUTE*/
 							// Property: Start
@@ -833,6 +901,41 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 		//	            "minLength": 1,
 		//	            "type": "string"
 		//	          },
+		//	          "Multiview": {
+		//	            "additionalProperties": false,
+		//	            "description": "\u003cp\u003eThe multiview combination for a pinned manifest. MediaPackage serves the manifest with this layout and these sources, so players request it without an \u003ccode\u003eaws.multiview\u003c/code\u003e query parameter.\u003c/p\u003e \u003cp\u003eIf a request for a pinned manifest also includes an \u003ccode\u003eaws.multiview\u003c/code\u003e query parameter, MediaPackage rejects the request, even when that parameter requests the same combination.\u003c/p\u003e",
+		//	            "properties": {
+		//	              "Layout": {
+		//	                "description": "\u003cp\u003eA tile layout for a multiview channel. Each layout determines how many source tiles are composited into the output and how those tiles are arranged.\u003c/p\u003e \u003cp\u003eThe allowed values are:\u003c/p\u003e \u003cul\u003e \u003cli\u003e \u003cp\u003e \u003ccode\u003eLAYOUT_2EH\u003c/code\u003e ? Two tiles of equal size, arranged horizontally.\u003c/p\u003e \u003c/li\u003e \u003cli\u003e \u003cp\u003e \u003ccode\u003eLAYOUT_2PL\u003c/code\u003e ? Two tiles, with one larger primary tile.\u003c/p\u003e \u003c/li\u003e \u003cli\u003e \u003cp\u003e \u003ccode\u003eLAYOUT_3EL\u003c/code\u003e ? Three tiles of equal size, arranged in two columns.\u003c/p\u003e \u003c/li\u003e \u003cli\u003e \u003cp\u003e \u003ccode\u003eLAYOUT_3PL\u003c/code\u003e ? Three tiles, with one larger primary tile on the left and two stacked on the right.\u003c/p\u003e \u003c/li\u003e \u003cli\u003e \u003cp\u003e \u003ccode\u003eLAYOUT_4E\u003c/code\u003e ? Four tiles of equal size, arranged in a two-by-two grid.\u003c/p\u003e \u003c/li\u003e \u003cli\u003e \u003cp\u003e \u003ccode\u003eLAYOUT_4PL\u003c/code\u003e ? Four tiles, with one larger primary tile on the left and three stacked on the right.\u003c/p\u003e \u003c/li\u003e \u003c/ul\u003e",
+		//	                "enum": [
+		//	                  "LAYOUT_2EH",
+		//	                  "LAYOUT_2PL",
+		//	                  "LAYOUT_3EL",
+		//	                  "LAYOUT_3PL",
+		//	                  "LAYOUT_4E",
+		//	                  "LAYOUT_4PL"
+		//	                ],
+		//	                "type": "string"
+		//	              },
+		//	              "Sources": {
+		//	                "description": "\u003cp\u003eThe source channels to composite, in tile order. Each channel must be one of the \u003ccode\u003eAvailableSources\u003c/code\u003e of the channel that this origin endpoint is on, and the number of channels must equal the number of tiles in \u003ccode\u003eLayout\u003c/code\u003e.\u003c/p\u003e",
+		//	                "items": {
+		//	                  "maxLength": 256,
+		//	                  "minLength": 1,
+		//	                  "pattern": "^[a-zA-Z0-9_-]+$",
+		//	                  "type": "string"
+		//	                },
+		//	                "maxItems": 50,
+		//	                "minItems": 1,
+		//	                "type": "array"
+		//	              }
+		//	            },
+		//	            "required": [
+		//	              "Layout",
+		//	              "Sources"
+		//	            ],
+		//	            "type": "object"
+		//	          },
 		//	          "Start": {
 		//	            "description": "\u003cp\u003eOptionally specify the start time for all of your manifest egress requests. When you include start time, note that you cannot use start time query parameters for this manifest's endpoint URL.\u003c/p\u003e",
 		//	            "format": "date-time",
@@ -955,6 +1058,24 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 							// Property: ManifestFilter
 							"manifest_filter": schema.StringAttribute{ /*START ATTRIBUTE*/
 								Description: "<p>Optionally specify one or more manifest filters for all of your manifest egress requests. When you include a manifest filter, note that you cannot use an identical manifest filter query parameter for this manifest's endpoint URL.</p>",
+								Computed:    true,
+							}, /*END ATTRIBUTE*/
+							// Property: Multiview
+							"multiview": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: Layout
+									"layout": schema.StringAttribute{ /*START ATTRIBUTE*/
+										Description: "<p>A tile layout for a multiview channel. Each layout determines how many source tiles are composited into the output and how those tiles are arranged.</p> <p>The allowed values are:</p> <ul> <li> <p> <code>LAYOUT_2EH</code> ? Two tiles of equal size, arranged horizontally.</p> </li> <li> <p> <code>LAYOUT_2PL</code> ? Two tiles, with one larger primary tile.</p> </li> <li> <p> <code>LAYOUT_3EL</code> ? Three tiles of equal size, arranged in two columns.</p> </li> <li> <p> <code>LAYOUT_3PL</code> ? Three tiles, with one larger primary tile on the left and two stacked on the right.</p> </li> <li> <p> <code>LAYOUT_4E</code> ? Four tiles of equal size, arranged in a two-by-two grid.</p> </li> <li> <p> <code>LAYOUT_4PL</code> ? Four tiles, with one larger primary tile on the left and three stacked on the right.</p> </li> </ul>",
+										Computed:    true,
+									}, /*END ATTRIBUTE*/
+									// Property: Sources
+									"sources": schema.ListAttribute{ /*START ATTRIBUTE*/
+										ElementType: types.StringType,
+										Description: "<p>The source channels to composite, in tile order. Each channel must be one of the <code>AvailableSources</code> of the channel that this origin endpoint is on, and the number of channels must equal the number of tiles in <code>Layout</code>.</p>",
+										Computed:    true,
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+								Description: "<p>The multiview combination for a pinned manifest. MediaPackage serves the manifest with this layout and these sources, so players request it without an <code>aws.multiview</code> query parameter.</p> <p>If a request for a pinned manifest also includes an <code>aws.multiview</code> query parameter, MediaPackage rejects the request, even when that parameter requests the same combination.</p>",
 								Computed:    true,
 							}, /*END ATTRIBUTE*/
 							// Property: Start
@@ -1539,6 +1660,21 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 		//	              "pattern": "^arn:([^:\\n]+):acm:([^:\\n]+):([0-9]+):certificate/[a-zA-Z0-9-_]+$",
 		//	              "type": "string"
 		//	            },
+		//	            "ContentKeyPeriodConfiguration": {
+		//	              "additionalProperties": false,
+		//	              "description": "\u003cp\u003eThe configuration that controls the content key period timing information that MediaPackage signals to your DRM key provider.\u003c/p\u003e",
+		//	              "properties": {
+		//	                "ContentKeyPeriodTiming": {
+		//	                  "enum": [
+		//	                    "INDEX_ONLY",
+		//	                    "START_END_ONLY",
+		//	                    "INDEX_WITH_START_END"
+		//	                  ],
+		//	                  "type": "string"
+		//	                }
+		//	              },
+		//	              "type": "object"
+		//	            },
 		//	            "DrmSystems": {
 		//	              "description": "\u003cp\u003eThe DRM solution provider you're using to protect your content during distribution.\u003c/p\u003e",
 		//	              "items": {
@@ -1604,6 +1740,13 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 		//	              "minLength": 1,
 		//	              "type": "string"
 		//	            },
+		//	            "SpekeVersion": {
+		//	              "enum": [
+		//	                "V2_0",
+		//	                "V2_1"
+		//	              ],
+		//	              "type": "string"
+		//	            },
 		//	            "Url": {
 		//	              "description": "\u003cp\u003eThe URL of the API Gateway proxy that you set up to talk to your key server. The API Gateway proxy must reside in the same AWS Region as MediaPackage and must start with https://.\u003c/p\u003e \u003cp\u003eThe following example shows a URL: \u003ccode\u003ehttps://1wm2dx1f33.execute-api.us-west-2.amazonaws.com/SpekeSample/copyProtection\u003c/code\u003e \u003c/p\u003e",
 		//	              "maxLength": 1024,
@@ -1630,6 +1773,13 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 		//	    "IncludeIframeOnlyStreams": {
 		//	      "description": "\u003cp\u003eWhen selected, the stream set includes an additional I-frame only stream, along with the other tracks. If false, this extra stream is not included. MediaPackage generates an I-frame only stream from the first rendition in the manifest. The service inserts EXT-I-FRAMES-ONLY tags in the output manifest, and then generates and includes an I-frames only playlist in the stream. This playlist permits player functionality like fast forward and rewind.\u003c/p\u003e",
 		//	      "type": "boolean"
+		//	    },
+		//	    "OutputTimestampMode": {
+		//	      "enum": [
+		//	        "PASSTHROUGH",
+		//	        "REBASED_TO_CHANNEL_START"
+		//	      ],
+		//	      "type": "string"
 		//	    },
 		//	    "Scte": {
 		//	      "additionalProperties": false,
@@ -1763,6 +1913,17 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 									Description: "<p>The ARN for the certificate that you imported to Amazon Web Services Certificate Manager to add content key encryption to this endpoint. For this feature to work, your DRM key provider must support content key encryption.</p>",
 									Computed:    true,
 								}, /*END ATTRIBUTE*/
+								// Property: ContentKeyPeriodConfiguration
+								"content_key_period_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: ContentKeyPeriodTiming
+										"content_key_period_timing": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Computed: true,
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "<p>The configuration that controls the content key period timing information that MediaPackage signals to your DRM key provider.</p>",
+									Computed:    true,
+								}, /*END ATTRIBUTE*/
 								// Property: DrmSystems
 								"drm_systems": schema.ListAttribute{ /*START ATTRIBUTE*/
 									ElementType: types.StringType,
@@ -1794,6 +1955,10 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 									Description: "<p>The ARN for the IAM role granted by the key provider that provides access to the key provider API. This role must have a trust policy that allows MediaPackage to assume the role, and it must have a sufficient permissions policy to allow access to the specific key retrieval URL. Get this from your DRM solution provider.</p> <p>Valid format: <code>arn:aws:iam::{accountID}:role/{name}</code>. The following example shows a role ARN: <code>arn:aws:iam::444455556666:role/SpekeAccess</code> </p>",
 									Computed:    true,
 								}, /*END ATTRIBUTE*/
+								// Property: SpekeVersion
+								"speke_version": schema.StringAttribute{ /*START ATTRIBUTE*/
+									Computed: true,
+								}, /*END ATTRIBUTE*/
 								// Property: Url
 								"url": schema.StringAttribute{ /*START ATTRIBUTE*/
 									Description: "<p>The URL of the API Gateway proxy that you set up to talk to your key server. The API Gateway proxy must reside in the same AWS Region as MediaPackage and must start with https://.</p> <p>The following example shows a URL: <code>https://1wm2dx1f33.execute-api.us-west-2.amazonaws.com/SpekeSample/copyProtection</code> </p>",
@@ -1811,6 +1976,10 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 				"include_iframe_only_streams": schema.BoolAttribute{ /*START ATTRIBUTE*/
 					Description: "<p>When selected, the stream set includes an additional I-frame only stream, along with the other tracks. If false, this extra stream is not included. MediaPackage generates an I-frame only stream from the first rendition in the manifest. The service inserts EXT-I-FRAMES-ONLY tags in the output manifest, and then generates and includes an I-frames only playlist in the stream. This playlist permits player functionality like fast forward and rewind.</p>",
 					Computed:    true,
+				}, /*END ATTRIBUTE*/
+				// Property: OutputTimestampMode
+				"output_timestamp_mode": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Computed: true,
 				}, /*END ATTRIBUTE*/
 				// Property: Scte
 				"scte": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
@@ -1871,6 +2040,19 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 		"startover_window_seconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
 			Description: "<p>The size of the window (in seconds) to create a window of the live stream that's available for on-demand viewing. Viewers can start-over or catch-up on content that falls within the window. The maximum startover window is 1,209,600 seconds (14 days).</p>",
 			Computed:    true,
+		}, /*END ATTRIBUTE*/
+		// Property: StreamNameOutputMode
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "enum": [
+		//	    "INDEX",
+		//	    "PASSTHROUGH_NAME"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"stream_name_output_mode": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Computed: true,
 		}, /*END ATTRIBUTE*/
 		// Property: Tags
 		// CloudFormation resource type schema:
@@ -1941,6 +2123,7 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 		"arn":                                   "Arn",
 		"audio_timeline_pattern":                "AudioTimelinePattern",
 		"availability_start_time_configuration": "AvailabilityStartTimeConfiguration",
+		"bandwidth_reporting_mode":              "BandwidthReportingMode",
 		"base_urls":                             "BaseUrls",
 		"certificate_arn":                       "CertificateArn",
 		"channel_group_name":                    "ChannelGroupName",
@@ -1952,6 +2135,8 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 		"compactness":                           "Compactness",
 		"constant_initialization_vector":        "ConstantInitializationVector",
 		"container_type":                        "ContainerType",
+		"content_key_period_configuration":      "ContentKeyPeriodConfiguration",
+		"content_key_period_timing":             "ContentKeyPeriodTiming",
 		"copyright":                             "Copyright",
 		"created_at":                            "CreatedAt",
 		"custom_ad_types":                       "CustomAdTypes",
@@ -1982,6 +2167,7 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 		"key":                                   "Key",
 		"key_rotation_interval_seconds":         "KeyRotationIntervalSeconds",
 		"language_code":                         "LanguageCode",
+		"layout":                                "Layout",
 		"low_latency_hls_manifest_urls":         "LowLatencyHlsManifestUrls",
 		"low_latency_hls_manifests":             "LowLatencyHlsManifests",
 		"manifest_filter":                       "ManifestFilter",
@@ -1995,7 +2181,9 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 		"more_information_url":                  "MoreInformationUrl",
 		"mss_manifest_urls":                     "MssManifestUrls",
 		"mss_manifests":                         "MssManifests",
+		"multiview":                             "Multiview",
 		"origin_endpoint_name":                  "OriginEndpointName",
+		"output_timestamp_mode":                 "OutputTimestampMode",
 		"period_triggers":                       "PeriodTriggers",
 		"precise":                               "Precise",
 		"preset_speke_20_audio":                 "PresetSpeke20Audio",
@@ -2019,10 +2207,13 @@ func originEndpointDataSource(ctx context.Context) (datasource.DataSource, error
 		"segment_template_format":               "SegmentTemplateFormat",
 		"service_location":                      "ServiceLocation",
 		"source":                                "Source",
+		"sources":                               "Sources",
 		"speke_key_provider":                    "SpekeKeyProvider",
+		"speke_version":                         "SpekeVersion",
 		"start":                                 "Start",
 		"start_tag":                             "StartTag",
 		"startover_window_seconds":              "StartoverWindowSeconds",
+		"stream_name_output_mode":               "StreamNameOutputMode",
 		"subtitle_configuration":                "SubtitleConfiguration",
 		"suggested_presentation_delay_seconds":  "SuggestedPresentationDelaySeconds",
 		"tags":                                  "Tags",

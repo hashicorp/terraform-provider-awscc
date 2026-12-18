@@ -1,0 +1,237 @@
+{
+  "sourceUrl": "https://github.com/aws-cloudformation/aws-cloudformation-resource-providers-servicediscovery-service",
+  "tagging": {
+    "permissions": [
+      "servicediscovery:TagResource",
+      "servicediscovery:UntagResource",
+      "servicediscovery:ListTagsForResource"
+    ],
+    "taggable": true,
+    "tagOnCreate": true,
+    "tagUpdatable": true,
+    "tagProperty": "/properties/Tags",
+    "cloudFormationSystemTags": true
+  },
+  "handlers": {
+    "read": {
+      "permissions": [
+        "servicediscovery:GetService",
+        "servicediscovery:ListTagsForResource",
+        "servicediscovery:GetServiceAttributes"
+      ]
+    },
+    "create": {
+      "permissions": [
+        "servicediscovery:CreateService",
+        "servicediscovery:TagResource",
+        "servicediscovery:UntagResource",
+        "servicediscovery:ListTagsForResource",
+        "servicediscovery:GetService",
+        "servicediscovery:ListServices",
+        "servicediscovery:UpdateServiceAttributes",
+        "servicediscovery:GetServiceAttributes"
+      ]
+    },
+    "update": {
+      "permissions": [
+        "servicediscovery:UpdateService",
+        "servicediscovery:TagResource",
+        "servicediscovery:UntagResource",
+        "servicediscovery:GetService",
+        "servicediscovery:GetOperation",
+        "servicediscovery:ListTagsForResource",
+        "servicediscovery:GetNamespace",
+        "servicediscovery:DeleteServiceAttributes",
+        "servicediscovery:UpdateServiceAttributes",
+        "servicediscovery:GetServiceAttributes"
+      ]
+    },
+    "list": {
+      "permissions": [
+        "servicediscovery:ListServices",
+        "servicediscovery:GetServiceAttributes"
+      ]
+    },
+    "delete": {
+      "permissions": [
+        "servicediscovery:DeleteService",
+        "servicediscovery:GetService"
+      ]
+    }
+  },
+  "typeName": "AWS::ServiceDiscovery::Service",
+  "readOnlyProperties": [
+    "/properties/Id",
+    "/properties/Arn"
+  ],
+  "description": "Resource Type definition for AWS::ServiceDiscovery::Service",
+  "createOnlyProperties": [
+    "/properties/HealthCheckCustomConfig",
+    "/properties/Name",
+    "/properties/Type",
+    "/properties/NamespaceId"
+  ],
+  "additionalProperties": false,
+  "primaryIdentifier": [
+    "/properties/Id"
+  ],
+  "definitions": {
+    "HealthCheckCustomConfig": {
+      "description": "Configurations for custom health checks for the service.",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "FailureThreshold": {
+          "description": "The number of consecutive health check failures required before the service is considered unhealthy.",
+          "type": "number"
+        }
+      }
+    },
+    "DnsConfig": {
+      "description": "DNS configuration settings for the service.",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "DnsRecords": {
+          "uniqueItems": false,
+          "description": "A list of DNS records associated with the service.",
+          "insertionOrder": true,
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DnsRecord"
+          }
+        },
+        "RoutingPolicy": {
+          "description": "The routing policy to use for DNS queries.",
+          "type": "string"
+        },
+        "NamespaceId": {
+          "description": "The ID of the namespace for the DNS configuration.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "DnsRecords"
+      ]
+    },
+    "HealthCheckConfig": {
+      "description": "Configuration for health checks for the service.",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "Type": {
+          "description": "The type of health check (e.g., HTTP, HTTPS, TCP).",
+          "type": "string"
+        },
+        "ResourcePath": {
+          "description": "The path to ping on the service for health checks.",
+          "type": "string"
+        },
+        "FailureThreshold": {
+          "description": "The number of consecutive health check failures that must occur before declaring the service unhealthy.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "Type"
+      ]
+    },
+    "Tag": {
+      "description": "A key-value pair to associate with the service.",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "Value": {
+          "description": "The value of the tag.",
+          "type": "string"
+        },
+        "Key": {
+          "description": "The key name of the tag.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "Value",
+        "Key"
+      ]
+    },
+    "DnsRecord": {
+      "description": "A DNS record associated with the service.",
+      "additionalProperties": false,
+      "type": "object",
+      "properties": {
+        "Type": {
+          "description": "The DNS record type (e.g., A, AAAA, SRV).",
+          "type": "string"
+        },
+        "TTL": {
+          "description": "The time-to-live (TTL) for the DNS record.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "Type",
+        "TTL"
+      ]
+    }
+  },
+  "properties": {
+    "Type": {
+      "description": "The type of service. Supported values are HTTP or DNS.",
+      "type": "string"
+    },
+    "Description": {
+      "description": "A description for the service.",
+      "type": "string"
+    },
+    "HealthCheckCustomConfig": {
+      "description": "Settings for custom health checks.",
+      "$ref": "#/definitions/HealthCheckCustomConfig"
+    },
+    "DnsConfig": {
+      "description": "DNS-related configurations for the service.",
+      "$ref": "#/definitions/DnsConfig"
+    },
+    "ServiceAttributes": {
+      "patternProperties": {
+        "": {
+          "type": "string"
+        }
+      },
+      "description": "A string map that contains attributes and values for the service. You can specify a maximum of 30 key-value pairs.",
+      "additionalProperties": false,
+      "maxProperties": 30,
+      "type": "object"
+    },
+    "Id": {
+      "description": "The unique identifier for the service.",
+      "type": "string"
+    },
+    "NamespaceId": {
+      "description": "The ID of the namespace in which the service is created.",
+      "type": "string"
+    },
+    "HealthCheckConfig": {
+      "description": "Settings for health checks. Used when routing is DNS-based.",
+      "$ref": "#/definitions/HealthCheckConfig"
+    },
+    "Arn": {
+      "pattern": "^arn:[a-zA-Z0-9-]+:servicediscovery:[a-zA-Z0-9-]+:[0-9]{12}:(service|service/[a-zA-Z0-9-_]+|service:[a-zA-Z0-9-_]+)$",
+      "description": "The Amazon Resource Name (ARN) of the service.",
+      "type": "string"
+    },
+    "Tags": {
+      "uniqueItems": false,
+      "description": "An array of key-value pairs to associate with the service.",
+      "insertionOrder": false,
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Tag"
+      }
+    },
+    "Name": {
+      "description": "The name of the service.",
+      "type": "string"
+    }
+  }
+}

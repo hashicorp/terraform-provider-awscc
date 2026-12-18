@@ -26,6 +26,7 @@ import (
 
 func init() {
 	registry.AddResourceFactory("awscc_ssmguiconnect_preferences", preferencesResource)
+	registry.AddListResourceFactory("awscc_ssmguiconnect_preferences", generic.NewListResource(preferencesResource))
 }
 
 // preferencesResource returns the Terraform awscc_ssmguiconnect_preferences resource.
@@ -113,7 +114,7 @@ func preferencesResource(ctx context.Context) (resource.Resource, error) {
 					Optional:    true,
 					Computed:    true,
 					Validators: []validator.String{ /*START VALIDATORS*/
-						stringvalidator.LengthBetween(1, 2048),
+						stringvalidator.UTF8LengthBetween(1, 2048),
 						fwvalidators.NotNullString(),
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/

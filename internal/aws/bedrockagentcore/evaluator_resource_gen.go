@@ -24,6 +24,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-provider-awscc/internal/generic"
 	"github.com/hashicorp/terraform-provider-awscc/internal/identity"
 	"github.com/hashicorp/terraform-provider-awscc/internal/registry"
@@ -69,7 +70,7 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 200),
+				stringvalidator.UTF8LengthBetween(1, 200),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -95,7 +96,7 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 		//
 		//	{
 		//	  "additionalProperties": false,
-		//	  "description": "The configuration for the evaluator.",
+		//	  "description": "The configuration for the evaluator, including LLM-as-a-Judge, code-based, or derived settings.",
 		//	  "oneOf": [
 		//	    {
 		//	      "required": [
@@ -105,6 +106,11 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 		//	    {
 		//	      "required": [
 		//	        "CodeBased"
+		//	      ]
+		//	    },
+		//	    {
+		//	      "required": [
+		//	        "Derived"
 		//	      ]
 		//	    }
 		//	  ],
@@ -140,17 +146,30 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 		//	      ],
 		//	      "type": "object"
 		//	    },
-		//	    "LlmAsAJudge": {
+		//	    "Derived": {
 		//	      "additionalProperties": false,
-		//	      "description": "The configuration for LLM-as-a-Judge evaluation.",
+		//	      "description": "The configuration for an evaluator derived from an existing base evaluator (a built-in or third-party evaluator), run on your own model. The base evaluator supplies the prompt and scoring logic.",
 		//	      "properties": {
-		//	        "Instructions": {
-		//	          "description": "The evaluation instructions that guide the language model in assessing agent performance.",
+		//	        "BaseEvaluatorId": {
+		//	          "description": "The identifier of the base evaluator whose logic to run (a Builtin.* or ThirdParty.* evaluator).",
+		//	          "pattern": "^(Builtin\\.[a-zA-Z0-9._-]+|ThirdParty\\.[a-zA-Z0-9._-]+|[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9]{10})$",
 		//	          "type": "string"
 		//	        },
 		//	        "ModelConfig": {
 		//	          "additionalProperties": false,
 		//	          "description": "The model configuration that specifies which foundation model to use for evaluation.",
+		//	          "oneOf": [
+		//	            {
+		//	              "required": [
+		//	                "BedrockEvaluatorModelConfig"
+		//	              ]
+		//	            },
+		//	            {
+		//	              "required": [
+		//	                "ResponsesEvaluatorModelConfig"
+		//	              ]
+		//	            }
+		//	          ],
 		//	          "properties": {
 		//	            "BedrockEvaluatorModelConfig": {
 		//	              "additionalProperties": false,
@@ -168,6 +187,16 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 		//	                      "description": "The maximum number of tokens to generate in the model response.",
 		//	                      "minimum": 1,
 		//	                      "type": "integer"
+		//	                    },
+		//	                    "StopSequences": {
+		//	                      "description": "The sequences that make the model stop generating further tokens.",
+		//	                      "insertionOrder": false,
+		//	                      "items": {
+		//	                        "minLength": 1,
+		//	                        "type": "string"
+		//	                      },
+		//	                      "maxItems": 2500,
+		//	                      "type": "array"
 		//	                    },
 		//	                    "Temperature": {
 		//	                      "description": "The temperature value that controls randomness in the model's responses.",
@@ -193,11 +222,182 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 		//	                "ModelId"
 		//	              ],
 		//	              "type": "object"
+		//	            },
+		//	            "ResponsesEvaluatorModelConfig": {
+		//	              "additionalProperties": false,
+		//	              "description": "The configuration for using OpenResponses-compatible models in evaluator assessments.",
+		//	              "properties": {
+		//	                "MaxOutputTokens": {
+		//	                  "description": "The maximum number of output tokens to generate, including visible output and reasoning tokens.",
+		//	                  "minimum": 1,
+		//	                  "type": "integer"
+		//	                },
+		//	                "ModelId": {
+		//	                  "description": "The identifier of the model to use for evaluation.",
+		//	                  "type": "string"
+		//	                },
+		//	                "Reasoning": {
+		//	                  "additionalProperties": false,
+		//	                  "description": "The reasoning configuration for reasoning models.",
+		//	                  "properties": {
+		//	                    "Effort": {
+		//	                      "description": "The level of reasoning effort the model applies.",
+		//	                      "maxLength": 64,
+		//	                      "minLength": 1,
+		//	                      "type": "string"
+		//	                    }
+		//	                  },
+		//	                  "type": "object"
+		//	                },
+		//	                "Temperature": {
+		//	                  "description": "The sampling temperature between 0 and 2.",
+		//	                  "maximum": 2,
+		//	                  "minimum": 0,
+		//	                  "type": "number"
+		//	                },
+		//	                "TopP": {
+		//	                  "description": "The nucleus sampling probability mass between 0 and 1.",
+		//	                  "maximum": 1,
+		//	                  "minimum": 0,
+		//	                  "type": "number"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "ModelId"
+		//	              ],
+		//	              "type": "object"
 		//	            }
 		//	          },
-		//	          "required": [
-		//	            "BedrockEvaluatorModelConfig"
+		//	          "type": "object"
+		//	        }
+		//	      },
+		//	      "required": [
+		//	        "BaseEvaluatorId",
+		//	        "ModelConfig"
+		//	      ],
+		//	      "type": "object"
+		//	    },
+		//	    "LlmAsAJudge": {
+		//	      "additionalProperties": false,
+		//	      "description": "The configuration for LLM-as-a-Judge evaluation.",
+		//	      "properties": {
+		//	        "Instructions": {
+		//	          "description": "The evaluation instructions that guide the language model in assessing agent performance.",
+		//	          "type": "string"
+		//	        },
+		//	        "ModelConfig": {
+		//	          "additionalProperties": false,
+		//	          "description": "The model configuration that specifies which foundation model to use for evaluation.",
+		//	          "oneOf": [
+		//	            {
+		//	              "required": [
+		//	                "BedrockEvaluatorModelConfig"
+		//	              ]
+		//	            },
+		//	            {
+		//	              "required": [
+		//	                "ResponsesEvaluatorModelConfig"
+		//	              ]
+		//	            }
 		//	          ],
+		//	          "properties": {
+		//	            "BedrockEvaluatorModelConfig": {
+		//	              "additionalProperties": false,
+		//	              "description": "The configuration for using Amazon Bedrock models in evaluator assessments.",
+		//	              "properties": {
+		//	                "AdditionalModelRequestFields": {
+		//	                  "description": "Additional model-specific request fields.",
+		//	                  "type": "object"
+		//	                },
+		//	                "InferenceConfig": {
+		//	                  "additionalProperties": false,
+		//	                  "description": "The inference configuration parameters that control model behavior during evaluation.",
+		//	                  "properties": {
+		//	                    "MaxTokens": {
+		//	                      "description": "The maximum number of tokens to generate in the model response.",
+		//	                      "minimum": 1,
+		//	                      "type": "integer"
+		//	                    },
+		//	                    "StopSequences": {
+		//	                      "description": "The sequences that make the model stop generating further tokens.",
+		//	                      "insertionOrder": false,
+		//	                      "items": {
+		//	                        "minLength": 1,
+		//	                        "type": "string"
+		//	                      },
+		//	                      "maxItems": 2500,
+		//	                      "type": "array"
+		//	                    },
+		//	                    "Temperature": {
+		//	                      "description": "The temperature value that controls randomness in the model's responses.",
+		//	                      "maximum": 1,
+		//	                      "minimum": 0,
+		//	                      "type": "number"
+		//	                    },
+		//	                    "TopP": {
+		//	                      "description": "The top-p sampling parameter that controls the diversity of the model's responses.",
+		//	                      "maximum": 1,
+		//	                      "minimum": 0,
+		//	                      "type": "number"
+		//	                    }
+		//	                  },
+		//	                  "type": "object"
+		//	                },
+		//	                "ModelId": {
+		//	                  "description": "The identifier of the Amazon Bedrock model to use for evaluation.",
+		//	                  "type": "string"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "ModelId"
+		//	              ],
+		//	              "type": "object"
+		//	            },
+		//	            "ResponsesEvaluatorModelConfig": {
+		//	              "additionalProperties": false,
+		//	              "description": "The configuration for using OpenResponses-compatible models in evaluator assessments.",
+		//	              "properties": {
+		//	                "MaxOutputTokens": {
+		//	                  "description": "The maximum number of output tokens to generate, including visible output and reasoning tokens.",
+		//	                  "minimum": 1,
+		//	                  "type": "integer"
+		//	                },
+		//	                "ModelId": {
+		//	                  "description": "The identifier of the model to use for evaluation.",
+		//	                  "type": "string"
+		//	                },
+		//	                "Reasoning": {
+		//	                  "additionalProperties": false,
+		//	                  "description": "The reasoning configuration for reasoning models.",
+		//	                  "properties": {
+		//	                    "Effort": {
+		//	                      "description": "The level of reasoning effort the model applies.",
+		//	                      "maxLength": 64,
+		//	                      "minLength": 1,
+		//	                      "type": "string"
+		//	                    }
+		//	                  },
+		//	                  "type": "object"
+		//	                },
+		//	                "Temperature": {
+		//	                  "description": "The sampling temperature between 0 and 2.",
+		//	                  "maximum": 2,
+		//	                  "minimum": 0,
+		//	                  "type": "number"
+		//	                },
+		//	                "TopP": {
+		//	                  "description": "The nucleus sampling probability mass between 0 and 1.",
+		//	                  "maximum": 1,
+		//	                  "minimum": 0,
+		//	                  "type": "number"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "ModelId"
+		//	              ],
+		//	              "type": "object"
+		//	            }
+		//	          },
 		//	          "type": "object"
 		//	        },
 		//	        "RatingScale": {
@@ -212,6 +412,11 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 		//	            {
 		//	              "required": [
 		//	                "Categorical"
+		//	              ]
+		//	            },
+		//	            {
+		//	              "required": [
+		//	                "MultiDimensional"
 		//	              ]
 		//	            }
 		//	          ],
@@ -239,6 +444,113 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 		//	                ],
 		//	                "type": "object"
 		//	              },
+		//	              "type": "array"
+		//	            },
+		//	            "MultiDimensional": {
+		//	              "description": "The dimensions an LLM-as-a-Judge evaluator scores in a single judge call. Each dimension has its own instruction and rating scale.",
+		//	              "insertionOrder": true,
+		//	              "items": {
+		//	                "additionalProperties": false,
+		//	                "description": "One dimension of an LLM-as-a-Judge evaluator.",
+		//	                "properties": {
+		//	                  "DimensionInstruction": {
+		//	                    "description": "The instruction to the evaluator model describing what to judge for this dimension.",
+		//	                    "maxLength": 4000,
+		//	                    "minLength": 1,
+		//	                    "type": "string"
+		//	                  },
+		//	                  "DimensionName": {
+		//	                    "description": "The name of the dimension. Must be unique within the evaluator.",
+		//	                    "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,47}$",
+		//	                    "type": "string"
+		//	                  },
+		//	                  "DimensionRatingScale": {
+		//	                    "additionalProperties": false,
+		//	                    "description": "The rating scale for one dimension of an LLM-as-a-Judge evaluator.",
+		//	                    "oneOf": [
+		//	                      {
+		//	                        "required": [
+		//	                          "Numerical"
+		//	                        ]
+		//	                      },
+		//	                      {
+		//	                        "required": [
+		//	                          "Categorical"
+		//	                        ]
+		//	                      }
+		//	                    ],
+		//	                    "properties": {
+		//	                      "Categorical": {
+		//	                        "description": "The categorical rating scale for this dimension.",
+		//	                        "insertionOrder": false,
+		//	                        "items": {
+		//	                          "additionalProperties": false,
+		//	                          "description": "A categorical rating scale option.",
+		//	                          "properties": {
+		//	                            "Definition": {
+		//	                              "description": "The description that explains what this categorical rating represents.",
+		//	                              "type": "string"
+		//	                            },
+		//	                            "Label": {
+		//	                              "description": "The label of this categorical rating option.",
+		//	                              "maxLength": 100,
+		//	                              "minLength": 1,
+		//	                              "type": "string"
+		//	                            }
+		//	                          },
+		//	                          "required": [
+		//	                            "Label",
+		//	                            "Definition"
+		//	                          ],
+		//	                          "type": "object"
+		//	                        },
+		//	                        "type": "array"
+		//	                      },
+		//	                      "Numerical": {
+		//	                        "description": "The numerical rating scale for this dimension.",
+		//	                        "insertionOrder": false,
+		//	                        "items": {
+		//	                          "additionalProperties": false,
+		//	                          "description": "A numerical rating scale option.",
+		//	                          "properties": {
+		//	                            "Definition": {
+		//	                              "description": "The description that explains what this numerical rating represents.",
+		//	                              "type": "string"
+		//	                            },
+		//	                            "Label": {
+		//	                              "description": "The label that describes this numerical rating option.",
+		//	                              "maxLength": 100,
+		//	                              "minLength": 1,
+		//	                              "type": "string"
+		//	                            },
+		//	                            "Value": {
+		//	                              "description": "The numerical value for this rating scale option.",
+		//	                              "minimum": 0,
+		//	                              "type": "number"
+		//	                            }
+		//	                          },
+		//	                          "required": [
+		//	                            "Value",
+		//	                            "Label",
+		//	                            "Definition"
+		//	                          ],
+		//	                          "type": "object"
+		//	                        },
+		//	                        "type": "array"
+		//	                      }
+		//	                    },
+		//	                    "type": "object"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "DimensionName",
+		//	                  "DimensionInstruction",
+		//	                  "DimensionRatingScale"
+		//	                ],
+		//	                "type": "object"
+		//	              },
+		//	              "maxItems": 50,
+		//	              "minItems": 1,
 		//	              "type": "array"
 		//	            },
 		//	            "Numerical": {
@@ -338,19 +650,21 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 						objectplanmodifier.UseStateForUnknown(),
 					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
-				// Property: LlmAsAJudge
-				"llm_as_a_judge": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+				// Property: Derived
+				"derived": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
-						// Property: Instructions
-						"instructions": schema.StringAttribute{ /*START ATTRIBUTE*/
-							Description: "The evaluation instructions that guide the language model in assessing agent performance.",
+						// Property: BaseEvaluatorId
+						"base_evaluator_id": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "The identifier of the base evaluator whose logic to run (a Builtin.* or ThirdParty.* evaluator).",
 							Optional:    true,
 							Computed:    true,
 							Validators: []validator.String{ /*START VALIDATORS*/
+								stringvalidator.RegexMatches(regexp.MustCompile("^(Builtin\\.[a-zA-Z0-9._-]+|ThirdParty\\.[a-zA-Z0-9._-]+|[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9]{10})$"), ""),
 								fwvalidators.NotNullString(),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 								stringplanmodifier.UseStateForUnknown(),
+								stringplanmodifier.RequiresReplaceIfConfigured(),
 							}, /*END PLAN MODIFIERS*/
 						}, /*END ATTRIBUTE*/
 						// Property: ModelConfig
@@ -382,6 +696,23 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
 														int64planmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
+												// Property: StopSequences
+												"stop_sequences": schema.ListAttribute{ /*START ATTRIBUTE*/
+													ElementType: types.StringType,
+													Description: "The sequences that make the model stop generating further tokens.",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.List{ /*START VALIDATORS*/
+														listvalidator.SizeAtMost(2500),
+														listvalidator.ValueStringsAre(
+															stringvalidator.UTF8LengthAtLeast(1),
+														),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+														generic.Multiset(),
+														listplanmodifier.UseStateForUnknown(),
 													}, /*END PLAN MODIFIERS*/
 												}, /*END ATTRIBUTE*/
 												// Property: Temperature
@@ -432,9 +763,304 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 									Description: "The configuration for using Amazon Bedrock models in evaluator assessments.",
 									Optional:    true,
 									Computed:    true,
-									Validators: []validator.Object{ /*START VALIDATORS*/
-										fwvalidators.NotNullObject(),
-									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+										objectplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: ResponsesEvaluatorModelConfig
+								"responses_evaluator_model_config": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: MaxOutputTokens
+										"max_output_tokens": schema.Int64Attribute{ /*START ATTRIBUTE*/
+											Description: "The maximum number of output tokens to generate, including visible output and reasoning tokens.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.Int64{ /*START VALIDATORS*/
+												int64validator.AtLeast(1),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+												int64planmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: ModelId
+										"model_id": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "The identifier of the model to use for evaluation.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												fwvalidators.NotNullString(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: Reasoning
+										"reasoning": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+											Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+												// Property: Effort
+												"effort": schema.StringAttribute{ /*START ATTRIBUTE*/
+													Description: "The level of reasoning effort the model applies.",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.String{ /*START VALIDATORS*/
+														stringvalidator.UTF8LengthBetween(1, 64),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+														stringplanmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
+											}, /*END SCHEMA*/
+											Description: "The reasoning configuration for reasoning models.",
+											Optional:    true,
+											Computed:    true,
+											PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+												objectplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: Temperature
+										"temperature": schema.Float64Attribute{ /*START ATTRIBUTE*/
+											Description: "The sampling temperature between 0 and 2.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.Float64{ /*START VALIDATORS*/
+												float64validator.Between(0.000000, 2.000000),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.Float64{ /*START PLAN MODIFIERS*/
+												float64planmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: TopP
+										"top_p": schema.Float64Attribute{ /*START ATTRIBUTE*/
+											Description: "The nucleus sampling probability mass between 0 and 1.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.Float64{ /*START VALIDATORS*/
+												float64validator.Between(0.000000, 1.000000),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.Float64{ /*START PLAN MODIFIERS*/
+												float64planmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "The configuration for using OpenResponses-compatible models in evaluator assessments.",
+									Optional:    true,
+									Computed:    true,
+									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+										objectplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
+							Description: "The model configuration that specifies which foundation model to use for evaluation.",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.Object{ /*START VALIDATORS*/
+								fwvalidators.NotNullObject(),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+								objectplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "The configuration for an evaluator derived from an existing base evaluator (a built-in or third-party evaluator), run on your own model. The base evaluator supplies the prompt and scoring logic.",
+					Optional:    true,
+					Computed:    true,
+					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+						objectplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+				// Property: LlmAsAJudge
+				"llm_as_a_judge": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: Instructions
+						"instructions": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "The evaluation instructions that guide the language model in assessing agent performance.",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.String{ /*START VALIDATORS*/
+								fwvalidators.NotNullString(),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+								stringplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: ModelConfig
+						"model_config": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: BedrockEvaluatorModelConfig
+								"bedrock_evaluator_model_config": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: AdditionalModelRequestFields
+										"additional_model_request_fields": schema.StringAttribute{ /*START ATTRIBUTE*/
+											CustomType:  jsontypes.NormalizedType{},
+											Description: "Additional model-specific request fields.",
+											Optional:    true,
+											Computed:    true,
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: InferenceConfig
+										"inference_config": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+											Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+												// Property: MaxTokens
+												"max_tokens": schema.Int64Attribute{ /*START ATTRIBUTE*/
+													Description: "The maximum number of tokens to generate in the model response.",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.Int64{ /*START VALIDATORS*/
+														int64validator.AtLeast(1),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+														int64planmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
+												// Property: StopSequences
+												"stop_sequences": schema.ListAttribute{ /*START ATTRIBUTE*/
+													ElementType: types.StringType,
+													Description: "The sequences that make the model stop generating further tokens.",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.List{ /*START VALIDATORS*/
+														listvalidator.SizeAtMost(2500),
+														listvalidator.ValueStringsAre(
+															stringvalidator.UTF8LengthAtLeast(1),
+														),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+														generic.Multiset(),
+														listplanmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
+												// Property: Temperature
+												"temperature": schema.Float64Attribute{ /*START ATTRIBUTE*/
+													Description: "The temperature value that controls randomness in the model's responses.",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.Float64{ /*START VALIDATORS*/
+														float64validator.Between(0.000000, 1.000000),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.Float64{ /*START PLAN MODIFIERS*/
+														float64planmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
+												// Property: TopP
+												"top_p": schema.Float64Attribute{ /*START ATTRIBUTE*/
+													Description: "The top-p sampling parameter that controls the diversity of the model's responses.",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.Float64{ /*START VALIDATORS*/
+														float64validator.Between(0.000000, 1.000000),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.Float64{ /*START PLAN MODIFIERS*/
+														float64planmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
+											}, /*END SCHEMA*/
+											Description: "The inference configuration parameters that control model behavior during evaluation.",
+											Optional:    true,
+											Computed:    true,
+											PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+												objectplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: ModelId
+										"model_id": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "The identifier of the Amazon Bedrock model to use for evaluation.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												fwvalidators.NotNullString(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "The configuration for using Amazon Bedrock models in evaluator assessments.",
+									Optional:    true,
+									Computed:    true,
+									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+										objectplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: ResponsesEvaluatorModelConfig
+								"responses_evaluator_model_config": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: MaxOutputTokens
+										"max_output_tokens": schema.Int64Attribute{ /*START ATTRIBUTE*/
+											Description: "The maximum number of output tokens to generate, including visible output and reasoning tokens.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.Int64{ /*START VALIDATORS*/
+												int64validator.AtLeast(1),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
+												int64planmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: ModelId
+										"model_id": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "The identifier of the model to use for evaluation.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												fwvalidators.NotNullString(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: Reasoning
+										"reasoning": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+											Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+												// Property: Effort
+												"effort": schema.StringAttribute{ /*START ATTRIBUTE*/
+													Description: "The level of reasoning effort the model applies.",
+													Optional:    true,
+													Computed:    true,
+													Validators: []validator.String{ /*START VALIDATORS*/
+														stringvalidator.UTF8LengthBetween(1, 64),
+													}, /*END VALIDATORS*/
+													PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+														stringplanmodifier.UseStateForUnknown(),
+													}, /*END PLAN MODIFIERS*/
+												}, /*END ATTRIBUTE*/
+											}, /*END SCHEMA*/
+											Description: "The reasoning configuration for reasoning models.",
+											Optional:    true,
+											Computed:    true,
+											PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+												objectplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: Temperature
+										"temperature": schema.Float64Attribute{ /*START ATTRIBUTE*/
+											Description: "The sampling temperature between 0 and 2.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.Float64{ /*START VALIDATORS*/
+												float64validator.Between(0.000000, 2.000000),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.Float64{ /*START PLAN MODIFIERS*/
+												float64planmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: TopP
+										"top_p": schema.Float64Attribute{ /*START ATTRIBUTE*/
+											Description: "The nucleus sampling probability mass between 0 and 1.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.Float64{ /*START VALIDATORS*/
+												float64validator.Between(0.000000, 1.000000),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.Float64{ /*START PLAN MODIFIERS*/
+												float64planmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Description: "The configuration for using OpenResponses-compatible models in evaluator assessments.",
+									Optional:    true,
+									Computed:    true,
 									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
 										objectplanmodifier.UseStateForUnknown(),
 									}, /*END PLAN MODIFIERS*/
@@ -475,7 +1101,7 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 												Optional:    true,
 												Computed:    true,
 												Validators: []validator.String{ /*START VALIDATORS*/
-													stringvalidator.LengthBetween(1, 100),
+													stringvalidator.UTF8LengthBetween(1, 100),
 													fwvalidators.NotNullString(),
 												}, /*END VALIDATORS*/
 												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -488,6 +1114,153 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 									Computed: true,
 									PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 										generic.Multiset(),
+										listplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: MultiDimensional
+								"multi_dimensional": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+									NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: DimensionInstruction
+											"dimension_instruction": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Description: "The instruction to the evaluator model describing what to judge for this dimension.",
+												Optional:    true,
+												Computed:    true,
+												Validators: []validator.String{ /*START VALIDATORS*/
+													stringvalidator.UTF8LengthBetween(1, 4000),
+													fwvalidators.NotNullString(),
+												}, /*END VALIDATORS*/
+												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+													stringplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+											// Property: DimensionName
+											"dimension_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Description: "The name of the dimension. Must be unique within the evaluator.",
+												Optional:    true,
+												Computed:    true,
+												Validators: []validator.String{ /*START VALIDATORS*/
+													stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9_]{0,47}$"), ""),
+													fwvalidators.NotNullString(),
+												}, /*END VALIDATORS*/
+												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+													stringplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+											// Property: DimensionRatingScale
+											"dimension_rating_scale": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+												Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+													// Property: Categorical
+													"categorical": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+														NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+															Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+																// Property: Definition
+																"definition": schema.StringAttribute{ /*START ATTRIBUTE*/
+																	Description: "The description that explains what this categorical rating represents.",
+																	Optional:    true,
+																	Computed:    true,
+																	Validators: []validator.String{ /*START VALIDATORS*/
+																		fwvalidators.NotNullString(),
+																	}, /*END VALIDATORS*/
+																	PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+																		stringplanmodifier.UseStateForUnknown(),
+																	}, /*END PLAN MODIFIERS*/
+																}, /*END ATTRIBUTE*/
+																// Property: Label
+																"label": schema.StringAttribute{ /*START ATTRIBUTE*/
+																	Description: "The label of this categorical rating option.",
+																	Optional:    true,
+																	Computed:    true,
+																	Validators: []validator.String{ /*START VALIDATORS*/
+																		stringvalidator.UTF8LengthBetween(1, 100),
+																		fwvalidators.NotNullString(),
+																	}, /*END VALIDATORS*/
+																	PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+																		stringplanmodifier.UseStateForUnknown(),
+																	}, /*END PLAN MODIFIERS*/
+																}, /*END ATTRIBUTE*/
+															}, /*END SCHEMA*/
+														}, /*END NESTED OBJECT*/
+														Description: "The categorical rating scale for this dimension.",
+														Optional:    true,
+														Computed:    true,
+														PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+															generic.Multiset(),
+															listplanmodifier.UseStateForUnknown(),
+														}, /*END PLAN MODIFIERS*/
+													}, /*END ATTRIBUTE*/
+													// Property: Numerical
+													"numerical": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+														NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+															Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+																// Property: Definition
+																"definition": schema.StringAttribute{ /*START ATTRIBUTE*/
+																	Description: "The description that explains what this numerical rating represents.",
+																	Optional:    true,
+																	Computed:    true,
+																	Validators: []validator.String{ /*START VALIDATORS*/
+																		fwvalidators.NotNullString(),
+																	}, /*END VALIDATORS*/
+																	PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+																		stringplanmodifier.UseStateForUnknown(),
+																	}, /*END PLAN MODIFIERS*/
+																}, /*END ATTRIBUTE*/
+																// Property: Label
+																"label": schema.StringAttribute{ /*START ATTRIBUTE*/
+																	Description: "The label that describes this numerical rating option.",
+																	Optional:    true,
+																	Computed:    true,
+																	Validators: []validator.String{ /*START VALIDATORS*/
+																		stringvalidator.UTF8LengthBetween(1, 100),
+																		fwvalidators.NotNullString(),
+																	}, /*END VALIDATORS*/
+																	PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+																		stringplanmodifier.UseStateForUnknown(),
+																	}, /*END PLAN MODIFIERS*/
+																}, /*END ATTRIBUTE*/
+																// Property: Value
+																"value": schema.Float64Attribute{ /*START ATTRIBUTE*/
+																	Description: "The numerical value for this rating scale option.",
+																	Optional:    true,
+																	Computed:    true,
+																	Validators: []validator.Float64{ /*START VALIDATORS*/
+																		float64validator.AtLeast(0.000000),
+																		fwvalidators.NotNullFloat64(),
+																	}, /*END VALIDATORS*/
+																	PlanModifiers: []planmodifier.Float64{ /*START PLAN MODIFIERS*/
+																		float64planmodifier.UseStateForUnknown(),
+																	}, /*END PLAN MODIFIERS*/
+																}, /*END ATTRIBUTE*/
+															}, /*END SCHEMA*/
+														}, /*END NESTED OBJECT*/
+														Description: "The numerical rating scale for this dimension.",
+														Optional:    true,
+														Computed:    true,
+														PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+															generic.Multiset(),
+															listplanmodifier.UseStateForUnknown(),
+														}, /*END PLAN MODIFIERS*/
+													}, /*END ATTRIBUTE*/
+												}, /*END SCHEMA*/
+												Description: "The rating scale for one dimension of an LLM-as-a-Judge evaluator.",
+												Optional:    true,
+												Computed:    true,
+												Validators: []validator.Object{ /*START VALIDATORS*/
+													fwvalidators.NotNullObject(),
+												}, /*END VALIDATORS*/
+												PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+													objectplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+									}, /*END NESTED OBJECT*/
+									Description: "The dimensions an LLM-as-a-Judge evaluator scores in a single judge call. Each dimension has its own instruction and rating scale.",
+									Optional:    true,
+									Computed:    true,
+									Validators: []validator.List{ /*START VALIDATORS*/
+										listvalidator.SizeBetween(1, 50),
+									}, /*END VALIDATORS*/
+									PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 										listplanmodifier.UseStateForUnknown(),
 									}, /*END PLAN MODIFIERS*/
 								}, /*END ATTRIBUTE*/
@@ -513,7 +1286,7 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 												Optional:    true,
 												Computed:    true,
 												Validators: []validator.String{ /*START VALIDATORS*/
-													stringvalidator.LengthBetween(1, 100),
+													stringvalidator.UTF8LengthBetween(1, 100),
 													fwvalidators.NotNullString(),
 												}, /*END VALIDATORS*/
 												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -562,7 +1335,7 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
 			}, /*END SCHEMA*/
-			Description: "The configuration for the evaluator.",
+			Description: "The configuration for the evaluator, including LLM-as-a-Judge, code-based, or derived settings.",
 			Required:    true,
 		}, /*END ATTRIBUTE*/
 		// Property: EvaluatorId
@@ -598,6 +1371,27 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 				stringplanmodifier.RequiresReplace(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
+		// Property: EvaluatorType
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The kind of evaluator resource. Builtin and ThirdParty are AWS-managed global evaluators that you reference but don't create; Custom, CustomCode, and CustomDerived are evaluators that you create.",
+		//	  "enum": [
+		//	    "Builtin",
+		//	    "ThirdParty",
+		//	    "Custom",
+		//	    "CustomCode",
+		//	    "CustomDerived"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"evaluator_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The kind of evaluator resource. Builtin and ThirdParty are AWS-managed global evaluators that you reference but don't create; Custom, CustomCode, and CustomDerived are evaluators that you create.",
+			Computed:    true,
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
 		// Property: KmsKeyArn
 		// CloudFormation resource type schema:
 		//
@@ -613,7 +1407,7 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 2048),
+				stringvalidator.UTF8LengthBetween(1, 2048),
 				stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws(|-cn|-us-gov):kms:[a-zA-Z0-9-]+:[0-9]{12}:key/[a-zA-Z0-9-]{36}$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -624,7 +1418,7 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 		// CloudFormation resource type schema:
 		//
 		//	{
-		//	  "description": "The evaluation level that determines the scope of evaluation.",
+		//	  "description": "The evaluation level that determines the scope of evaluation. Required for all evaluator configuration types. For Derived evaluators it must match the level of the base evaluator identified by BaseEvaluatorId.",
 		//	  "enum": [
 		//	    "TOOL_CALL",
 		//	    "TRACE",
@@ -633,7 +1427,7 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 		//	  "type": "string"
 		//	}
 		"level": schema.StringAttribute{ /*START ATTRIBUTE*/
-			Description: "The evaluation level that determines the scope of evaluation.",
+			Description: "The evaluation level that determines the scope of evaluation. Required for all evaluator configuration types. For Derived evaluators it must match the level of the base evaluator identified by BaseEvaluatorId.",
 			Required:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
 				stringvalidator.OneOf(
@@ -642,6 +1436,26 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 					"SESSION",
 				),
 			}, /*END VALIDATORS*/
+		}, /*END ATTRIBUTE*/
+		// Property: Provider
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "Where the evaluator's logic comes from: AWS, a third-party library (DeepEval or AutoEval), or you. Derived evaluators inherit the provider of their base evaluator.",
+		//	  "enum": [
+		//	    "AWS",
+		//	    "DeepEval",
+		//	    "AutoEval",
+		//	    "Custom"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"provider_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "Where the evaluator's logic comes from: AWS, a third-party library (DeepEval or AutoEval), or you. Derived evaluators inherit the provider of their base evaluator.",
+			Computed:    true,
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
 		// Property: Status
 		// CloudFormation resource type schema:
@@ -702,7 +1516,7 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -714,7 +1528,7 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 256),
+							stringvalidator.UTF8LengthBetween(0, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -762,7 +1576,7 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 	}
 
 	schema := schema.Schema{
-		Description: "Resource Type definition for AWS::BedrockAgentCore::Evaluator - Creates a custom evaluator for agent quality assessment using LLM-as-a-Judge configurations.",
+		Description: "Resource Type definition for AWS::BedrockAgentCore::Evaluator - Creates a custom evaluator for agent quality assessment using LLM-as-a-Judge, code-based, or derived evaluator configurations. Derived evaluators run an existing built-in or third-party evaluator's logic on a model that you supply.",
 		Version:     1,
 		Attributes:  attributes,
 	}
@@ -779,38 +1593,51 @@ func evaluatorResource(ctx context.Context) (resource.Resource, error) {
 		})
 
 	opts = opts.WithAttributeNameMap(map[string]string{
-		"additional_model_request_fields": "AdditionalModelRequestFields",
-		"bedrock_evaluator_model_config":  "BedrockEvaluatorModelConfig",
-		"categorical":                     "Categorical",
-		"code_based":                      "CodeBased",
-		"created_at":                      "CreatedAt",
-		"definition":                      "Definition",
-		"description":                     "Description",
-		"evaluator_arn":                   "EvaluatorArn",
-		"evaluator_config":                "EvaluatorConfig",
-		"evaluator_id":                    "EvaluatorId",
-		"evaluator_name":                  "EvaluatorName",
-		"inference_config":                "InferenceConfig",
-		"instructions":                    "Instructions",
-		"key":                             "Key",
-		"kms_key_arn":                     "KmsKeyArn",
-		"label":                           "Label",
-		"lambda_arn":                      "LambdaArn",
-		"lambda_config":                   "LambdaConfig",
-		"lambda_timeout_in_seconds":       "LambdaTimeoutInSeconds",
-		"level":                           "Level",
-		"llm_as_a_judge":                  "LlmAsAJudge",
-		"max_tokens":                      "MaxTokens",
-		"model_config":                    "ModelConfig",
-		"model_id":                        "ModelId",
-		"numerical":                       "Numerical",
-		"rating_scale":                    "RatingScale",
-		"status":                          "Status",
-		"tags":                            "Tags",
-		"temperature":                     "Temperature",
-		"top_p":                           "TopP",
-		"updated_at":                      "UpdatedAt",
-		"value":                           "Value",
+		"additional_model_request_fields":  "AdditionalModelRequestFields",
+		"base_evaluator_id":                "BaseEvaluatorId",
+		"bedrock_evaluator_model_config":   "BedrockEvaluatorModelConfig",
+		"categorical":                      "Categorical",
+		"code_based":                       "CodeBased",
+		"created_at":                       "CreatedAt",
+		"definition":                       "Definition",
+		"derived":                          "Derived",
+		"description":                      "Description",
+		"dimension_instruction":            "DimensionInstruction",
+		"dimension_name":                   "DimensionName",
+		"dimension_rating_scale":           "DimensionRatingScale",
+		"effort":                           "Effort",
+		"evaluator_arn":                    "EvaluatorArn",
+		"evaluator_config":                 "EvaluatorConfig",
+		"evaluator_id":                     "EvaluatorId",
+		"evaluator_name":                   "EvaluatorName",
+		"evaluator_type":                   "EvaluatorType",
+		"inference_config":                 "InferenceConfig",
+		"instructions":                     "Instructions",
+		"key":                              "Key",
+		"kms_key_arn":                      "KmsKeyArn",
+		"label":                            "Label",
+		"lambda_arn":                       "LambdaArn",
+		"lambda_config":                    "LambdaConfig",
+		"lambda_timeout_in_seconds":        "LambdaTimeoutInSeconds",
+		"level":                            "Level",
+		"llm_as_a_judge":                   "LlmAsAJudge",
+		"max_output_tokens":                "MaxOutputTokens",
+		"max_tokens":                       "MaxTokens",
+		"model_config":                     "ModelConfig",
+		"model_id":                         "ModelId",
+		"multi_dimensional":                "MultiDimensional",
+		"numerical":                        "Numerical",
+		"provider_name":                    "Provider",
+		"rating_scale":                     "RatingScale",
+		"reasoning":                        "Reasoning",
+		"responses_evaluator_model_config": "ResponsesEvaluatorModelConfig",
+		"status":                           "Status",
+		"stop_sequences":                   "StopSequences",
+		"tags":                             "Tags",
+		"temperature":                      "Temperature",
+		"top_p":                            "TopP",
+		"updated_at":                       "UpdatedAt",
+		"value":                            "Value",
 	})
 
 	opts = opts.WithCreateTimeoutInMinutes(0).WithDeleteTimeoutInMinutes(0)

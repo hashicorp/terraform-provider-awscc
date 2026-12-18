@@ -8,7 +8,6 @@ package bedrockagentcore
 import (
 	"context"
 
-	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -33,6 +32,19 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	    "CustomJWTAuthorizer": {
 		//	      "additionalProperties": false,
 		//	      "properties": {
+		//	        "AdvertisedScopeMapping": {
+		//	          "additionalProperties": false,
+		//	          "description": "Maps an originalScope (from allowedScopes) to an advertisedScope\nexposed in WWW-Authenticate / Protected Resource Metadata.",
+		//	          "patternProperties": {
+		//	            "": {
+		//	              "maxLength": 255,
+		//	              "minLength": 1,
+		//	              "pattern": "^[\\x21\\x23-\\x5B\\x5D-\\x7E]+$",
+		//	              "type": "string"
+		//	            }
+		//	          },
+		//	          "type": "object"
+		//	        },
 		//	        "AllowedAudience": {
 		//	          "items": {
 		//	            "type": "string"
@@ -49,24 +61,62 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	        },
 		//	        "AllowedScopes": {
 		//	          "items": {
-		//	            "description": "Allowed scope value",
-		//	            "pattern": "[\\x21\\x23-\\x5B\\x5D-\\x7E]+",
+		//	            "maxLength": 255,
+		//	            "minLength": 1,
+		//	            "pattern": "^[\\x21\\x23-\\x5B\\x5D-\\x7E]+$",
 		//	            "type": "string"
 		//	          },
+		//	          "minItems": 1,
+		//	          "type": "array"
+		//	        },
+		//	        "CertificateConfigurations": {
+		//	          "items": {
+		//	            "properties": {
+		//	              "S3": {
+		//	                "additionalProperties": false,
+		//	                "properties": {
+		//	                  "BucketOwnerAccountId": {
+		//	                    "pattern": "^[0-9]{12}$",
+		//	                    "type": "string"
+		//	                  },
+		//	                  "Uri": {
+		//	                    "pattern": "",
+		//	                    "type": "string"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "Uri"
+		//	                ],
+		//	                "type": "object"
+		//	              },
+		//	              "SecretsManager": {
+		//	                "additionalProperties": false,
+		//	                "properties": {
+		//	                  "SecretArn": {
+		//	                    "pattern": "^arn:aws(-[^:]+)?:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:.+$",
+		//	                    "type": "string"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "SecretArn"
+		//	                ],
+		//	                "type": "object"
+		//	              }
+		//	            },
+		//	            "type": "object"
+		//	          },
+		//	          "maxItems": 1,
 		//	          "minItems": 1,
 		//	          "type": "array"
 		//	        },
 		//	        "CustomClaims": {
 		//	          "items": {
 		//	            "additionalProperties": false,
-		//	            "description": "Required custom claim",
 		//	            "properties": {
 		//	              "AuthorizingClaimMatchValue": {
 		//	                "additionalProperties": false,
-		//	                "description": "The value or values in the custom claim to match and relationship of match",
 		//	                "properties": {
 		//	                  "ClaimMatchOperator": {
-		//	                    "description": "The relationship between the claim field value and the value or values being matched",
 		//	                    "enum": [
 		//	                      "EQUALS",
 		//	                      "CONTAINS",
@@ -75,35 +125,20 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	                    "type": "string"
 		//	                  },
 		//	                  "ClaimMatchValue": {
-		//	                    "additionalProperties": false,
-		//	                    "description": "The value or values in the custom claim to match for",
-		//	                    "oneOf": [
-		//	                      {
-		//	                        "required": [
-		//	                          "MatchValueString"
-		//	                        ]
-		//	                      },
-		//	                      {
-		//	                        "required": [
-		//	                          "MatchValueStringList"
-		//	                        ]
-		//	                      }
-		//	                    ],
 		//	                    "properties": {
 		//	                      "MatchValueString": {
-		//	                        "description": "The string value to match for",
-		//	                        "pattern": "[A-Za-z0-9_.-]+",
+		//	                        "maxLength": 255,
+		//	                        "minLength": 1,
+		//	                        "pattern": "^[A-Za-z0-9_.:/-]+$",
 		//	                        "type": "string"
 		//	                      },
 		//	                      "MatchValueStringList": {
-		//	                        "description": "The list of strings to check for a match",
-		//	                        "insertionOrder": false,
 		//	                        "items": {
-		//	                          "description": "The string value to match for",
-		//	                          "pattern": "[A-Za-z0-9_.-]+",
+		//	                          "maxLength": 255,
+		//	                          "minLength": 1,
+		//	                          "pattern": "^[A-Za-z0-9_.:/-]+$",
 		//	                          "type": "string"
 		//	                        },
-		//	                        "maxItems": 255,
 		//	                        "minItems": 1,
 		//	                        "type": "array"
 		//	                      }
@@ -118,12 +153,12 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	                "type": "object"
 		//	              },
 		//	              "InboundTokenClaimName": {
-		//	                "description": "The name of the custom claim to validate",
-		//	                "pattern": "[A-Za-z0-9_.-:]+",
+		//	                "maxLength": 255,
+		//	                "minLength": 1,
+		//	                "pattern": "^[A-Za-z0-9_.:-]+$",
 		//	                "type": "string"
 		//	              },
 		//	              "InboundTokenClaimValueType": {
-		//	                "description": "Token claim data type",
 		//	                "enum": [
 		//	                  "STRING",
 		//	                  "STRING_ARRAY"
@@ -144,6 +179,77 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	        "DiscoveryUrl": {
 		//	          "pattern": "^.+/\\.well-known/openid-configuration$",
 		//	          "type": "string"
+		//	        },
+		//	        "PrivateEndpoint": {
+		//	          "properties": {
+		//	            "ManagedVpcResource": {
+		//	              "additionalProperties": false,
+		//	              "properties": {
+		//	                "EndpointIpAddressType": {
+		//	                  "enum": [
+		//	                    "IPV4",
+		//	                    "IPV6"
+		//	                  ],
+		//	                  "type": "string"
+		//	                },
+		//	                "RoutingDomain": {
+		//	                  "maxLength": 255,
+		//	                  "minLength": 3,
+		//	                  "type": "string"
+		//	                },
+		//	                "SecurityGroupIds": {
+		//	                  "items": {
+		//	                    "pattern": "^sg-(([0-9a-z]{8})|([0-9a-z]{17}))$",
+		//	                    "type": "string"
+		//	                  },
+		//	                  "maxItems": 5,
+		//	                  "minItems": 0,
+		//	                  "type": "array"
+		//	                },
+		//	                "SubnetIds": {
+		//	                  "items": {
+		//	                    "pattern": "^subnet-[0-9a-zA-Z]{8,17}$",
+		//	                    "type": "string"
+		//	                  },
+		//	                  "type": "array"
+		//	                },
+		//	                "Tags": {
+		//	                  "additionalProperties": false,
+		//	                  "patternProperties": {
+		//	                    "": {
+		//	                      "maxLength": 256,
+		//	                      "minLength": 0,
+		//	                      "pattern": "^[a-zA-Z0-9\\s._:/=+@-]*$",
+		//	                      "type": "string"
+		//	                    }
+		//	                  },
+		//	                  "type": "object"
+		//	                },
+		//	                "VpcIdentifier": {
+		//	                  "pattern": "^vpc-(([0-9a-z]{8})|([0-9a-z]{17}))$",
+		//	                  "type": "string"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "EndpointIpAddressType",
+		//	                "SubnetIds",
+		//	                "VpcIdentifier"
+		//	              ],
+		//	              "type": "object"
+		//	            },
+		//	            "SelfManagedLatticeResource": {
+		//	              "properties": {
+		//	                "ResourceConfigurationIdentifier": {
+		//	                  "maxLength": 2048,
+		//	                  "minLength": 20,
+		//	                  "pattern": "^((rcfg-[0-9a-z]{17})|(arn:[a-z0-9\\-]+:vpc-lattice:[a-zA-Z0-9\\-]+:\\d{12}:resourceconfiguration/rcfg-[0-9a-z]{17}))$",
+		//	                  "type": "string"
+		//	                }
+		//	              },
+		//	              "type": "object"
+		//	            }
+		//	          },
+		//	          "type": "object"
 		//	        }
 		//	      },
 		//	      "required": [
@@ -159,6 +265,13 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 				// Property: CustomJWTAuthorizer
 				"custom_jwt_authorizer": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: AdvertisedScopeMapping
+						"advertised_scope_mapping": // Pattern: ""
+						schema.MapAttribute{        /*START ATTRIBUTE*/
+							ElementType: types.StringType,
+							Description: "Maps an originalScope (from allowedScopes) to an advertisedScope\nexposed in WWW-Authenticate / Protected Resource Metadata.",
+							Computed:    true,
+						}, /*END ATTRIBUTE*/
 						// Property: AllowedAudience
 						"allowed_audience": schema.ListAttribute{ /*START ATTRIBUTE*/
 							ElementType: types.StringType,
@@ -174,6 +287,38 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 							ElementType: types.StringType,
 							Computed:    true,
 						}, /*END ATTRIBUTE*/
+						// Property: CertificateConfigurations
+						"certificate_configurations": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+							NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: S3
+									"s3": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: BucketOwnerAccountId
+											"bucket_owner_account_id": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Computed: true,
+											}, /*END ATTRIBUTE*/
+											// Property: Uri
+											"uri": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Computed: true,
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+										Computed: true,
+									}, /*END ATTRIBUTE*/
+									// Property: SecretsManager
+									"secrets_manager": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: SecretArn
+											"secret_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Computed: true,
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+										Computed: true,
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+							}, /*END NESTED OBJECT*/
+							Computed: true,
+						}, /*END ATTRIBUTE*/
 						// Property: CustomClaims
 						"custom_claims": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
 							NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
@@ -183,40 +328,33 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
 											// Property: ClaimMatchOperator
 											"claim_match_operator": schema.StringAttribute{ /*START ATTRIBUTE*/
-												Description: "The relationship between the claim field value and the value or values being matched",
-												Computed:    true,
+												Computed: true,
 											}, /*END ATTRIBUTE*/
 											// Property: ClaimMatchValue
 											"claim_match_value": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 												Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
 													// Property: MatchValueString
 													"match_value_string": schema.StringAttribute{ /*START ATTRIBUTE*/
-														Description: "The string value to match for",
-														Computed:    true,
+														Computed: true,
 													}, /*END ATTRIBUTE*/
 													// Property: MatchValueStringList
 													"match_value_string_list": schema.ListAttribute{ /*START ATTRIBUTE*/
 														ElementType: types.StringType,
-														Description: "The list of strings to check for a match",
 														Computed:    true,
 													}, /*END ATTRIBUTE*/
 												}, /*END SCHEMA*/
-												Description: "The value or values in the custom claim to match for",
-												Computed:    true,
+												Computed: true,
 											}, /*END ATTRIBUTE*/
 										}, /*END SCHEMA*/
-										Description: "The value or values in the custom claim to match and relationship of match",
-										Computed:    true,
+										Computed: true,
 									}, /*END ATTRIBUTE*/
 									// Property: InboundTokenClaimName
 									"inbound_token_claim_name": schema.StringAttribute{ /*START ATTRIBUTE*/
-										Description: "The name of the custom claim to validate",
-										Computed:    true,
+										Computed: true,
 									}, /*END ATTRIBUTE*/
 									// Property: InboundTokenClaimValueType
 									"inbound_token_claim_value_type": schema.StringAttribute{ /*START ATTRIBUTE*/
-										Description: "Token claim data type",
-										Computed:    true,
+										Computed: true,
 									}, /*END ATTRIBUTE*/
 								}, /*END SCHEMA*/
 							}, /*END NESTED OBJECT*/
@@ -224,6 +362,56 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 						}, /*END ATTRIBUTE*/
 						// Property: DiscoveryUrl
 						"discovery_url": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Computed: true,
+						}, /*END ATTRIBUTE*/
+						// Property: PrivateEndpoint
+						"private_endpoint": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+								// Property: ManagedVpcResource
+								"managed_vpc_resource": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: EndpointIpAddressType
+										"endpoint_ip_address_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Computed: true,
+										}, /*END ATTRIBUTE*/
+										// Property: RoutingDomain
+										"routing_domain": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Computed: true,
+										}, /*END ATTRIBUTE*/
+										// Property: SecurityGroupIds
+										"security_group_ids": schema.ListAttribute{ /*START ATTRIBUTE*/
+											ElementType: types.StringType,
+											Computed:    true,
+										}, /*END ATTRIBUTE*/
+										// Property: SubnetIds
+										"subnet_ids": schema.ListAttribute{ /*START ATTRIBUTE*/
+											ElementType: types.StringType,
+											Computed:    true,
+										}, /*END ATTRIBUTE*/
+										// Property: Tags
+										"tags":              // Pattern: ""
+										schema.MapAttribute{ /*START ATTRIBUTE*/
+											ElementType: types.StringType,
+											Computed:    true,
+										}, /*END ATTRIBUTE*/
+										// Property: VpcIdentifier
+										"vpc_identifier": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Computed: true,
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Computed: true,
+								}, /*END ATTRIBUTE*/
+								// Property: SelfManagedLatticeResource
+								"self_managed_lattice_resource": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: ResourceConfigurationIdentifier
+										"resource_configuration_identifier": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Computed: true,
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Computed: true,
+								}, /*END ATTRIBUTE*/
+							}, /*END SCHEMA*/
 							Computed: true,
 						}, /*END ATTRIBUTE*/
 					}, /*END SCHEMA*/
@@ -269,6 +457,49 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"description": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Computed: true,
 		}, /*END ATTRIBUTE*/
+		// Property: DomainOverride
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "additionalProperties": false,
+		//	  "properties": {
+		//	    "AlternateDomains": {
+		//	      "items": {
+		//	        "maxLength": 253,
+		//	        "minLength": 1,
+		//	        "pattern": "^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)(?:\\.(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?))+$",
+		//	        "type": "string"
+		//	      },
+		//	      "maxItems": 10,
+		//	      "minItems": 1,
+		//	      "type": "array"
+		//	    },
+		//	    "DefaultDomain": {
+		//	      "maxLength": 253,
+		//	      "minLength": 1,
+		//	      "pattern": "^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)(?:\\.(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?))+$",
+		//	      "type": "string"
+		//	    }
+		//	  },
+		//	  "required": [
+		//	    "DefaultDomain"
+		//	  ],
+		//	  "type": "object"
+		//	}
+		"domain_override": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: AlternateDomains
+				"alternate_domains": schema.ListAttribute{ /*START ATTRIBUTE*/
+					ElementType: types.StringType,
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
+				// Property: DefaultDomain
+				"default_domain": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Computed: true,
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Computed: true,
+		}, /*END ATTRIBUTE*/
 		// Property: ExceptionLevel
 		// CloudFormation resource type schema:
 		//
@@ -285,7 +516,7 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		// CloudFormation resource type schema:
 		//
 		//	{
-		//	  "pattern": "^arn:[a-z0-9-]{1,20}:bedrock-agentcore:[a-z0-9-]{1,20}:[0-9]{12}:gateway/([0-9a-z][-]?){1,100}-[a-z0-9]{10}$",
+		//	  "pattern": "^arn:(aws(-[a-z]+)*):bedrock-agentcore:[a-z0-9-]{1,20}:[0-9]{12}:gateway/([0-9a-z][-]?){1,48}-[a-z0-9]{10}$",
 		//	  "type": "string"
 		//	}
 		"gateway_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
@@ -324,6 +555,31 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	        "properties": {
 		//	          "PassRequestHeaders": {
 		//	            "type": "boolean"
+		//	          },
+		//	          "PayloadFilter": {
+		//	            "additionalProperties": false,
+		//	            "properties": {
+		//	              "Exclude": {
+		//	                "items": {
+		//	                  "properties": {
+		//	                    "Field": {
+		//	                      "enum": [
+		//	                        "RESPONSE_BODY"
+		//	                      ],
+		//	                      "type": "string"
+		//	                    }
+		//	                  },
+		//	                  "type": "object"
+		//	                },
+		//	                "maxItems": 1,
+		//	                "minItems": 1,
+		//	                "type": "array"
+		//	              }
+		//	            },
+		//	            "required": [
+		//	              "Exclude"
+		//	            ],
+		//	            "type": "object"
 		//	          }
 		//	        },
 		//	        "required": [
@@ -351,7 +607,7 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	              "Arn": {
 		//	                "maxLength": 170,
 		//	                "minLength": 1,
-		//	                "pattern": "^arn:[a-z0-9-]{1,20}:lambda:([a-z]{2}(-gov)?-[a-z]+-\\d{1}):(\\d{12}):function:([a-zA-Z0-9-_.]+)(:(\\$LATEST|[a-zA-Z0-9-_]+))?$",
+		//	                "pattern": "^arn:(aws[a-zA-Z-]*)?:lambda:([a-z0-9-]+):(\\d{12}):function:([a-zA-Z0-9-_.]+)(:(\\$LATEST|[a-zA-Z0-9-_]+))?$",
 		//	                "type": "string"
 		//	              }
 		//	            },
@@ -362,11 +618,29 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	          }
 		//	        },
 		//	        "type": "object"
+		//	      },
+		//	      "ResponseInterceptionMode": {
+		//	        "enum": [
+		//	          "BUFFERED",
+		//	          "STREAM"
+		//	        ],
+		//	        "type": "string"
+		//	      },
+		//	      "ResponseStreamingConfiguration": {
+		//	        "additionalProperties": false,
+		//	        "properties": {
+		//	          "MaxEventsPerInvocation": {
+		//	            "maximum": 8192,
+		//	            "minimum": 1,
+		//	            "type": "integer"
+		//	          }
+		//	        },
+		//	        "type": "object"
 		//	      }
 		//	    },
 		//	    "required": [
-		//	      "Interceptor",
-		//	      "InterceptionPoints"
+		//	      "InterceptionPoints",
+		//	      "Interceptor"
 		//	    ],
 		//	    "type": "object"
 		//	  },
@@ -382,6 +656,24 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
 							// Property: PassRequestHeaders
 							"pass_request_headers": schema.BoolAttribute{ /*START ATTRIBUTE*/
+								Computed: true,
+							}, /*END ATTRIBUTE*/
+							// Property: PayloadFilter
+							"payload_filter": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: Exclude
+									"exclude": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+										NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+											Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+												// Property: Field
+												"field": schema.StringAttribute{ /*START ATTRIBUTE*/
+													Computed: true,
+												}, /*END ATTRIBUTE*/
+											}, /*END SCHEMA*/
+										}, /*END NESTED OBJECT*/
+										Computed: true,
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
 								Computed: true,
 							}, /*END ATTRIBUTE*/
 						}, /*END SCHEMA*/
@@ -408,6 +700,20 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 						}, /*END SCHEMA*/
 						Computed: true,
 					}, /*END ATTRIBUTE*/
+					// Property: ResponseInterceptionMode
+					"response_interception_mode": schema.StringAttribute{ /*START ATTRIBUTE*/
+						Computed: true,
+					}, /*END ATTRIBUTE*/
+					// Property: ResponseStreamingConfiguration
+					"response_streaming_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+						Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+							// Property: MaxEventsPerInvocation
+							"max_events_per_invocation": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								Computed: true,
+							}, /*END ATTRIBUTE*/
+						}, /*END SCHEMA*/
+						Computed: true,
+					}, /*END ATTRIBUTE*/
 				}, /*END SCHEMA*/
 			}, /*END NESTED OBJECT*/
 			Computed: true,
@@ -418,7 +724,7 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	{
 		//	  "maxLength": 2048,
 		//	  "minLength": 1,
-		//	  "pattern": "^arn:[a-z0-9-]{1,20}:kms:[a-zA-Z0-9-]*:[0-9]{12}:key/[a-zA-Z0-9-]{36}$",
+		//	  "pattern": "^arn:(aws(-[a-z]+)*):kms:[a-zA-Z0-9-]*:[0-9]{12}:key/[a-zA-Z0-9-]{36}$",
 		//	  "type": "string"
 		//	}
 		"kms_key_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
@@ -428,7 +734,7 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		// CloudFormation resource type schema:
 		//
 		//	{
-		//	  "pattern": "^([0-9a-zA-Z][-]?){1,100}$",
+		//	  "pattern": "^([0-9a-zA-Z][-]?){1,48}$",
 		//	  "type": "string"
 		//	}
 		"name": schema.StringAttribute{ /*START ATTRIBUTE*/
@@ -439,17 +745,14 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//
 		//	{
 		//	  "additionalProperties": false,
-		//	  "description": "The configuration for a policy engine associated with a gateway. A policy engine is a collection of policies that evaluates and authorizes agent tool calls. When associated with a gateway, the policy engine intercepts all agent requests and determines whether to allow or deny each action based on the defined policies.",
 		//	  "properties": {
 		//	    "Arn": {
-		//	      "description": "The ARN of the policy engine. The policy engine contains Cedar policies that define fine-grained authorization rules specifying who can perform what actions on which resources as agents interact through the gateway.",
 		//	      "maxLength": 170,
 		//	      "minLength": 1,
-		//	      "pattern": "^arn:[a-z0-9-]{1,20}:bedrock-agentcore:[a-z0-9-]+:[0-9]{12}:policy-engine/[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9_]{10}$",
+		//	      "pattern": "^arn:aws(-[^:]+)?:bedrock-agentcore:[a-z0-9-]+:[0-9]{12}:policy-engine\\/[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9_]{10}$",
 		//	      "type": "string"
 		//	    },
 		//	    "Mode": {
-		//	      "description": "The enforcement mode for the policy engine. LOG_ONLY - The policy engine evaluates each action against your policies and adds traces on whether tool calls would be allowed or denied, but does not enforce the decision. Use this mode to test and validate policies before enabling enforcement. ENFORCE - The policy engine evaluates actions against your policies and enforces decisions by allowing or denying agent operations. Test and validate policies in LOG_ONLY mode before enabling enforcement to avoid unintended denials or adversely affecting production traffic.",
 		//	      "enum": [
 		//	        "LOG_ONLY",
 		//	        "ENFORCE"
@@ -467,17 +770,14 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
 				// Property: Arn
 				"arn": schema.StringAttribute{ /*START ATTRIBUTE*/
-					Description: "The ARN of the policy engine. The policy engine contains Cedar policies that define fine-grained authorization rules specifying who can perform what actions on which resources as agents interact through the gateway.",
-					Computed:    true,
+					Computed: true,
 				}, /*END ATTRIBUTE*/
 				// Property: Mode
 				"mode": schema.StringAttribute{ /*START ATTRIBUTE*/
-					Description: "The enforcement mode for the policy engine. LOG_ONLY - The policy engine evaluates each action against your policies and adds traces on whether tool calls would be allowed or denied, but does not enforce the decision. Use this mode to test and validate policies before enabling enforcement. ENFORCE - The policy engine evaluates actions against your policies and enforces decisions by allowing or denying agent operations. Test and validate policies in LOG_ONLY mode before enabling enforcement to avoid unintended denials or adversely affecting production traffic.",
-					Computed:    true,
+					Computed: true,
 				}, /*END ATTRIBUTE*/
 			}, /*END SCHEMA*/
-			Description: "The configuration for a policy engine associated with a gateway. A policy engine is a collection of policies that evaluates and authorizes agent tool calls. When associated with a gateway, the policy engine intercepts all agent requests and determines whether to allow or deny each action based on the defined policies.",
-			Computed:    true,
+			Computed: true,
 		}, /*END ATTRIBUTE*/
 		// Property: ProtocolConfiguration
 		// CloudFormation resource type schema:
@@ -487,6 +787,9 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	    "Mcp": {
 		//	      "additionalProperties": false,
 		//	      "properties": {
+		//	        "DisableMcpListToolsPagination": {
+		//	          "type": "boolean"
+		//	        },
 		//	        "Instructions": {
 		//	          "maxLength": 2048,
 		//	          "minLength": 1,
@@ -504,7 +807,7 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	            "SessionTimeoutInSeconds": {
 		//	              "maximum": 28800,
 		//	              "minimum": 900,
-		//	              "type": "integer"
+		//	              "type": "number"
 		//	            }
 		//	          },
 		//	          "type": "object"
@@ -536,6 +839,10 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 				// Property: Mcp
 				"mcp": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: DisableMcpListToolsPagination
+						"disable_mcp_list_tools_pagination": schema.BoolAttribute{ /*START ATTRIBUTE*/
+							Computed: true,
+						}, /*END ATTRIBUTE*/
 						// Property: Instructions
 						"instructions": schema.StringAttribute{ /*START ATTRIBUTE*/
 							Computed: true,
@@ -548,7 +855,7 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 						"session_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 							Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
 								// Property: SessionTimeoutInSeconds
-								"session_timeout_in_seconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
+								"session_timeout_in_seconds": schema.Float64Attribute{ /*START ATTRIBUTE*/
 									Computed: true,
 								}, /*END ATTRIBUTE*/
 							}, /*END SCHEMA*/
@@ -579,14 +886,12 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		// CloudFormation resource type schema:
 		//
 		//	{
-		//	  "allOf": [
-		//	    {},
-		//	    {}
-		//	  ]
+		//	  "default": "MCP",
+		//	  "$ref": "#/definitions/GatewayProtocolType",
+		//	  "type": "string"
 		//	}
 		"protocol_type": schema.StringAttribute{ /*START ATTRIBUTE*/
-			CustomType: jsontypes.NormalizedType{},
-			Computed:   true,
+			Computed: true,
 		}, /*END ATTRIBUTE*/
 		// Property: RoleArn
 		// CloudFormation resource type schema:
@@ -594,7 +899,7 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	{
 		//	  "maxLength": 2048,
 		//	  "minLength": 1,
-		//	  "pattern": "^arn:[a-z0-9-]{1,20}:iam::([0-9]{12})?:role/.+$",
+		//	  "pattern": "^arn:aws(-[^:]+)?:iam::([0-9]{12})?:role/.+$",
 		//	  "type": "string"
 		//	}
 		"role_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
@@ -663,6 +968,43 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 			CustomType: timetypes.RFC3339Type{},
 			Computed:   true,
 		}, /*END ATTRIBUTE*/
+		// Property: WafConfiguration
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "additionalProperties": false,
+		//	  "properties": {
+		//	    "FailureMode": {
+		//	      "enum": [
+		//	        "FAIL_CLOSE",
+		//	        "FAIL_OPEN"
+		//	      ],
+		//	      "type": "string"
+		//	    }
+		//	  },
+		//	  "type": "object"
+		//	}
+		"waf_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: FailureMode
+				"failure_mode": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Computed: true,
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Computed: true,
+		}, /*END ATTRIBUTE*/
+		// Property: WebAclArn
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "maxLength": 2048,
+		//	  "minLength": 1,
+		//	  "pattern": "^arn:[a-z0-9\\-]+:wafv2:[a-z0-9\\-]+:[0-9]{12}:regional/webacl/.+$",
+		//	  "type": "string"
+		//	}
+		"web_acl_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Computed: true,
+		}, /*END ATTRIBUTE*/
 		// Property: WorkloadIdentityDetails
 		// CloudFormation resource type schema:
 		//
@@ -706,55 +1048,84 @@ func gatewayDataSource(ctx context.Context) (datasource.DataSource, error) {
 	opts = opts.WithCloudFormationTypeName("AWS::BedrockAgentCore::Gateway").WithTerraformTypeName("awscc_bedrockagentcore_gateway")
 	opts = opts.WithTerraformSchema(schema)
 	opts = opts.WithAttributeNameMap(map[string]string{
-		"allowed_audience":               "AllowedAudience",
-		"allowed_clients":                "AllowedClients",
-		"allowed_scopes":                 "AllowedScopes",
-		"arn":                            "Arn",
-		"authorizer_configuration":       "AuthorizerConfiguration",
-		"authorizer_type":                "AuthorizerType",
-		"authorizing_claim_match_value":  "AuthorizingClaimMatchValue",
-		"claim_match_operator":           "ClaimMatchOperator",
-		"claim_match_value":              "ClaimMatchValue",
-		"created_at":                     "CreatedAt",
-		"custom_claims":                  "CustomClaims",
-		"custom_jwt_authorizer":          "CustomJWTAuthorizer",
-		"description":                    "Description",
-		"discovery_url":                  "DiscoveryUrl",
-		"enable_response_streaming":      "EnableResponseStreaming",
-		"exception_level":                "ExceptionLevel",
-		"gateway_arn":                    "GatewayArn",
-		"gateway_identifier":             "GatewayIdentifier",
-		"gateway_url":                    "GatewayUrl",
-		"inbound_token_claim_name":       "InboundTokenClaimName",
-		"inbound_token_claim_value_type": "InboundTokenClaimValueType",
-		"input_configuration":            "InputConfiguration",
-		"instructions":                   "Instructions",
-		"interception_points":            "InterceptionPoints",
-		"interceptor":                    "Interceptor",
-		"interceptor_configurations":     "InterceptorConfigurations",
-		"kms_key_arn":                    "KmsKeyArn",
-		"lambda":                         "Lambda",
-		"match_value_string":             "MatchValueString",
-		"match_value_string_list":        "MatchValueStringList",
-		"mcp":                            "Mcp",
-		"mode":                           "Mode",
-		"name":                           "Name",
-		"pass_request_headers":           "PassRequestHeaders",
-		"policy_engine_configuration":    "PolicyEngineConfiguration",
-		"protocol_configuration":         "ProtocolConfiguration",
-		"protocol_type":                  "ProtocolType",
-		"role_arn":                       "RoleArn",
-		"search_type":                    "SearchType",
-		"session_configuration":          "SessionConfiguration",
-		"session_timeout_in_seconds":     "SessionTimeoutInSeconds",
-		"status":                         "Status",
-		"status_reasons":                 "StatusReasons",
-		"streaming_configuration":        "StreamingConfiguration",
-		"supported_versions":             "SupportedVersions",
-		"tags":                           "Tags",
-		"updated_at":                     "UpdatedAt",
-		"workload_identity_arn":          "WorkloadIdentityArn",
-		"workload_identity_details":      "WorkloadIdentityDetails",
+		"advertised_scope_mapping":          "AdvertisedScopeMapping",
+		"allowed_audience":                  "AllowedAudience",
+		"allowed_clients":                   "AllowedClients",
+		"allowed_scopes":                    "AllowedScopes",
+		"alternate_domains":                 "AlternateDomains",
+		"arn":                               "Arn",
+		"authorizer_configuration":          "AuthorizerConfiguration",
+		"authorizer_type":                   "AuthorizerType",
+		"authorizing_claim_match_value":     "AuthorizingClaimMatchValue",
+		"bucket_owner_account_id":           "BucketOwnerAccountId",
+		"certificate_configurations":        "CertificateConfigurations",
+		"claim_match_operator":              "ClaimMatchOperator",
+		"claim_match_value":                 "ClaimMatchValue",
+		"created_at":                        "CreatedAt",
+		"custom_claims":                     "CustomClaims",
+		"custom_jwt_authorizer":             "CustomJWTAuthorizer",
+		"default_domain":                    "DefaultDomain",
+		"description":                       "Description",
+		"disable_mcp_list_tools_pagination": "DisableMcpListToolsPagination",
+		"discovery_url":                     "DiscoveryUrl",
+		"domain_override":                   "DomainOverride",
+		"enable_response_streaming":         "EnableResponseStreaming",
+		"endpoint_ip_address_type":          "EndpointIpAddressType",
+		"exception_level":                   "ExceptionLevel",
+		"exclude":                           "Exclude",
+		"failure_mode":                      "FailureMode",
+		"field":                             "Field",
+		"gateway_arn":                       "GatewayArn",
+		"gateway_identifier":                "GatewayIdentifier",
+		"gateway_url":                       "GatewayUrl",
+		"inbound_token_claim_name":          "InboundTokenClaimName",
+		"inbound_token_claim_value_type":    "InboundTokenClaimValueType",
+		"input_configuration":               "InputConfiguration",
+		"instructions":                      "Instructions",
+		"interception_points":               "InterceptionPoints",
+		"interceptor":                       "Interceptor",
+		"interceptor_configurations":        "InterceptorConfigurations",
+		"kms_key_arn":                       "KmsKeyArn",
+		"lambda":                            "Lambda",
+		"managed_vpc_resource":              "ManagedVpcResource",
+		"match_value_string":                "MatchValueString",
+		"match_value_string_list":           "MatchValueStringList",
+		"max_events_per_invocation":         "MaxEventsPerInvocation",
+		"mcp":                               "Mcp",
+		"mode":                              "Mode",
+		"name":                              "Name",
+		"pass_request_headers":              "PassRequestHeaders",
+		"payload_filter":                    "PayloadFilter",
+		"policy_engine_configuration":       "PolicyEngineConfiguration",
+		"private_endpoint":                  "PrivateEndpoint",
+		"protocol_configuration":            "ProtocolConfiguration",
+		"protocol_type":                     "ProtocolType",
+		"resource_configuration_identifier": "ResourceConfigurationIdentifier",
+		"response_interception_mode":        "ResponseInterceptionMode",
+		"response_streaming_configuration":  "ResponseStreamingConfiguration",
+		"role_arn":                          "RoleArn",
+		"routing_domain":                    "RoutingDomain",
+		"s3":                                "S3",
+		"search_type":                       "SearchType",
+		"secret_arn":                        "SecretArn",
+		"secrets_manager":                   "SecretsManager",
+		"security_group_ids":                "SecurityGroupIds",
+		"self_managed_lattice_resource":     "SelfManagedLatticeResource",
+		"session_configuration":             "SessionConfiguration",
+		"session_timeout_in_seconds":        "SessionTimeoutInSeconds",
+		"status":                            "Status",
+		"status_reasons":                    "StatusReasons",
+		"streaming_configuration":           "StreamingConfiguration",
+		"subnet_ids":                        "SubnetIds",
+		"supported_versions":                "SupportedVersions",
+		"tags":                              "Tags",
+		"updated_at":                        "UpdatedAt",
+		"uri":                               "Uri",
+		"vpc_identifier":                    "VpcIdentifier",
+		"waf_configuration":                 "WafConfiguration",
+		"web_acl_arn":                       "WebAclArn",
+		"workload_identity_arn":             "WorkloadIdentityArn",
+		"workload_identity_details":         "WorkloadIdentityDetails",
 	})
 
 	v, err := generic.NewSingularDataSource(ctx, opts...)

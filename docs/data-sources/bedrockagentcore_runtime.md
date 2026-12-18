@@ -27,16 +27,20 @@ Data Source schema for AWS::BedrockAgentCore::Runtime
 - `agent_runtime_name` (String) Name for a resource
 - `agent_runtime_version` (String) Version of the Agent
 - `authorizer_configuration` (Attributes) Authorizer configuration for the agent runtime (see [below for nested schema](#nestedatt--authorizer_configuration))
+- `capacity_provider_configuration` (Attributes) Capacity provider configuration for the agent runtime (see [below for nested schema](#nestedatt--capacity_provider_configuration))
 - `created_at` (String) Timestamp when the Agent was created
 - `description` (String) Description of the resource
 - `environment_variables` (Map of String) Environment variables for the agent runtime
 - `failure_reason` (String) The reason for failure if the agent is in a failed state.
 - `filesystem_configurations` (Attributes List) Filesystem configurations for the agent runtime (see [below for nested schema](#nestedatt--filesystem_configurations))
+- `hooks_configuration` (Attributes) Lifecycle hooks for the agent runtime (see [below for nested schema](#nestedatt--hooks_configuration))
 - `last_updated_at` (String) When resource was last updated
 - `lifecycle_configuration` (Attributes) Lifecycle configuration for managing runtime sessions (see [below for nested schema](#nestedatt--lifecycle_configuration))
 - `network_configuration` (Attributes) Network access configuration for the Agent (see [below for nested schema](#nestedatt--network_configuration))
+- `platform_version` (String) The version of the runtime platform
 - `protocol_configuration` (String) Protocol configuration for the agent runtime
 - `request_header_configuration` (Attributes) Configuration for HTTP request headers (see [below for nested schema](#nestedatt--request_header_configuration))
+- `resource_configurations` (Attributes List) Resource configurations for the agent runtime (see [below for nested schema](#nestedatt--resource_configurations))
 - `role_arn` (String) Amazon Resource Name (ARN) of an IAM role
 - `status` (String) Current status of the agent
 - `tags` (Map of String) A map of tag keys and values
@@ -102,8 +106,28 @@ Read-Only:
 - `allowed_audience` (List of String) List of allowed audiences
 - `allowed_clients` (List of String) List of allowed clients
 - `allowed_scopes` (List of String) List of allowed scopes
+- `allowed_workload_configuration` (Attributes) Allow-list of upstream workloads permitted to reach this resource via the workload identity chain. When set, the data plane enforces that the introspected workload chain's caller matches one of the configured hosting environments or workload identities; absent means no chain enforcement. (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--allowed_workload_configuration))
 - `custom_claims` (Attributes List) List of required custom claims (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--custom_claims))
-- `discovery_url` (String) OpenID Connect discovery URL
+- `discovery_url` (String) OpenID Connect discovery URL or OAuth 2.0 authorization server metadata URL
+- `private_endpoint` (Attributes) Private endpoint configuration. Exactly one of SelfManagedLatticeResource or ManagedVpcResource must be specified. (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint))
+- `private_endpoint_overrides` (Attributes List) List of private endpoint overrides (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint_overrides))
+
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--allowed_workload_configuration"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.allowed_workload_configuration`
+
+Read-Only:
+
+- `hosting_environments` (Attributes Set) List of allow-listed hosting environments (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--allowed_workload_configuration--hosting_environments))
+- `workload_identities` (Set of String) List of allow-listed workload identity names
+
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--allowed_workload_configuration--hosting_environments"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.allowed_workload_configuration.hosting_environments`
+
+Read-Only:
+
+- `arn` (String) The ARN of the bedrock-agentcore hosting environment
+
+
 
 <a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--custom_claims"></a>
 ### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.custom_claims`
@@ -133,6 +157,83 @@ Read-Only:
 
 
 
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.private_endpoint`
+
+Read-Only:
+
+- `managed_vpc_resource` (Attributes) Managed VPC resource configuration (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint--managed_vpc_resource))
+- `self_managed_lattice_resource` (Attributes) Self-managed VPC Lattice resource configuration (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint--self_managed_lattice_resource))
+
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint--managed_vpc_resource"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.private_endpoint.managed_vpc_resource`
+
+Read-Only:
+
+- `endpoint_ip_address_type` (String) The IP address type for the endpoint
+- `routing_domain` (String) An intermediate domain to use as the resource configuration endpoint instead of the actual target domain
+- `security_group_ids` (List of String) The security group IDs
+- `subnet_ids` (List of String) The subnet IDs
+- `tags` (Map of String) Tags to apply to the managed VPC Lattice resource gateway
+- `vpc_identifier` (String) The VPC identifier
+
+
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint--self_managed_lattice_resource"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.private_endpoint.self_managed_lattice_resource`
+
+Read-Only:
+
+- `resource_configuration_identifier` (String) The identifier of the VPC Lattice resource configuration
+
+
+
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint_overrides"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.private_endpoint_overrides`
+
+Read-Only:
+
+- `domain` (String) The domain to override
+- `private_endpoint` (Attributes) Private endpoint configuration. Exactly one of SelfManagedLatticeResource or ManagedVpcResource must be specified. (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint_overrides--private_endpoint))
+
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint_overrides--private_endpoint"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.private_endpoint_overrides.private_endpoint`
+
+Read-Only:
+
+- `managed_vpc_resource` (Attributes) Managed VPC resource configuration (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint_overrides--private_endpoint--managed_vpc_resource))
+- `self_managed_lattice_resource` (Attributes) Self-managed VPC Lattice resource configuration (see [below for nested schema](#nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint_overrides--private_endpoint--self_managed_lattice_resource))
+
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint_overrides--private_endpoint--managed_vpc_resource"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.private_endpoint_overrides.private_endpoint.managed_vpc_resource`
+
+Read-Only:
+
+- `endpoint_ip_address_type` (String) The IP address type for the endpoint
+- `routing_domain` (String) An intermediate domain to use as the resource configuration endpoint instead of the actual target domain
+- `security_group_ids` (List of String) The security group IDs
+- `subnet_ids` (List of String) The subnet IDs
+- `tags` (Map of String) Tags to apply to the managed VPC Lattice resource gateway
+- `vpc_identifier` (String) The VPC identifier
+
+
+<a id="nestedatt--authorizer_configuration--custom_jwt_authorizer--private_endpoint_overrides--private_endpoint--self_managed_lattice_resource"></a>
+### Nested Schema for `authorizer_configuration.custom_jwt_authorizer.private_endpoint_overrides.private_endpoint.self_managed_lattice_resource`
+
+Read-Only:
+
+- `resource_configuration_identifier` (String) The identifier of the VPC Lattice resource configuration
+
+
+
+
+
+
+<a id="nestedatt--capacity_provider_configuration"></a>
+### Nested Schema for `capacity_provider_configuration`
+
+Read-Only:
+
+- `capacity_provider_arn` (String) ARN of the capacity provider
 
 
 <a id="nestedatt--filesystem_configurations"></a>
@@ -140,9 +241,20 @@ Read-Only:
 
 Read-Only:
 
+- `capacity_provider_volume` (Attributes) Configuration for a CapacityProvider-managed volume to mount into the agent runtime (see [below for nested schema](#nestedatt--filesystem_configurations--capacity_provider_volume))
 - `efs_access_point` (Attributes) Configuration for EFS access point filesystem (see [below for nested schema](#nestedatt--filesystem_configurations--efs_access_point))
+- `s3_bucket_mount` (Attributes) Configuration for mounting an S3 bucket into the session with Mountpoint for Amazon S3 (see [below for nested schema](#nestedatt--filesystem_configurations--s3_bucket_mount))
 - `s3_files_access_point` (Attributes) Configuration for S3 Files access point filesystem (see [below for nested schema](#nestedatt--filesystem_configurations--s3_files_access_point))
 - `session_storage` (Attributes) Configuration for session storage (see [below for nested schema](#nestedatt--filesystem_configurations--session_storage))
+
+<a id="nestedatt--filesystem_configurations--capacity_provider_volume"></a>
+### Nested Schema for `filesystem_configurations.capacity_provider_volume`
+
+Read-Only:
+
+- `mount_path` (String) Mount path for filesystem configuration
+- `volume_name` (String) Name of the capacity provider volume
+
 
 <a id="nestedatt--filesystem_configurations--efs_access_point"></a>
 ### Nested Schema for `filesystem_configurations.efs_access_point`
@@ -151,6 +263,18 @@ Read-Only:
 
 - `access_point_arn` (String) ARN of the EFS access point
 - `mount_path` (String) Mount path for filesystem configuration
+
+
+<a id="nestedatt--filesystem_configurations--s3_bucket_mount"></a>
+### Nested Schema for `filesystem_configurations.s3_bucket_mount`
+
+Read-Only:
+
+- `bucket` (String) Name of the S3 bucket to mount
+- `mount_path` (String) Mount path for filesystem configuration
+- `prefix` (String) S3 key prefix to mount. A trailing / is added if missing. May contain the {runtimeSessionId} placeholder, which is replaced with the session ID; that session ID must be 33-256 letters, digits, - or _, starting with a letter or digit. If omitted, the whole bucket is mounted
+- `s3_bucket_owner` (String) AWS account ID of the expected bucket owner. Defaults to the runtime's account
+- `s3_bucket_region` (String) Region of the S3 bucket. Defaults to the runtime's region
 
 
 <a id="nestedatt--filesystem_configurations--s3_files_access_point"></a>
@@ -168,6 +292,47 @@ Read-Only:
 Read-Only:
 
 - `mount_path` (String) Mount path for filesystem configuration
+
+
+
+<a id="nestedatt--hooks_configuration"></a>
+### Nested Schema for `hooks_configuration`
+
+Read-Only:
+
+- `build` (Attributes) Hooks that run while the platform builds a runtime version, before any session exists (see [below for nested schema](#nestedatt--hooks_configuration--build))
+
+<a id="nestedatt--hooks_configuration--build"></a>
+### Nested Schema for `hooks_configuration.build`
+
+Read-Only:
+
+- `warmup` (Attributes) A lifecycle hook and the action it runs (see [below for nested schema](#nestedatt--hooks_configuration--build--warmup))
+
+<a id="nestedatt--hooks_configuration--build--warmup"></a>
+### Nested Schema for `hooks_configuration.build.warmup`
+
+Read-Only:
+
+- `action` (Attributes) The action a lifecycle hook runs. HttpPost is the only action. (see [below for nested schema](#nestedatt--hooks_configuration--build--warmup--action))
+
+<a id="nestedatt--hooks_configuration--build--warmup--action"></a>
+### Nested Schema for `hooks_configuration.build.warmup.action`
+
+Read-Only:
+
+- `http_post` (Attributes) Sends an HTTP POST to the agent's container. Any 2xx response ends the hook; anything else fails it. The path and port must not be a route the platform already calls on the container, such as the protocol's invocation path or the default health check. (see [below for nested schema](#nestedatt--hooks_configuration--build--warmup--action--http_post))
+
+<a id="nestedatt--hooks_configuration--build--warmup--action--http_post"></a>
+### Nested Schema for `hooks_configuration.build.warmup.action.http_post`
+
+Read-Only:
+
+- `path` (String) Path the platform sends the POST to. Must start with a slash.
+- `port` (Number) Port in the agent's container the platform sends the POST to. Defaults to the runtime's server port.
+
+
+
 
 
 
@@ -204,6 +369,14 @@ Read-Only:
 Read-Only:
 
 - `request_header_allowlist` (Set of String) List of allowed HTTP headers for agent runtime requests
+
+
+<a id="nestedatt--resource_configurations"></a>
+### Nested Schema for `resource_configurations`
+
+Read-Only:
+
+- `minimum_memory_in_mi_b` (Number) The minimum amount of memory in MiB to allocate to the agent runtime
 
 
 <a id="nestedatt--workload_identity_details"></a>

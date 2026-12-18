@@ -10,6 +10,7 @@ import (
 	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -98,9 +99,6 @@ func computeNodeGroupResource(ctx context.Context) (resource.Resource, error) {
 		//	      "type": "string"
 		//	    }
 		//	  },
-		//	  "required": [
-		//	    "Version"
-		//	  ],
 		//	  "type": "object"
 		//	}
 		"custom_launch_template": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
@@ -117,11 +115,19 @@ func computeNodeGroupResource(ctx context.Context) (resource.Resource, error) {
 				// Property: Version
 				"version": schema.StringAttribute{ /*START ATTRIBUTE*/
 					Description: "The version of the EC2 launch template to use to provision instances.",
-					Required:    true,
+					Optional:    true,
+					Computed:    true,
+					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+						stringplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
 			}, /*END SCHEMA*/
 			Description: "An Amazon EC2 launch template AWS PCS uses to launch compute nodes.",
-			Required:    true,
+			Optional:    true,
+			Computed:    true,
+			PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+				objectplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
 		// Property: ErrorInfo
 		// CloudFormation resource type schema:
@@ -237,6 +243,31 @@ func computeNodeGroupResource(ctx context.Context) (resource.Resource, error) {
 				listplanmodifier.RequiresReplace(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
+		// Property: LaunchTemplateMode
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "How AWS PCS gets the launch template for the compute node group. CUSTOM uses CustomLaunchTemplate. MANAGED has AWS PCS generate and manage the launch template from the instance settings; omit CustomLaunchTemplate. Defaults to CUSTOM on create.",
+		//	  "enum": [
+		//	    "CUSTOM",
+		//	    "MANAGED"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"launch_template_mode": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "How AWS PCS gets the launch template for the compute node group. CUSTOM uses CustomLaunchTemplate. MANAGED has AWS PCS generate and manage the launch template from the instance settings; omit CustomLaunchTemplate. Defaults to CUSTOM on create.",
+			Optional:    true,
+			Computed:    true,
+			Validators: []validator.String{ /*START VALIDATORS*/
+				stringvalidator.OneOf(
+					"CUSTOM",
+					"MANAGED",
+				),
+			}, /*END VALIDATORS*/
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
 		// Property: Name
 		// CloudFormation resource type schema:
 		//
@@ -251,6 +282,495 @@ func computeNodeGroupResource(ctx context.Context) (resource.Resource, error) {
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
 				stringplanmodifier.RequiresReplaceIfConfigured(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
+		// Property: NodeLifecycleActions
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "additionalProperties": false,
+		//	  "description": "Custom scripts that run at defined points in a compute node's lifecycle.",
+		//	  "properties": {
+		//	    "ScriptCachingPolicy": {
+		//	      "description": "Controls whether lifecycle scripts are downloaded once at first boot (CACHE_ONCE) or re-downloaded on every reboot (REFRESH_ON_REBOOT). Defaults to CACHE_ONCE.",
+		//	      "enum": [
+		//	        "CACHE_ONCE",
+		//	        "REFRESH_ON_REBOOT"
+		//	      ],
+		//	      "type": "string"
+		//	    },
+		//	    "Stages": {
+		//	      "additionalProperties": false,
+		//	      "description": "The ordered scripts to run at each compute node lifecycle stage.",
+		//	      "properties": {
+		//	        "NodeBootstrapped": {
+		//	          "description": "Scripts to run after the node is bootstrapped, once the PCS configuration phase completes and before slurmd starts.",
+		//	          "insertionOrder": true,
+		//	          "items": {
+		//	            "additionalProperties": false,
+		//	            "description": "A single lifecycle script with its source, arguments, and error behavior.",
+		//	            "properties": {
+		//	              "Arguments": {
+		//	                "description": "An ordered list of arguments passed to the script.",
+		//	                "insertionOrder": true,
+		//	                "items": {
+		//	                  "maxLength": 256,
+		//	                  "type": "string"
+		//	                },
+		//	                "maxItems": 20,
+		//	                "type": "array"
+		//	              },
+		//	              "ExecutionPolicy": {
+		//	                "description": "Whether the script runs only on the node's first boot (FIRST_BOOT_ONLY) or on every boot including reboots (EVERY_BOOT). Defaults to FIRST_BOOT_ONLY.",
+		//	                "enum": [
+		//	                  "FIRST_BOOT_ONLY",
+		//	                  "EVERY_BOOT"
+		//	                ],
+		//	                "type": "string"
+		//	              },
+		//	              "Name": {
+		//	                "description": "A human-readable name that identifies the script.",
+		//	                "maxLength": 64,
+		//	                "minLength": 1,
+		//	                "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]*$",
+		//	                "type": "string"
+		//	              },
+		//	              "OnError": {
+		//	                "description": "The behavior when the script exits with an error. Defaults to TERMINATE.",
+		//	                "enum": [
+		//	                  "TERMINATE",
+		//	                  "STOP_SEQUENCE",
+		//	                  "CONTINUE"
+		//	                ],
+		//	                "type": "string"
+		//	              },
+		//	              "ScriptSource": {
+		//	                "additionalProperties": false,
+		//	                "description": "The external location of a lifecycle script.",
+		//	                "properties": {
+		//	                  "Checksum": {
+		//	                    "description": "A 64-character hexadecimal SHA-256 digest used to verify script integrity.",
+		//	                    "maxLength": 64,
+		//	                    "minLength": 64,
+		//	                    "pattern": "^[a-fA-F0-9]{64}$",
+		//	                    "type": "string"
+		//	                  },
+		//	                  "S3VersionId": {
+		//	                    "description": "The S3 object version ID of the script, when stored in a versioned bucket.",
+		//	                    "maxLength": 1024,
+		//	                    "type": "string"
+		//	                  },
+		//	                  "ScriptLocation": {
+		//	                    "description": "The S3 URI or HTTPS URL where the script is stored.",
+		//	                    "maxLength": 1024,
+		//	                    "minLength": 1,
+		//	                    "pattern": "^(s3://[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]/.+|https://.+)$",
+		//	                    "type": "string"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "ScriptLocation"
+		//	                ],
+		//	                "type": "object"
+		//	              }
+		//	            },
+		//	            "required": [
+		//	              "Name",
+		//	              "ScriptSource"
+		//	            ],
+		//	            "type": "object"
+		//	          },
+		//	          "maxItems": 20,
+		//	          "minItems": 1,
+		//	          "type": "array"
+		//	        },
+		//	        "NodeReady": {
+		//	          "description": "Scripts to execute when the node becomes ready (every boot).",
+		//	          "insertionOrder": true,
+		//	          "items": {
+		//	            "additionalProperties": false,
+		//	            "description": "A single lifecycle script with its source, arguments, and error behavior.",
+		//	            "properties": {
+		//	              "Arguments": {
+		//	                "description": "An ordered list of arguments passed to the script.",
+		//	                "insertionOrder": true,
+		//	                "items": {
+		//	                  "maxLength": 256,
+		//	                  "type": "string"
+		//	                },
+		//	                "maxItems": 20,
+		//	                "type": "array"
+		//	              },
+		//	              "ExecutionPolicy": {
+		//	                "description": "Whether the script runs only on the node's first boot (FIRST_BOOT_ONLY) or on every boot including reboots (EVERY_BOOT). Defaults to FIRST_BOOT_ONLY.",
+		//	                "enum": [
+		//	                  "FIRST_BOOT_ONLY",
+		//	                  "EVERY_BOOT"
+		//	                ],
+		//	                "type": "string"
+		//	              },
+		//	              "Name": {
+		//	                "description": "A human-readable name that identifies the script.",
+		//	                "maxLength": 64,
+		//	                "minLength": 1,
+		//	                "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]*$",
+		//	                "type": "string"
+		//	              },
+		//	              "OnError": {
+		//	                "description": "The behavior when the script exits with an error. Defaults to TERMINATE.",
+		//	                "enum": [
+		//	                  "TERMINATE",
+		//	                  "STOP_SEQUENCE",
+		//	                  "CONTINUE"
+		//	                ],
+		//	                "type": "string"
+		//	              },
+		//	              "ScriptSource": {
+		//	                "additionalProperties": false,
+		//	                "description": "The external location of a lifecycle script.",
+		//	                "properties": {
+		//	                  "Checksum": {
+		//	                    "description": "A 64-character hexadecimal SHA-256 digest used to verify script integrity.",
+		//	                    "maxLength": 64,
+		//	                    "minLength": 64,
+		//	                    "pattern": "^[a-fA-F0-9]{64}$",
+		//	                    "type": "string"
+		//	                  },
+		//	                  "S3VersionId": {
+		//	                    "description": "The S3 object version ID of the script, when stored in a versioned bucket.",
+		//	                    "maxLength": 1024,
+		//	                    "type": "string"
+		//	                  },
+		//	                  "ScriptLocation": {
+		//	                    "description": "The S3 URI or HTTPS URL where the script is stored.",
+		//	                    "maxLength": 1024,
+		//	                    "minLength": 1,
+		//	                    "pattern": "^(s3://[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]/.+|https://.+)$",
+		//	                    "type": "string"
+		//	                  }
+		//	                },
+		//	                "required": [
+		//	                  "ScriptLocation"
+		//	                ],
+		//	                "type": "object"
+		//	              }
+		//	            },
+		//	            "required": [
+		//	              "Name",
+		//	              "ScriptSource"
+		//	            ],
+		//	            "type": "object"
+		//	          },
+		//	          "maxItems": 20,
+		//	          "minItems": 1,
+		//	          "type": "array"
+		//	        }
+		//	      },
+		//	      "type": "object"
+		//	    }
+		//	  },
+		//	  "required": [
+		//	    "Stages"
+		//	  ],
+		//	  "type": "object"
+		//	}
+		"node_lifecycle_actions": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: ScriptCachingPolicy
+				"script_caching_policy": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Description: "Controls whether lifecycle scripts are downloaded once at first boot (CACHE_ONCE) or re-downloaded on every reboot (REFRESH_ON_REBOOT). Defaults to CACHE_ONCE.",
+					Optional:    true,
+					Computed:    true,
+					Validators: []validator.String{ /*START VALIDATORS*/
+						stringvalidator.OneOf(
+							"CACHE_ONCE",
+							"REFRESH_ON_REBOOT",
+						),
+					}, /*END VALIDATORS*/
+					PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+						stringplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+				// Property: Stages
+				"stages": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+						// Property: NodeBootstrapped
+						"node_bootstrapped": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+							NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: Arguments
+									"arguments": schema.ListAttribute{ /*START ATTRIBUTE*/
+										ElementType: types.StringType,
+										Description: "An ordered list of arguments passed to the script.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.List{ /*START VALIDATORS*/
+											listvalidator.SizeAtMost(20),
+											listvalidator.ValueStringsAre(
+												stringvalidator.UTF8LengthAtMost(256),
+											),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+											listplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+									// Property: ExecutionPolicy
+									"execution_policy": schema.StringAttribute{ /*START ATTRIBUTE*/
+										Description: "Whether the script runs only on the node's first boot (FIRST_BOOT_ONLY) or on every boot including reboots (EVERY_BOOT). Defaults to FIRST_BOOT_ONLY.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.String{ /*START VALIDATORS*/
+											stringvalidator.OneOf(
+												"FIRST_BOOT_ONLY",
+												"EVERY_BOOT",
+											),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+											stringplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+									// Property: Name
+									"name": schema.StringAttribute{ /*START ATTRIBUTE*/
+										Description: "A human-readable name that identifies the script.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.String{ /*START VALIDATORS*/
+											stringvalidator.UTF8LengthBetween(1, 64),
+											stringvalidator.RegexMatches(regexp.MustCompile("^[A-Za-z0-9][A-Za-z0-9 _-]*$"), ""),
+											fwvalidators.NotNullString(),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+											stringplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+									// Property: OnError
+									"on_error": schema.StringAttribute{ /*START ATTRIBUTE*/
+										Description: "The behavior when the script exits with an error. Defaults to TERMINATE.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.String{ /*START VALIDATORS*/
+											stringvalidator.OneOf(
+												"TERMINATE",
+												"STOP_SEQUENCE",
+												"CONTINUE",
+											),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+											stringplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+									// Property: ScriptSource
+									"script_source": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: Checksum
+											"checksum": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Description: "A 64-character hexadecimal SHA-256 digest used to verify script integrity.",
+												Optional:    true,
+												Computed:    true,
+												Validators: []validator.String{ /*START VALIDATORS*/
+													stringvalidator.UTF8LengthBetween(64, 64),
+													stringvalidator.RegexMatches(regexp.MustCompile("^[a-fA-F0-9]{64}$"), ""),
+												}, /*END VALIDATORS*/
+												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+													stringplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+											// Property: S3VersionId
+											"s3_version_id": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Description: "The S3 object version ID of the script, when stored in a versioned bucket.",
+												Optional:    true,
+												Computed:    true,
+												Validators: []validator.String{ /*START VALIDATORS*/
+													stringvalidator.UTF8LengthAtMost(1024),
+												}, /*END VALIDATORS*/
+												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+													stringplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+											// Property: ScriptLocation
+											"script_location": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Description: "The S3 URI or HTTPS URL where the script is stored.",
+												Optional:    true,
+												Computed:    true,
+												Validators: []validator.String{ /*START VALIDATORS*/
+													stringvalidator.UTF8LengthBetween(1, 1024),
+													stringvalidator.RegexMatches(regexp.MustCompile("^(s3://[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]/.+|https://.+)$"), ""),
+													fwvalidators.NotNullString(),
+												}, /*END VALIDATORS*/
+												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+													stringplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+										Description: "The external location of a lifecycle script.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.Object{ /*START VALIDATORS*/
+											fwvalidators.NotNullObject(),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+											objectplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+							}, /*END NESTED OBJECT*/
+							Description: "Scripts to run after the node is bootstrapped, once the PCS configuration phase completes and before slurmd starts.",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.List{ /*START VALIDATORS*/
+								listvalidator.SizeBetween(1, 20),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+								listplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: NodeReady
+						"node_ready": schema.ListNestedAttribute{ /*START ATTRIBUTE*/
+							NestedObject: schema.NestedAttributeObject{ /*START NESTED OBJECT*/
+								Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+									// Property: Arguments
+									"arguments": schema.ListAttribute{ /*START ATTRIBUTE*/
+										ElementType: types.StringType,
+										Description: "An ordered list of arguments passed to the script.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.List{ /*START VALIDATORS*/
+											listvalidator.SizeAtMost(20),
+											listvalidator.ValueStringsAre(
+												stringvalidator.UTF8LengthAtMost(256),
+											),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+											listplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+									// Property: ExecutionPolicy
+									"execution_policy": schema.StringAttribute{ /*START ATTRIBUTE*/
+										Description: "Whether the script runs only on the node's first boot (FIRST_BOOT_ONLY) or on every boot including reboots (EVERY_BOOT). Defaults to FIRST_BOOT_ONLY.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.String{ /*START VALIDATORS*/
+											stringvalidator.OneOf(
+												"FIRST_BOOT_ONLY",
+												"EVERY_BOOT",
+											),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+											stringplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+									// Property: Name
+									"name": schema.StringAttribute{ /*START ATTRIBUTE*/
+										Description: "A human-readable name that identifies the script.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.String{ /*START VALIDATORS*/
+											stringvalidator.UTF8LengthBetween(1, 64),
+											stringvalidator.RegexMatches(regexp.MustCompile("^[A-Za-z0-9][A-Za-z0-9 _-]*$"), ""),
+											fwvalidators.NotNullString(),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+											stringplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+									// Property: OnError
+									"on_error": schema.StringAttribute{ /*START ATTRIBUTE*/
+										Description: "The behavior when the script exits with an error. Defaults to TERMINATE.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.String{ /*START VALIDATORS*/
+											stringvalidator.OneOf(
+												"TERMINATE",
+												"STOP_SEQUENCE",
+												"CONTINUE",
+											),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+											stringplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+									// Property: ScriptSource
+									"script_source": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+										Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+											// Property: Checksum
+											"checksum": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Description: "A 64-character hexadecimal SHA-256 digest used to verify script integrity.",
+												Optional:    true,
+												Computed:    true,
+												Validators: []validator.String{ /*START VALIDATORS*/
+													stringvalidator.UTF8LengthBetween(64, 64),
+													stringvalidator.RegexMatches(regexp.MustCompile("^[a-fA-F0-9]{64}$"), ""),
+												}, /*END VALIDATORS*/
+												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+													stringplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+											// Property: S3VersionId
+											"s3_version_id": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Description: "The S3 object version ID of the script, when stored in a versioned bucket.",
+												Optional:    true,
+												Computed:    true,
+												Validators: []validator.String{ /*START VALIDATORS*/
+													stringvalidator.UTF8LengthAtMost(1024),
+												}, /*END VALIDATORS*/
+												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+													stringplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+											// Property: ScriptLocation
+											"script_location": schema.StringAttribute{ /*START ATTRIBUTE*/
+												Description: "The S3 URI or HTTPS URL where the script is stored.",
+												Optional:    true,
+												Computed:    true,
+												Validators: []validator.String{ /*START VALIDATORS*/
+													stringvalidator.UTF8LengthBetween(1, 1024),
+													stringvalidator.RegexMatches(regexp.MustCompile("^(s3://[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]/.+|https://.+)$"), ""),
+													fwvalidators.NotNullString(),
+												}, /*END VALIDATORS*/
+												PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+													stringplanmodifier.UseStateForUnknown(),
+												}, /*END PLAN MODIFIERS*/
+											}, /*END ATTRIBUTE*/
+										}, /*END SCHEMA*/
+										Description: "The external location of a lifecycle script.",
+										Optional:    true,
+										Computed:    true,
+										Validators: []validator.Object{ /*START VALIDATORS*/
+											fwvalidators.NotNullObject(),
+										}, /*END VALIDATORS*/
+										PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+											objectplanmodifier.UseStateForUnknown(),
+										}, /*END PLAN MODIFIERS*/
+									}, /*END ATTRIBUTE*/
+								}, /*END SCHEMA*/
+							}, /*END NESTED OBJECT*/
+							Description: "Scripts to execute when the node becomes ready (every boot).",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.List{ /*START VALIDATORS*/
+								listvalidator.SizeBetween(1, 20),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+								listplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+					}, /*END SCHEMA*/
+					Description: "The ordered scripts to run at each compute node lifecycle stage.",
+					Optional:    true,
+					Computed:    true,
+					Validators: []validator.Object{ /*START VALIDATORS*/
+						fwvalidators.NotNullObject(),
+					}, /*END VALIDATORS*/
+					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+						objectplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
+			}, /*END SCHEMA*/
+			Description: "Custom scripts that run at defined points in a compute node's lifecycle.",
+			Optional:    true,
+			Computed:    true,
+			PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+				objectplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
 		// Property: PurchaseOption
@@ -328,6 +848,28 @@ func computeNodeGroupResource(ctx context.Context) (resource.Resource, error) {
 			Description: "Specifies the boundaries of the compute node group auto scaling.",
 			Required:    true,
 		}, /*END ATTRIBUTE*/
+		// Property: SecurityGroupIds
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The IDs of the EC2 security groups configured directly on the compute node group. These replace the security groups from the custom launch template. A request cannot specify this property with a launch template that defines NetworkInterfaces. When not provided and a custom launch template is present, AWS PCS uses the security groups from the launch template.",
+		//	  "insertionOrder": false,
+		//	  "items": {
+		//	    "description": "An EC2 security group ID.",
+		//	    "type": "string"
+		//	  },
+		//	  "type": "array"
+		//	}
+		"security_group_ids": schema.ListAttribute{ /*START ATTRIBUTE*/
+			ElementType: types.StringType,
+			Description: "The IDs of the EC2 security groups configured directly on the compute node group. These replace the security groups from the custom launch template. A request cannot specify this property with a launch template that defines NetworkInterfaces. When not provided and a custom launch template is present, AWS PCS uses the security groups from the launch template.",
+			Optional:    true,
+			Computed:    true,
+			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+				generic.Multiset(),
+				listplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
 		// Property: SlurmConfiguration
 		// CloudFormation resource type schema:
 		//
@@ -335,6 +877,21 @@ func computeNodeGroupResource(ctx context.Context) (resource.Resource, error) {
 		//	  "additionalProperties": false,
 		//	  "description": "Additional options related to the Slurm scheduler.",
 		//	  "properties": {
+		//	    "GresCustomSettings": {
+		//	      "description": "Additional Slurm gres.conf records for the compute node group. Each item is a map of gres.conf attribute names to values describing one gres.conf record (for example a GPU topology, MIG, MPS, or custom GRES entry). AWS PCS adds the NodeName= prefix and merges these records with the GPU record it derives from the instance type.",
+		//	      "insertionOrder": true,
+		//	      "items": {
+		//	        "additionalProperties": false,
+		//	        "description": "A single Slurm gres.conf record, expressed as a map of gres.conf attribute names to their values (for example, {\"Name\": \"gpu\", \"Type\": \"a100\", \"File\": \"/dev/nvidia[0-7]\"} or {\"AutoDetect\": \"nvml\"}). AWS PCS adds the NodeName= prefix for the compute node group.",
+		//	        "patternProperties": {
+		//	          "": {
+		//	            "type": "string"
+		//	          }
+		//	        },
+		//	        "type": "object"
+		//	      },
+		//	      "type": "array"
+		//	    },
 		//	    "ScaleDownIdleTimeInSeconds": {
 		//	      "description": "The time before an idle node is scaled down.",
 		//	      "maximum": 10000000,
@@ -370,6 +927,16 @@ func computeNodeGroupResource(ctx context.Context) (resource.Resource, error) {
 		//	}
 		"slurm_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+				// Property: GresCustomSettings
+				"gres_custom_settings": schema.ListAttribute{ /*START ATTRIBUTE*/
+					ElementType: types.MapType{ElemType: types.StringType},
+					Description: "Additional Slurm gres.conf records for the compute node group. Each item is a map of gres.conf attribute names to values describing one gres.conf record (for example a GPU topology, MIG, MPS, or custom GRES entry). AWS PCS adds the NodeName= prefix and merges these records with the GPU record it derives from the instance type.",
+					Optional:    true,
+					Computed:    true,
+					PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+						listplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
+				}, /*END ATTRIBUTE*/
 				// Property: ScaleDownIdleTimeInSeconds
 				"scale_down_idle_time_in_seconds": schema.Int64Attribute{ /*START ATTRIBUTE*/
 					Description: "The time before an idle node is scaled down.",
@@ -473,6 +1040,21 @@ func computeNodeGroupResource(ctx context.Context) (resource.Resource, error) {
 				objectplanmodifier.UseStateForUnknown(),
 			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
+		// Property: SshKeyName
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The name of the EC2 key pair configured directly on the compute node group. The key pair must exist in the caller's account and Region and overrides the key pair from the custom launch template. When not provided and a custom launch template is present, AWS PCS uses the key pair from the launch template.",
+		//	  "type": "string"
+		//	}
+		"ssh_key_name": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The name of the EC2 key pair configured directly on the compute node group. The key pair must exist in the caller's account and Region and overrides the key pair from the custom launch template. When not provided and a custom launch template is present, AWS PCS uses the key pair from the launch template.",
+			Optional:    true,
+			Computed:    true,
+			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+				stringplanmodifier.UseStateForUnknown(),
+			}, /*END PLAN MODIFIERS*/
+		}, /*END ATTRIBUTE*/
 		// Property: Status
 		// CloudFormation resource type schema:
 		//
@@ -501,7 +1083,7 @@ func computeNodeGroupResource(ctx context.Context) (resource.Resource, error) {
 		//
 		//	{
 		//	  "description": "The list of subnet IDs where instances are provisioned by the compute node group. The subnets must be in the same VPC as the cluster.",
-		//	  "insertionOrder": false,
+		//	  "insertionOrder": true,
 		//	  "items": {
 		//	    "description": "A VPC subnet ID.",
 		//	    "type": "string"
@@ -512,9 +1094,6 @@ func computeNodeGroupResource(ctx context.Context) (resource.Resource, error) {
 			ElementType: types.StringType,
 			Description: "The list of subnet IDs where instances are provisioned by the compute node group. The subnets must be in the same VPC as the cluster.",
 			Required:    true,
-			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
-				generic.Multiset(),
-			}, /*END PLAN MODIFIERS*/
 		}, /*END ATTRIBUTE*/
 		// Property: Tags
 		// CloudFormation resource type schema:
@@ -569,27 +1148,43 @@ func computeNodeGroupResource(ctx context.Context) (resource.Resource, error) {
 	opts = opts.WithAttributeNameMap(map[string]string{
 		"allocation_strategy":             "AllocationStrategy",
 		"ami_id":                          "AmiId",
+		"arguments":                       "Arguments",
 		"arn":                             "Arn",
+		"checksum":                        "Checksum",
 		"cluster_id":                      "ClusterId",
 		"code":                            "Code",
 		"compute_node_group_id":           "Id",
 		"custom_launch_template":          "CustomLaunchTemplate",
 		"error_info":                      "ErrorInfo",
+		"execution_policy":                "ExecutionPolicy",
+		"gres_custom_settings":            "GresCustomSettings",
 		"iam_instance_profile_arn":        "IamInstanceProfileArn",
 		"instance_configs":                "InstanceConfigs",
 		"instance_type":                   "InstanceType",
+		"launch_template_mode":            "LaunchTemplateMode",
 		"max_instance_count":              "MaxInstanceCount",
 		"message":                         "Message",
 		"min_instance_count":              "MinInstanceCount",
 		"name":                            "Name",
+		"node_bootstrapped":               "NodeBootstrapped",
+		"node_lifecycle_actions":          "NodeLifecycleActions",
+		"node_ready":                      "NodeReady",
+		"on_error":                        "OnError",
 		"parameter_name":                  "ParameterName",
 		"parameter_value":                 "ParameterValue",
 		"purchase_option":                 "PurchaseOption",
+		"s3_version_id":                   "S3VersionId",
 		"scale_down_idle_time_in_seconds": "ScaleDownIdleTimeInSeconds",
 		"scaling_configuration":           "ScalingConfiguration",
+		"script_caching_policy":           "ScriptCachingPolicy",
+		"script_location":                 "ScriptLocation",
+		"script_source":                   "ScriptSource",
+		"security_group_ids":              "SecurityGroupIds",
 		"slurm_configuration":             "SlurmConfiguration",
 		"slurm_custom_settings":           "SlurmCustomSettings",
 		"spot_options":                    "SpotOptions",
+		"ssh_key_name":                    "SshKeyName",
+		"stages":                          "Stages",
 		"status":                          "Status",
 		"subnet_ids":                      "SubnetIds",
 		"tags":                            "Tags",
@@ -597,9 +1192,9 @@ func computeNodeGroupResource(ctx context.Context) (resource.Resource, error) {
 		"version":                         "Version",
 	})
 
-	opts = opts.WithCreateTimeoutInMinutes(60).WithDeleteTimeoutInMinutes(60)
+	opts = opts.WithCreateTimeoutInMinutes(160).WithDeleteTimeoutInMinutes(160)
 
-	opts = opts.WithUpdateTimeoutInMinutes(60)
+	opts = opts.WithUpdateTimeoutInMinutes(160)
 
 	v, err := generic.NewResource(ctx, opts...)
 

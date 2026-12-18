@@ -127,7 +127,32 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 		//	    "CloudWatchLogs": {
 		//	      "additionalProperties": false,
 		//	      "description": "The configuration for reading agent traces from CloudWatch logs.",
+		//	      "oneOf": [
+		//	        {
+		//	          "required": [
+		//	            "LogGroupNames"
+		//	          ]
+		//	        },
+		//	        {
+		//	          "required": [
+		//	            "LogGroupNamePrefixes"
+		//	          ]
+		//	        }
+		//	      ],
 		//	      "properties": {
+		//	        "LogGroupNamePrefixes": {
+		//	          "description": "The list of CloudWatch log group name prefixes to monitor for agent traces. Mutually exclusive with LogGroupNames; specify exactly one of the two selectors.",
+		//	          "insertionOrder": false,
+		//	          "items": {
+		//	            "maxLength": 512,
+		//	            "minLength": 1,
+		//	            "pattern": "^[.\\-_/#A-Za-z0-9]+$",
+		//	            "type": "string"
+		//	          },
+		//	          "maxItems": 5,
+		//	          "minItems": 1,
+		//	          "type": "array"
+		//	        },
 		//	        "LogGroupNames": {
 		//	          "description": "The list of CloudWatch log group names to monitor for agent traces.",
 		//	          "insertionOrder": false,
@@ -137,7 +162,7 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 		//	            "pattern": "^[.\\-_/#A-Za-z0-9]+$",
 		//	            "type": "string"
 		//	          },
-		//	          "maxItems": 5,
+		//	          "maxItems": 10,
 		//	          "minItems": 1,
 		//	          "type": "array"
 		//	        },
@@ -156,7 +181,6 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 		//	        }
 		//	      },
 		//	      "required": [
-		//	        "LogGroupNames",
 		//	        "ServiceNames"
 		//	      ],
 		//	      "type": "object"
@@ -172,20 +196,40 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 				// Property: CloudWatchLogs
 				"cloudwatch_logs": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
-						// Property: LogGroupNames
-						"log_group_names": schema.ListAttribute{ /*START ATTRIBUTE*/
+						// Property: LogGroupNamePrefixes
+						"log_group_name_prefixes": schema.ListAttribute{ /*START ATTRIBUTE*/
 							ElementType: types.StringType,
-							Description: "The list of CloudWatch log group names to monitor for agent traces.",
-							Required:    true,
+							Description: "The list of CloudWatch log group name prefixes to monitor for agent traces. Mutually exclusive with LogGroupNames; specify exactly one of the two selectors.",
+							Optional:    true,
+							Computed:    true,
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 5),
 								listvalidator.ValueStringsAre(
-									stringvalidator.LengthBetween(1, 512),
+									stringvalidator.UTF8LengthBetween(1, 512),
 									stringvalidator.RegexMatches(regexp.MustCompile("^[.\\-_/#A-Za-z0-9]+$"), ""),
 								),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 								generic.Multiset(),
+								listplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: LogGroupNames
+						"log_group_names": schema.ListAttribute{ /*START ATTRIBUTE*/
+							ElementType: types.StringType,
+							Description: "The list of CloudWatch log group names to monitor for agent traces.",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.List{ /*START VALIDATORS*/
+								listvalidator.SizeBetween(1, 10),
+								listvalidator.ValueStringsAre(
+									stringvalidator.UTF8LengthBetween(1, 512),
+									stringvalidator.RegexMatches(regexp.MustCompile("^[.\\-_/#A-Za-z0-9]+$"), ""),
+								),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
+								generic.Multiset(),
+								listplanmodifier.UseStateForUnknown(),
 							}, /*END PLAN MODIFIERS*/
 						}, /*END ATTRIBUTE*/
 						// Property: ServiceNames
@@ -196,7 +240,7 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 							Validators: []validator.List{ /*START VALIDATORS*/
 								listvalidator.SizeBetween(1, 1),
 								listvalidator.ValueStringsAre(
-									stringvalidator.LengthBetween(1, 256),
+									stringvalidator.UTF8LengthBetween(1, 256),
 									stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9._-]+$"), ""),
 								),
 							}, /*END VALIDATORS*/
@@ -226,7 +270,7 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 200),
+				stringvalidator.UTF8LengthBetween(1, 200),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 				stringplanmodifier.UseStateForUnknown(),
@@ -246,7 +290,7 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 			Description: "The Amazon Resource Name (ARN) of the IAM role that grants permissions for evaluation.",
 			Required:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 2048),
+				stringvalidator.UTF8LengthBetween(1, 2048),
 				stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws(-[^:]+)?:iam::([0-9]{12})?:role/.+$"), ""),
 			}, /*END VALIDATORS*/
 		}, /*END ATTRIBUTE*/
@@ -261,8 +305,8 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 		//	    "description": "The reference to an evaluator used in online evaluation configurations.",
 		//	    "properties": {
 		//	      "EvaluatorId": {
-		//	        "description": "The unique identifier of the evaluator.",
-		//	        "pattern": "^(Builtin\\.[a-zA-Z0-9_-]+|[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9]{10})$",
+		//	        "description": "The ID of the evaluator: a built-in evaluator ID (Builtin.*), a managed third-party evaluator ID (ThirdParty.\u003cprovider\u003e.\u003cname\u003e), or a custom evaluator ID. For a custom evaluator in the same template, use Fn::GetAtt with EvaluatorId. Ref returns the evaluator ARN, which this property does not accept.",
+		//	        "pattern": "^(Builtin\\.[a-zA-Z0-9._-]+|ThirdParty\\.[a-zA-Z0-9_-]+\\.[a-zA-Z0-9_-]+|[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9]{10})$",
 		//	        "type": "string"
 		//	      }
 		//	    },
@@ -271,7 +315,7 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 		//	    ],
 		//	    "type": "object"
 		//	  },
-		//	  "maxItems": 10,
+		//	  "maxItems": 25,
 		//	  "minItems": 0,
 		//	  "type": "array"
 		//	}
@@ -280,11 +324,11 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 				Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
 					// Property: EvaluatorId
 					"evaluator_id": schema.StringAttribute{ /*START ATTRIBUTE*/
-						Description: "The unique identifier of the evaluator.",
+						Description: "The ID of the evaluator: a built-in evaluator ID (Builtin.*), a managed third-party evaluator ID (ThirdParty.<provider>.<name>), or a custom evaluator ID. For a custom evaluator in the same template, use Fn::GetAtt with EvaluatorId. Ref returns the evaluator ARN, which this property does not accept.",
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.RegexMatches(regexp.MustCompile("^(Builtin\\.[a-zA-Z0-9_-]+|[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9]{10})$"), ""),
+							stringvalidator.RegexMatches(regexp.MustCompile("^(Builtin\\.[a-zA-Z0-9._-]+|ThirdParty\\.[a-zA-Z0-9_-]+\\.[a-zA-Z0-9_-]+|[a-zA-Z][a-zA-Z0-9-_]{0,99}-[a-zA-Z0-9]{10})$"), ""),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -297,7 +341,7 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 			Optional:    true,
 			Computed:    true,
 			Validators: []validator.List{ /*START VALIDATORS*/
-				listvalidator.SizeBetween(0, 10),
+				listvalidator.SizeBetween(0, 25),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 				generic.Multiset(),
@@ -365,7 +409,7 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 256),
+							stringvalidator.UTF8LengthBetween(1, 256),
 							stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9._]+$"), ""),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
@@ -446,7 +490,25 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 		//	      "description": "The CloudWatch configuration for writing evaluation results.",
 		//	      "properties": {
 		//	        "LogGroupName": {
-		//	          "description": "The CloudWatch log group name for evaluation results.",
+		//	          "description": "The CloudWatch log group name for evaluation results. Omit to use the service-managed default log group.",
+		//	          "maxLength": 512,
+		//	          "minLength": 1,
+		//	          "pattern": "^[.\\-_/#A-Za-z0-9]+$",
+		//	          "type": "string"
+		//	        },
+		//	        "MetricsNamespace": {
+		//	          "description": "The CloudWatch metrics namespace for evaluation result metrics. Omit to use the service-managed default namespace.",
+		//	          "maxLength": 255,
+		//	          "minLength": 1,
+		//	          "pattern": "^[a-zA-Z0-9._#/:-]+$",
+		//	          "type": "string"
+		//	        },
+		//	        "ResultDestination": {
+		//	          "description": "Where evaluation results are written. DEDICATED_LOG_GROUP, the default when omitted, writes to a dedicated result log group. SOURCE_LOG_GROUP writes results back to the trace source log group; LogGroupName must not be specified with SOURCE_LOG_GROUP.",
+		//	          "enum": [
+		//	            "DEDICATED_LOG_GROUP",
+		//	            "SOURCE_LOG_GROUP"
+		//	          ],
 		//	          "type": "string"
 		//	        }
 		//	      },
@@ -462,15 +524,56 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 					Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
 						// Property: LogGroupName
 						"log_group_name": schema.StringAttribute{ /*START ATTRIBUTE*/
-							Description: "The CloudWatch log group name for evaluation results.",
+							Description: "The CloudWatch log group name for evaluation results. Omit to use the service-managed default log group.",
+							Optional:    true,
 							Computed:    true,
+							Validators: []validator.String{ /*START VALIDATORS*/
+								stringvalidator.UTF8LengthBetween(1, 512),
+								stringvalidator.RegexMatches(regexp.MustCompile("^[.\\-_/#A-Za-z0-9]+$"), ""),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+								stringplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: MetricsNamespace
+						"metrics_namespace": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "The CloudWatch metrics namespace for evaluation result metrics. Omit to use the service-managed default namespace.",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.String{ /*START VALIDATORS*/
+								stringvalidator.UTF8LengthBetween(1, 255),
+								stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9._#/:-]+$"), ""),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+								stringplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
+						}, /*END ATTRIBUTE*/
+						// Property: ResultDestination
+						"result_destination": schema.StringAttribute{ /*START ATTRIBUTE*/
+							Description: "Where evaluation results are written. DEDICATED_LOG_GROUP, the default when omitted, writes to a dedicated result log group. SOURCE_LOG_GROUP writes results back to the trace source log group; LogGroupName must not be specified with SOURCE_LOG_GROUP.",
+							Optional:    true,
+							Computed:    true,
+							Validators: []validator.String{ /*START VALIDATORS*/
+								stringvalidator.OneOf(
+									"DEDICATED_LOG_GROUP",
+									"SOURCE_LOG_GROUP",
+								),
+							}, /*END VALIDATORS*/
+							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+								stringplanmodifier.UseStateForUnknown(),
+							}, /*END PLAN MODIFIERS*/
 						}, /*END ATTRIBUTE*/
 					}, /*END SCHEMA*/
 					Description: "The CloudWatch configuration for writing evaluation results.",
+					Optional:    true,
 					Computed:    true,
+					PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+						objectplanmodifier.UseStateForUnknown(),
+					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
 			}, /*END SCHEMA*/
 			Description: "The configuration that specifies where evaluation results should be written.",
+			Optional:    true,
 			Computed:    true,
 			PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
 				objectplanmodifier.UseStateForUnknown(),
@@ -594,7 +697,7 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 								Optional:    true,
 								Computed:    true,
 								Validators: []validator.String{ /*START VALIDATORS*/
-									stringvalidator.LengthBetween(1, 256),
+									stringvalidator.UTF8LengthBetween(1, 256),
 									stringvalidator.RegexMatches(regexp.MustCompile("^[a-zA-Z0-9._-]+$"), ""),
 									fwvalidators.NotNullString(),
 								}, /*END VALIDATORS*/
@@ -651,7 +754,7 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 										Optional:    true,
 										Computed:    true,
 										Validators: []validator.String{ /*START VALIDATORS*/
-											stringvalidator.LengthBetween(1, 1024),
+											stringvalidator.UTF8LengthBetween(1, 1024),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 											stringplanmodifier.UseStateForUnknown(),
@@ -735,7 +838,8 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 		//	    "CREATE_FAILED",
 		//	    "UPDATING",
 		//	    "UPDATE_FAILED",
-		//	    "DELETING"
+		//	    "DELETING",
+		//	    "ERROR"
 		//	  ],
 		//	  "type": "string"
 		//	}
@@ -782,7 +886,7 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -794,7 +898,7 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 						Optional: true,
 						Computed: true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 256),
+							stringvalidator.UTF8LengthBetween(0, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -873,12 +977,15 @@ func onlineEvaluationConfigResource(ctx context.Context) (resource.Resource, err
 		"insights":                      "Insights",
 		"key":                           "Key",
 		"log_group_name":                "LogGroupName",
+		"log_group_name_prefixes":       "LogGroupNamePrefixes",
 		"log_group_names":               "LogGroupNames",
+		"metrics_namespace":             "MetricsNamespace",
 		"online_evaluation_config_arn":  "OnlineEvaluationConfigArn",
 		"online_evaluation_config_id":   "OnlineEvaluationConfigId",
 		"online_evaluation_config_name": "OnlineEvaluationConfigName",
 		"operator":                      "Operator",
 		"output_config":                 "OutputConfig",
+		"result_destination":            "ResultDestination",
 		"rule":                          "Rule",
 		"sampling_config":               "SamplingConfig",
 		"sampling_percentage":           "SamplingPercentage",

@@ -25,7 +25,13 @@
         "AWS::EKS::Cluster",
         "AWS::ElasticLoadBalancingV2::LoadBalancer",
         "AWS::EC2::Instance",
-        "AWS::SecurityHub::Hub"
+        "AWS::SecurityHub::Hub",
+        "AWS::SecurityHub::HubV2",
+        "AWS::S3::Bucket",
+        "AWS::MSK::Cluster",
+        "AWS::CloudFront::Distribution",
+        "AWS::CloudWatch::OTelEnrichment",
+        "AWS::XRay::TransactionSearchConfig"
       ]
     },
     "TelemetryType": {
@@ -33,7 +39,9 @@
       "type": "string",
       "enum": [
         "Logs",
-        "Metrics"
+        "Traces",
+        "Metrics",
+        "Insights"
       ]
     },
     "Scope": {
@@ -63,6 +71,13 @@
     "RetentionInDays": {
       "description": "Number of days to retain the telemetry data in the specified destination",
       "type": "integer"
+    },
+    "KmsKeyArn": {
+      "description": "The Amazon Resource Name (ARN) of the customer-managed AWS KMS key used to encrypt the destination log groups specified in the Telemetry Rule.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^arn:aws[a-zA-Z-]*:kms:[a-z0-9-]+:\\d{12}:key/(mrk-)?[a-f0-9-]+$"
     },
     "VPCFlowLogParameters": {
       "description": "Telemetry parameters for VPC Flow logs",
@@ -159,6 +174,23 @@
         }
       }
     },
+    "MskMonitoringParameters": {
+      "description": "Configuration parameters for Amazon MSK cluster monitoring.",
+      "type": "object",
+      "properties": {
+        "EnhancedMonitoring": {
+          "description": "The level of enhanced monitoring for the MSK cluster.",
+          "type": "string",
+          "enum": [
+            "DEFAULT",
+            "PER_BROKER",
+            "PER_TOPIC_PER_BROKER",
+            "PER_TOPIC_PER_PARTITION"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "TelemetryDestinationConfiguration": {
       "description": "The destination configuration for telemetry data",
       "type": "object",
@@ -172,6 +204,9 @@
         "RetentionInDays": {
           "$ref": "#/definitions/RetentionInDays"
         },
+        "KmsKeyArn": {
+          "$ref": "#/definitions/KmsKeyArn"
+        },
         "VPCFlowLogParameters": {
           "$ref": "#/definitions/VPCFlowLogParameters"
         },
@@ -183,6 +218,9 @@
         },
         "WAFLoggingParameters": {
           "$ref": "#/definitions/WAFLoggingParameters"
+        },
+        "MskMonitoringParameters": {
+          "$ref": "#/definitions/MskMonitoringParameters"
         },
         "LogDeliveryParameters": {
           "description": "Parameters for log delivery configuration",
@@ -197,7 +235,13 @@
               "items": {
                 "type": "string",
                 "enum": [
-                  "SECURITY_FINDING_LOGS"
+                  "SECURITY_FINDING_LOGS",
+                  "S3_SERVER_ACCESS_LOGS",
+                  "ACCESS_LOGS",
+                  "CONNECTION_LOGS",
+                  "ALB_ACCESS_LOGS",
+                  "ALB_CONNECTION_LOGS",
+                  "ALB_HEALTH_CHECK_LOGS"
                 ]
               }
             }
@@ -592,6 +636,9 @@
     "/properties/RuleName",
     "/properties/Rule/AllRegions"
   ],
+  "writeOnlyProperties": [
+    "/properties/Rule/Regions"
+  ],
   "readOnlyProperties": [
     "/properties/RuleArn",
     "/properties/RegionStatuses"
@@ -608,7 +655,8 @@
         "observabilityadmin:ListTagsForResource",
         "observabilityadmin:GetTelemetryEvaluationStatusForOrganization",
         "organizations:ListDelegatedAdministrators",
-        "iam:CreateServiceLinkedRole"
+        "iam:CreateServiceLinkedRole",
+        "kms:DescribeKey"
       ]
     },
     "read": {
@@ -627,12 +675,14 @@
         "observabilityadmin:UntagResource",
         "observabilityadmin:ListTagsForResource",
         "observabilityadmin:GetTelemetryEvaluationStatusForOrganization",
-        "organizations:ListDelegatedAdministrators"
+        "organizations:ListDelegatedAdministrators",
+        "kms:DescribeKey"
       ]
     },
     "delete": {
       "permissions": [
         "observabilityadmin:DeleteTelemetryRuleForOrganization",
+        "observabilityadmin:GetTelemetryRuleForOrganization",
         "observabilityadmin:GetTelemetryEvaluationStatusForOrganization",
         "organizations:ListDelegatedAdministrators"
       ]

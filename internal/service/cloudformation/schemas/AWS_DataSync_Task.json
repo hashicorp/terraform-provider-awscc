@@ -402,6 +402,14 @@
             "PRESERVE",
             "NONE"
           ]
+        },
+        "ObjectMetadata": {
+          "description": "A value that determines whether source object metadata should be copied to the destination. PRESERVE copies metadata; NONE copies only file-mtime.",
+          "type": "string",
+          "enum": [
+            "PRESERVE",
+            "NONE"
+          ]
         }
       }
     },

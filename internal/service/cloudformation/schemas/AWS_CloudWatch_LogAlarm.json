@@ -16,6 +16,57 @@
     ]
   },
   "definitions": {
+    "ActionConfiguration": {
+      "description": "Configuration that applies to the notifications this alarm sends when it performs its actions.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "AlarmTagsPropagation": {
+          "description": "Whether the alarm's tags are included in its action notifications and state-change events.",
+          "$ref": "#/definitions/AlarmTagsPropagation"
+        }
+      }
+    },
+    "AlarmTagsPropagation": {
+      "description": "Controls whether the alarm's tags are included in its action notifications and state-change events, and which tag keys are included. Specify IncludedTagKeys or ExcludedTagKeys, but not both. Omit both to include every tag.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Enabled": {
+          "description": "Whether the alarm's tags are included in its action notifications and state-change events.",
+          "type": "boolean"
+        },
+        "IncludedTagKeys": {
+          "description": "The only tag keys to include. Cannot be specified together with ExcludedTagKeys.",
+          "type": "array",
+          "insertionOrder": false,
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "ExcludedTagKeys": {
+          "description": "The tag keys to leave out. Cannot be specified together with IncludedTagKeys.",
+          "type": "array",
+          "insertionOrder": false,
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      },
+      "required": [
+        "Enabled"
+      ]
+    },
     "Tag": {
       "description": "Metadata that you can assign to a log alarm. Tags can help you organize and categorize your resources.",
       "type": "object",
@@ -30,7 +81,7 @@
         "Value": {
           "description": "The value for the specified tag key.",
           "type": "string",
-          "minLength": 1,
+          "minLength": 0,
           "maxLength": 256
         }
       },
@@ -113,6 +164,23 @@
         "ScheduledQueryRoleARN",
         "ScheduleConfiguration"
       ]
+    },
+    "WarmUpConfiguration": {
+      "description": "The warm-up configuration for an alarm. A warm-up period delays alarm evaluation after you create or update the alarm. This reduces alarm noise from missing data while a new resource or service starts up. During the warm-up period, the alarm stays in INSUFFICIENT_DATA and doesn't perform alarm actions.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "WarmUpPeriodDurationInMinutes": {
+          "description": "The length of the warm-up period, in minutes. For this duration after you create or update the alarm, the alarm stays in INSUFFICIENT_DATA and doesn't perform alarm actions. Valid values range from 1 to 2,880 minutes (2 days). You can change this value while the alarm is still in its warm-up period. Changes have no effect after the warm-up period ends.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2880
+        },
+        "OnlyStartEvaluatingAfterWarmUpPeriodEnds": {
+          "description": "Specifies whether the alarm waits for the full warm-up period before it starts evaluating. If true, the alarm waits the entire WarmUpPeriodDurationInMinutes before it starts evaluating, even if metric data arrives earlier. If false, the alarm ends the warm-up period early and starts evaluating as soon as it has enough metric data to fill its evaluation window. This is the default behavior.",
+          "type": "boolean"
+        }
+      }
     }
   },
   "properties": {
@@ -179,6 +247,10 @@
       "description": "The scheduled query configuration for the log alarm.",
       "$ref": "#/definitions/ScheduledQueryConfiguration"
     },
+    "WarmUpConfiguration": {
+      "description": "The warm-up configuration for the alarm. During the warm-up period, the alarm stays in INSUFFICIENT_DATA and doesn't perform alarm actions. For more information, see Alarm warm-up periods in the Amazon CloudWatch User Guide.",
+      "$ref": "#/definitions/WarmUpConfiguration"
+    },
     "ActionLogLineCount": {
       "description": "The number of log lines to include in alarm notifications. Valid values are 0 to 50.",
       "type": "integer",
@@ -198,6 +270,10 @@
       "items": {
         "$ref": "#/definitions/Tag"
       }
+    },
+    "ActionConfiguration": {
+      "description": "Configuration that applies to the notifications this alarm sends when it performs its actions.",
+      "$ref": "#/definitions/ActionConfiguration"
     },
     "Arn": {
       "description": "The ARN of the log alarm.",
@@ -226,6 +302,7 @@
         "cloudwatch:PutLogAlarm",
         "cloudwatch:DescribeAlarms",
         "cloudwatch:TagResource",
+        "cloudwatch:ListTagsForResource",
         "logs:GetScheduledQuery",
         "logs:CreateScheduledQuery",
         "logs:UpdateScheduledQuery",
@@ -241,6 +318,7 @@
         "cloudwatch:DescribeAlarms",
         "cloudwatch:TagResource",
         "cloudwatch:UntagResource",
+        "cloudwatch:ListTagsForResource",
         "logs:GetScheduledQuery",
         "logs:CreateScheduledQuery",
         "logs:UpdateScheduledQuery",

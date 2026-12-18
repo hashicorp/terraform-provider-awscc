@@ -122,15 +122,6 @@ func spotFleetResource(ctx context.Context) (resource.Resource, error) {
 		//	                      "type": "integer"
 		//	                    },
 		//	                    "VolumeType": {
-		//	                      "enum": [
-		//	                        "gp2",
-		//	                        "gp3",
-		//	                        "io1",
-		//	                        "io2",
-		//	                        "sc1",
-		//	                        "st1",
-		//	                        "standard"
-		//	                      ],
 		//	                      "type": "string"
 		//	                    }
 		//	                  },
@@ -1399,17 +1390,6 @@ func spotFleetResource(ctx context.Context) (resource.Resource, error) {
 												"volume_type": schema.StringAttribute{ /*START ATTRIBUTE*/
 													Optional: true,
 													Computed: true,
-													Validators: []validator.String{ /*START VALIDATORS*/
-														stringvalidator.OneOf(
-															"gp2",
-															"gp3",
-															"io1",
-															"io2",
-															"sc1",
-															"st1",
-															"standard",
-														),
-													}, /*END VALIDATORS*/
 													PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 														stringplanmodifier.UseStateForUnknown(),
 													}, /*END PLAN MODIFIERS*/
@@ -1621,7 +1601,7 @@ func spotFleetResource(ctx context.Context) (resource.Resource, error) {
 										Computed:    true,
 										Validators: []validator.List{ /*START VALIDATORS*/
 											listvalidator.ValueStringsAre(
-												stringvalidator.LengthBetween(1, 30),
+												stringvalidator.UTF8LengthBetween(1, 30),
 												stringvalidator.RegexMatches(regexp.MustCompile("[a-zA-Z0-9\\.\\*]+"), ""),
 											),
 										}, /*END VALIDATORS*/
@@ -1751,7 +1731,7 @@ func spotFleetResource(ctx context.Context) (resource.Resource, error) {
 										Computed:    true,
 										Validators: []validator.List{ /*START VALIDATORS*/
 											listvalidator.ValueStringsAre(
-												stringvalidator.LengthBetween(1, 30),
+												stringvalidator.UTF8LengthBetween(1, 30),
 												stringvalidator.RegexMatches(regexp.MustCompile("[a-zA-Z0-9\\.\\*]+"), ""),
 											),
 										}, /*END VALIDATORS*/
@@ -2460,7 +2440,7 @@ func spotFleetResource(ctx context.Context) (resource.Resource, error) {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.String{ /*START VALIDATORS*/
-											stringvalidator.LengthBetween(3, 128),
+											stringvalidator.UTF8LengthBetween(3, 128),
 											stringvalidator.RegexMatches(regexp.MustCompile("[a-zA-Z0-9\\(\\)\\.\\-/_]+"), ""),
 										}, /*END VALIDATORS*/
 										PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -2640,7 +2620,7 @@ func spotFleetResource(ctx context.Context) (resource.Resource, error) {
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
 														listvalidator.ValueStringsAre(
-															stringvalidator.LengthBetween(1, 30),
+															stringvalidator.UTF8LengthBetween(1, 30),
 															stringvalidator.RegexMatches(regexp.MustCompile("[a-zA-Z0-9\\.\\*]+"), ""),
 														),
 													}, /*END VALIDATORS*/
@@ -2770,7 +2750,7 @@ func spotFleetResource(ctx context.Context) (resource.Resource, error) {
 													Computed:    true,
 													Validators: []validator.List{ /*START VALIDATORS*/
 														listvalidator.ValueStringsAre(
-															stringvalidator.LengthBetween(1, 30),
+															stringvalidator.UTF8LengthBetween(1, 30),
 															stringvalidator.RegexMatches(regexp.MustCompile("[a-zA-Z0-9\\.\\*]+"), ""),
 														),
 													}, /*END VALIDATORS*/
@@ -3090,7 +3070,6 @@ func spotFleetResource(ctx context.Context) (resource.Resource, error) {
 					}, /*END VALIDATORS*/
 					PlanModifiers: []planmodifier.List{ /*START PLAN MODIFIERS*/
 						listplanmodifier.UseStateForUnknown(),
-						listplanmodifier.RequiresReplaceIfConfigured(),
 					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
 				// Property: LoadBalancersConfig
@@ -3202,7 +3181,6 @@ func spotFleetResource(ctx context.Context) (resource.Resource, error) {
 					Computed: true,
 					PlanModifiers: []planmodifier.Int64{ /*START PLAN MODIFIERS*/
 						int64planmodifier.UseStateForUnknown(),
-						int64planmodifier.RequiresReplaceIfConfigured(),
 					}, /*END PLAN MODIFIERS*/
 				}, /*END ATTRIBUTE*/
 				// Property: ReplaceUnhealthyInstances

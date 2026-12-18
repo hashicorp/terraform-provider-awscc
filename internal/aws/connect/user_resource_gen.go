@@ -758,11 +758,11 @@ func userResource(ctx context.Context) (resource.Resource, error) {
 		// CloudFormation resource type schema:
 		//
 		//	{
-		//	  "description": "One or more security profile arns for the user",
+		//	  "description": "One or more customer-managed or AWS-managed security profile ARNs for the user.",
 		//	  "insertionOrder": false,
 		//	  "items": {
-		//	    "description": "The identifier of the security profile for the user.",
-		//	    "pattern": "^arn:aws[-a-z0-9]*:connect:[-a-z0-9]*:[0-9]{12}:instance/[-a-zA-Z0-9]*/security-profile/[-a-zA-Z0-9]*$",
+		//	    "description": "The Amazon Resource Name (ARN) of a customer-managed or AWS-managed security profile for the user.",
+		//	    "pattern": "^arn:aws[-a-z0-9]*:connect:[-a-z0-9]*:(?:[0-9]{12}:instance/[-a-zA-Z0-9]*/security-profile/[-a-zA-Z0-9]*|aws:security-profile/[a-zA-Z][a-zA-Z0-9_-]{0,127})$",
 		//	    "type": "string"
 		//	  },
 		//	  "maxItems": 10,
@@ -772,12 +772,12 @@ func userResource(ctx context.Context) (resource.Resource, error) {
 		//	}
 		"security_profile_arns": schema.SetAttribute{ /*START ATTRIBUTE*/
 			ElementType: types.StringType,
-			Description: "One or more security profile arns for the user",
+			Description: "One or more customer-managed or AWS-managed security profile ARNs for the user.",
 			Required:    true,
 			Validators: []validator.Set{ /*START VALIDATORS*/
 				setvalidator.SizeBetween(1, 10),
 				setvalidator.ValueStringsAre(
-					stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws[-a-z0-9]*:connect:[-a-z0-9]*:[0-9]{12}:instance/[-a-zA-Z0-9]*/security-profile/[-a-zA-Z0-9]*$"), ""),
+					stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws[-a-z0-9]*:connect:[-a-z0-9]*:(?:[0-9]{12}:instance/[-a-zA-Z0-9]*/security-profile/[-a-zA-Z0-9]*|aws:security-profile/[a-zA-Z][a-zA-Z0-9_-]{0,127})$"), ""),
 				),
 			}, /*END VALIDATORS*/
 		}, /*END ATTRIBUTE*/
@@ -823,7 +823,7 @@ func userResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -836,7 +836,7 @@ func userResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthAtMost(256),
+							stringvalidator.UTF8LengthAtMost(256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -893,9 +893,9 @@ func userResource(ctx context.Context) (resource.Resource, error) {
 		//	        "type": "string"
 		//	      },
 		//	      "Level": {
-		//	        "description": "The level of the proficiency. The valid values are 1, 2, 3, 4 and 5.",
-		//	        "maximum": 5.0,
-		//	        "minimum": 1.0,
+		//	        "description": "The level of the proficiency. The valid values are 0 to 10.",
+		//	        "maximum": 10.0,
+		//	        "minimum": 0.0,
 		//	        "type": "number"
 		//	      }
 		//	    },
@@ -917,7 +917,7 @@ func userResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 64),
+							stringvalidator.UTF8LengthBetween(1, 64),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -930,7 +930,7 @@ func userResource(ctx context.Context) (resource.Resource, error) {
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 64),
+							stringvalidator.UTF8LengthBetween(1, 64),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -939,11 +939,11 @@ func userResource(ctx context.Context) (resource.Resource, error) {
 					}, /*END ATTRIBUTE*/
 					// Property: Level
 					"level": schema.Float64Attribute{ /*START ATTRIBUTE*/
-						Description: "The level of the proficiency. The valid values are 1, 2, 3, 4 and 5.",
+						Description: "The level of the proficiency. The valid values are 0 to 10.",
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.Float64{ /*START VALIDATORS*/
-							float64validator.Between(1.000000, 5.000000),
+							float64validator.Between(0.000000, 10.000000),
 							fwvalidators.NotNullFloat64(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.Float64{ /*START PLAN MODIFIERS*/
@@ -974,7 +974,7 @@ func userResource(ctx context.Context) (resource.Resource, error) {
 			Description: "The user name for the account.",
 			Required:    true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 64),
+				stringvalidator.UTF8LengthBetween(1, 64),
 				stringvalidator.RegexMatches(regexp.MustCompile("[a-zA-Z0-9\\_\\-\\.\\@]+"), ""),
 			}, /*END VALIDATORS*/
 		}, /*END ATTRIBUTE*/

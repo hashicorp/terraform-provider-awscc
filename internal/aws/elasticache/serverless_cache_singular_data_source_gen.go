@@ -129,6 +129,21 @@ func serverlessCacheDataSource(ctx context.Context) (datasource.DataSource, erro
 			Description: "The cache capacity limit of the Serverless Cache.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
+		// Property: ConnectionType
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The connection type for the serverless cache. Valid values are vpc or public.",
+		//	  "enum": [
+		//	    "vpc",
+		//	    "public"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"connection_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The connection type for the serverless cache. Valid values are vpc or public.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 		// Property: CreateTime
 		// CloudFormation resource type schema:
 		//
@@ -249,6 +264,22 @@ func serverlessCacheDataSource(ctx context.Context) (datasource.DataSource, erro
 		//	}
 		"major_engine_version": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Description: "The major engine version of the Serverless Cache.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
+		// Property: NetworkType
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The network type for the serverless cache. Valid values are ipv4, ipv6, or dual_stack.",
+		//	  "enum": [
+		//	    "ipv4",
+		//	    "ipv6",
+		//	    "dual_stack"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"network_type": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The network type for the serverless cache. Valid values are ipv4, ipv6, or dual_stack.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
 		// Property: ReaderEndpoint
@@ -451,6 +482,7 @@ func serverlessCacheDataSource(ctx context.Context) (datasource.DataSource, erro
 		"address":                  "Address",
 		"arn":                      "ARN",
 		"cache_usage_limits":       "CacheUsageLimits",
+		"connection_type":          "ConnectionType",
 		"create_time":              "CreateTime",
 		"daily_snapshot_time":      "DailySnapshotTime",
 		"data_storage":             "DataStorage",
@@ -465,6 +497,7 @@ func serverlessCacheDataSource(ctx context.Context) (datasource.DataSource, erro
 		"major_engine_version":     "MajorEngineVersion",
 		"maximum":                  "Maximum",
 		"minimum":                  "Minimum",
+		"network_type":             "NetworkType",
 		"port":                     "Port",
 		"reader_endpoint":          "ReaderEndpoint",
 		"security_group_ids":       "SecurityGroupIds",

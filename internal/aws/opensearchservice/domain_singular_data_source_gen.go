@@ -83,6 +83,22 @@ func domainDataSource(ctx context.Context) (datasource.DataSource, error) {
 			}, /*END SCHEMA*/
 			Computed: true,
 		}, /*END ATTRIBUTE*/
+		// Property: AcceptedWarnings
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "Warning codes to accept for this domain configuration update. Accepting a warning lets the update proceed past a validation that would otherwise block it. This property applies only to the current update and is not persisted on the domain. You can find warning codes in the ValidationFailures returned by DescribeDomainChangeProgress or DescribeDryRunProgress.",
+		//	  "insertionOrder": false,
+		//	  "items": {
+		//	    "type": "string"
+		//	  },
+		//	  "type": "array"
+		//	}
+		"accepted_warnings": schema.ListAttribute{ /*START ATTRIBUTE*/
+			ElementType: types.StringType,
+			Description: "Warning codes to accept for this domain configuration update. Accepting a warning lets the update proceed past a validation that would otherwise block it. This property applies only to the current update and is not persisted on the domain. You can find warning codes in the ValidationFailures returned by DescribeDomainChangeProgress or DescribeDryRunProgress.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
 		// Property: AccessPolicies
 		// CloudFormation resource type schema:
 		//
@@ -800,6 +816,14 @@ func domainDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	    "Enabled": {
 		//	      "type": "boolean"
 		//	    },
+		//	    "EncryptionMode": {
+		//	      "description": "The type of encryption at rest applied to the domain's data. Valid values are DISK and NATIVE. DISK is the default and uses volume-level encryption. NATIVE uses engine-native, index-level encryption and requires encryption at rest to be enabled and OpenSearch version 3.3 or later. After the mode is set to NATIVE, it can't be changed back to DISK.",
+		//	      "enum": [
+		//	        "DISK",
+		//	        "NATIVE"
+		//	      ],
+		//	      "type": "string"
+		//	    },
 		//	    "KmsKeyId": {
 		//	      "type": "string"
 		//	    }
@@ -812,12 +836,32 @@ func domainDataSource(ctx context.Context) (datasource.DataSource, error) {
 				"enabled": schema.BoolAttribute{ /*START ATTRIBUTE*/
 					Computed: true,
 				}, /*END ATTRIBUTE*/
+				// Property: EncryptionMode
+				"encryption_mode": schema.StringAttribute{ /*START ATTRIBUTE*/
+					Description: "The type of encryption at rest applied to the domain's data. Valid values are DISK and NATIVE. DISK is the default and uses volume-level encryption. NATIVE uses engine-native, index-level encryption and requires encryption at rest to be enabled and OpenSearch version 3.3 or later. After the mode is set to NATIVE, it can't be changed back to DISK.",
+					Computed:    true,
+				}, /*END ATTRIBUTE*/
 				// Property: KmsKeyId
 				"kms_key_id": schema.StringAttribute{ /*START ATTRIBUTE*/
 					Computed: true,
 				}, /*END ATTRIBUTE*/
 			}, /*END SCHEMA*/
 			Computed: true,
+		}, /*END ATTRIBUTE*/
+		// Property: EngineMode
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The engine mode of the domain. Determines whether the domain runs the standard (GENERAL) engine or the optimized multi-engine (OPTIMIZED) engine. This value cannot be changed after the domain is created.",
+		//	  "enum": [
+		//	    "GENERAL",
+		//	    "OPTIMIZED"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"engine_mode": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The engine mode of the domain. Determines whether the domain runs the standard (GENERAL) engine or the optimized multi-engine (OPTIMIZED) engine. This value cannot be changed after the domain is created.",
+			Computed:    true,
 		}, /*END ATTRIBUTE*/
 		// Property: EngineVersion
 		// CloudFormation resource type schema:
@@ -1158,6 +1202,9 @@ func domainDataSource(ctx context.Context) (datasource.DataSource, error) {
 		//	  "properties": {
 		//	    "AutoSoftwareUpdateEnabled": {
 		//	      "type": "boolean"
+		//	    },
+		//	    "UseLatestServiceSoftwareForBlueGreen": {
+		//	      "type": "boolean"
 		//	    }
 		//	  },
 		//	  "type": "object"
@@ -1166,6 +1213,10 @@ func domainDataSource(ctx context.Context) (datasource.DataSource, error) {
 			Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
 				// Property: AutoSoftwareUpdateEnabled
 				"auto_software_update_enabled": schema.BoolAttribute{ /*START ATTRIBUTE*/
+					Computed: true,
+				}, /*END ATTRIBUTE*/
+				// Property: UseLatestServiceSoftwareForBlueGreen
+				"use_latest_service_software_for_blue_green": schema.BoolAttribute{ /*START ATTRIBUTE*/
 					Computed: true,
 				}, /*END ATTRIBUTE*/
 			}, /*END SCHEMA*/
@@ -1217,6 +1268,23 @@ func domainDataSource(ctx context.Context) (datasource.DataSource, error) {
 				}, /*END SCHEMA*/
 			}, /*END NESTED OBJECT*/
 			Description: "An arbitrary set of tags (key-value pairs) for this Domain.",
+			Computed:    true,
+		}, /*END ATTRIBUTE*/
+		// Property: UseCase
+		// CloudFormation resource type schema:
+		//
+		//	{
+		//	  "description": "The primary use case of the domain. Determines the default configuration tuned for the workload. For GENERAL engine-mode domains, this value can be changed after creation. For OPTIMIZED engine-mode domains, this value cannot be changed after creation.",
+		//	  "enum": [
+		//	    "SEARCH",
+		//	    "VECTOR",
+		//	    "OBSERVABILITY",
+		//	    "MIXED"
+		//	  ],
+		//	  "type": "string"
+		//	}
+		"use_case": schema.StringAttribute{ /*START ATTRIBUTE*/
+			Description: "The primary use case of the domain. Determines the default configuration tuned for the workload. For GENERAL engine-mode domains, this value can be changed after creation. For OPTIMIZED engine-mode domains, this value cannot be changed after creation.",
 			Computed:    true,
 		}, /*END ATTRIBUTE*/
 		// Property: VPCOptions
@@ -1283,6 +1351,7 @@ func domainDataSource(ctx context.Context) (datasource.DataSource, error) {
 	opts = opts.WithCloudFormationTypeName("AWS::OpenSearchService::Domain").WithTerraformTypeName("awscc_opensearchservice_domain")
 	opts = opts.WithTerraformSchema(schema)
 	opts = opts.WithAttributeNameMap(map[string]string{
+		"accepted_warnings":                "AcceptedWarnings",
 		"access_policies":                  "AccessPolicies",
 		"advanced_options":                 "AdvancedOptions",
 		"advanced_security_options":        "AdvancedSecurityOptions",
@@ -1324,8 +1393,10 @@ func domainDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"enabled":                          "Enabled",
 		"enabled_api_access":               "EnabledAPIAccess",
 		"encryption_at_rest_options":       "EncryptionAtRestOptions",
+		"encryption_mode":                  "EncryptionMode",
 		"end_time":                         "EndTime",
 		"enforce_https":                    "EnforceHTTPS",
+		"engine_mode":                      "EngineMode",
 		"engine_version":                   "EngineVersion",
 		"entity_id":                        "EntityId",
 		"hours":                            "Hours",
@@ -1382,17 +1453,19 @@ func domainDataSource(ctx context.Context) (datasource.DataSource, error) {
 		"type":                             "Type",
 		"update_available":                 "UpdateAvailable",
 		"update_status":                    "UpdateStatus",
-		"user_pool_id":                     "UserPoolId",
-		"value":                            "Value",
-		"volume_size":                      "VolumeSize",
-		"volume_type":                      "VolumeType",
-		"vpc_options":                      "VPCOptions",
-		"warm_count":                       "WarmCount",
-		"warm_enabled":                     "WarmEnabled",
-		"warm_type":                        "WarmType",
-		"window_start_time":                "WindowStartTime",
-		"zone_awareness_config":            "ZoneAwarenessConfig",
-		"zone_awareness_enabled":           "ZoneAwarenessEnabled",
+		"use_case":                         "UseCase",
+		"use_latest_service_software_for_blue_green": "UseLatestServiceSoftwareForBlueGreen",
+		"user_pool_id":           "UserPoolId",
+		"value":                  "Value",
+		"volume_size":            "VolumeSize",
+		"volume_type":            "VolumeType",
+		"vpc_options":            "VPCOptions",
+		"warm_count":             "WarmCount",
+		"warm_enabled":           "WarmEnabled",
+		"warm_type":              "WarmType",
+		"window_start_time":      "WindowStartTime",
+		"zone_awareness_config":  "ZoneAwarenessConfig",
+		"zone_awareness_enabled": "ZoneAwarenessEnabled",
 	})
 
 	v, err := generic.NewSingularDataSource(ctx, opts...)

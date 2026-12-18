@@ -21,6 +21,7 @@ Data Source schema for AWS::OpenSearchService::Domain
 
 ### Read-Only
 
+- `accepted_warnings` (List of String) Warning codes to accept for this domain configuration update. Accepting a warning lets the update proceed past a validation that would otherwise block it. This property applies only to the current update and is not persisted on the domain. You can find warning codes in the ValidationFailures returned by DescribeDomainChangeProgress or DescribeDryRunProgress.
 - `access_policies` (String)
 - `advanced_options` (Map of String)
 - `advanced_security_options` (Attributes) (see [below for nested schema](#nestedatt--advanced_security_options))
@@ -39,6 +40,7 @@ Data Source schema for AWS::OpenSearchService::Domain
 - `domain_name` (String)
 - `ebs_options` (Attributes) (see [below for nested schema](#nestedatt--ebs_options))
 - `encryption_at_rest_options` (Attributes) (see [below for nested schema](#nestedatt--encryption_at_rest_options))
+- `engine_mode` (String) The engine mode of the domain. Determines whether the domain runs the standard (GENERAL) engine or the optimized multi-engine (OPTIMIZED) engine. This value cannot be changed after the domain is created.
 - `engine_version` (String)
 - `identity_center_options` (Attributes) Options for configuring Identity Center (see [below for nested schema](#nestedatt--identity_center_options))
 - `ip_address_type` (String)
@@ -50,6 +52,7 @@ Data Source schema for AWS::OpenSearchService::Domain
 - `snapshot_options` (Attributes) (see [below for nested schema](#nestedatt--snapshot_options))
 - `software_update_options` (Attributes) (see [below for nested schema](#nestedatt--software_update_options))
 - `tags` (Attributes List) An arbitrary set of tags (key-value pairs) for this Domain. (see [below for nested schema](#nestedatt--tags))
+- `use_case` (String) The primary use case of the domain. Determines the default configuration tuned for the workload. For GENERAL engine-mode domains, this value can be changed after creation. For OPTIMIZED engine-mode domains, this value cannot be changed after creation.
 - `vpc_options` (Attributes) (see [below for nested schema](#nestedatt--vpc_options))
 
 <a id="nestedatt--advanced_security_options"></a>
@@ -260,6 +263,7 @@ Read-Only:
 Read-Only:
 
 - `enabled` (Boolean)
+- `encryption_mode` (String) The type of encryption at rest applied to the domain's data. Valid values are DISK and NATIVE. DISK is the default and uses volume-level encryption. NATIVE uses engine-native, index-level encryption and requires encryption at rest to be enabled and OpenSearch version 3.3 or later. After the mode is set to NATIVE, it can't be changed back to DISK.
 - `kms_key_id` (String)
 
 
@@ -348,6 +352,7 @@ Read-Only:
 Read-Only:
 
 - `auto_software_update_enabled` (Boolean)
+- `use_latest_service_software_for_blue_green` (Boolean)
 
 
 <a id="nestedatt--tags"></a>

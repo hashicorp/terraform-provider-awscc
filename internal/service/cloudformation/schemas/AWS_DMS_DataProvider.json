@@ -6,7 +6,7 @@
     "taggable": true,
     "tagOnCreate": true,
     "tagUpdatable": true,
-    "cloudFormationSystemTags": false,
+    "cloudFormationSystemTags": true,
     "tagProperty": "/properties/Tags",
     "permissions": [
       "dms:AddTagsToResource",
@@ -94,7 +94,7 @@
       "maxLength": 255
     },
     "DataProviderIdentifier": {
-      "description": "The property describes an identifier for the data provider. It is used for describing/deleting/modifying can be name/arn",
+      "description": "[DEPRECATED] This property is unused and will be ignored. Identity is managed via the resource ARN (primaryIdentifier) and Name (additionalIdentifier).",
       "type": "string",
       "minLength": 1,
       "maxLength": 255
@@ -138,6 +138,11 @@
     },
     "ExactSettings": {
       "description": "The property describes the exact settings which can be modified",
+      "type": "boolean",
+      "default": false
+    },
+    "Virtual": {
+      "description": "Indicates whether the data provider is virtual.",
       "type": "boolean",
       "default": false
     },
@@ -230,6 +235,14 @@
             },
             "SecretsManagerSecurityDbEncryptionAccessRoleArn": {
               "type": "string"
+            },
+            "S3Path": {
+              "type": "string",
+              "description": "The path for the Amazon S3 bucket that the application uses for accessing the user-defined schema."
+            },
+            "S3AccessRoleArn": {
+              "type": "string",
+              "description": "The ARN for the role the application uses to access its Amazon S3 bucket."
             }
           },
           "required": [
@@ -258,6 +271,14 @@
             },
             "CertificateArn": {
               "type": "string"
+            },
+            "S3Path": {
+              "type": "string",
+              "description": "The path for the Amazon S3 bucket that the application uses for accessing the user-defined schema."
+            },
+            "S3AccessRoleArn": {
+              "type": "string",
+              "description": "The ARN for the role the application uses to access its Amazon S3 bucket."
             }
           },
           "required": [
@@ -393,6 +414,12 @@
             },
             "CertificateArn": {
               "type": "string"
+            },
+            "EncryptionAlgorithm": {
+              "type": "integer"
+            },
+            "SecurityMechanism": {
+              "type": "integer"
             }
           },
           "required": [
@@ -548,8 +575,11 @@
     "/properties/DataProviderCreationTime"
   ],
   "writeOnlyProperties": [
-    "/properties/DataProviderIdentifier",
-    "/properties/ExactSettings"
+    "/properties/ExactSettings",
+    "/properties/DataProviderIdentifier"
+  ],
+  "deprecatedProperties": [
+    "/properties/DataProviderIdentifier"
   ],
   "handlers": {
     "create": {
@@ -576,7 +606,9 @@
         "dms:ModifyDataProvider",
         "dms:AddTagsToResource",
         "dms:RemoveTagsFromResource",
-        "dms:ListTagsForResource"
+        "dms:ListTagsForResource",
+        "iam:GetRole",
+        "iam:PassRole"
       ]
     },
     "delete": {

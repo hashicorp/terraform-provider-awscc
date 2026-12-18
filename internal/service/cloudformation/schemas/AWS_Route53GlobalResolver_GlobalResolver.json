@@ -66,6 +66,14 @@
         "DUAL_STACK"
       ]
     },
+    "PublicIpStatus": {
+      "type": "string",
+      "enum": [
+        "ENABLED_RESERVED",
+        "DISABLED_RESERVED",
+        "DISABLED_RELEASED"
+      ]
+    },
     "CRResourceStatus": {
       "type": "string",
       "enum": [
@@ -115,10 +123,11 @@
     },
     "Regions": {
       "type": "array",
+      "insertionOrder": false,
       "items": {
         "$ref": "#/definitions/Region"
       },
-      "description": "A list of regions the Global Resolver will exist in. This list cannot be updated and will stay fixed for the duration of the Global Resolver."
+      "description": "The list of regions the Global Resolver exists in. Regions can be added or removed on update; the order of this list is not significant."
     },
     "ObservabilityRegion": {
       "$ref": "#/definitions/Region"
@@ -142,6 +151,10 @@
     },
     "IpAddressType": {
       "$ref": "#/definitions/GlobalResolverIpAddressType"
+    },
+    "PublicIpStatus": {
+      "$ref": "#/definitions/PublicIpStatus",
+      "description": "Whether the Global Resolver's public IP addresses are enabled and reserved. Change it one step at a time: ENABLED_RESERVED <-> DISABLED_RESERVED, DISABLED_RESERVED -> DISABLED_RELEASED, DISABLED_RELEASED -> ENABLED_RESERVED (new public IP addresses). DISABLED_RELEASED gives the public IP addresses back and cannot be undone. DISABLED_RESERVED is not allowed at create."
     },
     "Status": {
       "$ref": "#/definitions/CRResourceStatus"
@@ -173,7 +186,8 @@
         "route53globalresolver:UntagResource",
         "route53globalresolver:ListTagsForResource",
         "route53globalresolver:TagResource"
-      ]
+      ],
+      "timeoutInMinutes": 30
     },
     "read": {
       "permissions": [
@@ -187,14 +201,17 @@
         "route53globalresolver:GetGlobalResolver",
         "route53globalresolver:TagResource",
         "route53globalresolver:UntagResource",
-        "route53globalresolver:ListTagsForResource"
-      ]
+        "route53globalresolver:ListTagsForResource",
+        "networkmanager:GetCoreNetwork"
+      ],
+      "timeoutInMinutes": 120
     },
     "delete": {
       "permissions": [
         "route53globalresolver:DeleteGlobalResolver",
         "route53globalresolver:GetGlobalResolver"
-      ]
+      ],
+      "timeoutInMinutes": 30
     },
     "list": {
       "permissions": [

@@ -96,10 +96,42 @@ Read-Only:
 Read-Only:
 
 - `additional_analyses` (String)
+- `aggregation_thresholds` (Attributes List) (see [below for nested schema](#nestedatt--analysis_rules--policy--v1--custom--aggregation_thresholds))
 - `allowed_analyses` (List of String)
 - `allowed_analysis_providers` (List of String)
+- `comparison_controls` (Attributes) (see [below for nested schema](#nestedatt--analysis_rules--policy--v1--custom--comparison_controls))
 - `differential_privacy` (Attributes) (see [below for nested schema](#nestedatt--analysis_rules--policy--v1--custom--differential_privacy))
 - `disallowed_output_columns` (List of String)
+
+<a id="nestedatt--analysis_rules--policy--v1--custom--aggregation_thresholds"></a>
+### Nested Schema for `analysis_rules.policy.v1.custom.aggregation_thresholds`
+
+Read-Only:
+
+- `allowed_aggregate_expression_type` (String)
+- `identity_columns` (List of String)
+- `minimum_identity_count` (Number)
+- `output_column_thresholds` (Attributes List) (see [below for nested schema](#nestedatt--analysis_rules--policy--v1--custom--aggregation_thresholds--output_column_thresholds))
+- `type` (String)
+
+<a id="nestedatt--analysis_rules--policy--v1--custom--aggregation_thresholds--output_column_thresholds"></a>
+### Nested Schema for `analysis_rules.policy.v1.custom.aggregation_thresholds.output_column_thresholds`
+
+Read-Only:
+
+- `minimum_identity_count` (Number)
+- `output_column_name` (String)
+
+
+
+<a id="nestedatt--analysis_rules--policy--v1--custom--comparison_controls"></a>
+### Nested Schema for `analysis_rules.policy.v1.custom.comparison_controls`
+
+Read-Only:
+
+- `allowed_column_comparison_columns` (List of String)
+- `allowed_literal_comparison_columns` (List of String)
+
 
 <a id="nestedatt--analysis_rules--policy--v1--custom--differential_privacy"></a>
 ### Nested Schema for `analysis_rules.policy.v1.custom.differential_privacy`
@@ -138,6 +170,7 @@ Read-Only:
 Read-Only:
 
 - `athena` (Attributes) (see [below for nested schema](#nestedatt--table_reference--athena))
+- `databricks` (Attributes) (see [below for nested schema](#nestedatt--table_reference--databricks))
 - `glue` (Attributes) (see [below for nested schema](#nestedatt--table_reference--glue))
 - `snowflake` (Attributes) (see [below for nested schema](#nestedatt--table_reference--snowflake))
 
@@ -152,6 +185,34 @@ Read-Only:
 - `region` (String)
 - `table_name` (String)
 - `work_group` (String)
+
+
+<a id="nestedatt--table_reference--databricks"></a>
+### Nested Schema for `table_reference.databricks`
+
+Read-Only:
+
+- `connection_type` (Attributes) (see [below for nested schema](#nestedatt--table_reference--databricks--connection_type))
+- `schema_name` (String)
+- `table_name` (String)
+- `workspace_url` (String)
+
+<a id="nestedatt--table_reference--databricks--connection_type"></a>
+### Nested Schema for `table_reference.databricks.connection_type`
+
+Read-Only:
+
+- `delta_sharing` (Attributes) (see [below for nested schema](#nestedatt--table_reference--databricks--connection_type--delta_sharing))
+
+<a id="nestedatt--table_reference--databricks--connection_type--delta_sharing"></a>
+### Nested Schema for `table_reference.databricks.connection_type.delta_sharing`
+
+Read-Only:
+
+- `delta_share_endpoint` (String)
+- `share_name` (String)
+
+
 
 
 <a id="nestedatt--table_reference--glue"></a>

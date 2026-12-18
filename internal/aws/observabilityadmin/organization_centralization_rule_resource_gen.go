@@ -96,6 +96,13 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 		//	                  ],
 		//	                  "type": "string"
 		//	                },
+		//	                "EncryptionScope": {
+		//	                  "enum": [
+		//	                    "ENCRYPTED_SOURCE_ONLY",
+		//	                    "NEW_DESTINATION_LOG_GROUPS"
+		//	                  ],
+		//	                  "type": "string"
+		//	                },
 		//	                "EncryptionStrategy": {
 		//	                  "enum": [
 		//	                    "CUSTOMER_MANAGED",
@@ -112,6 +119,31 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 		//	              },
 		//	              "required": [
 		//	                "EncryptionStrategy"
+		//	              ],
+		//	              "type": "object"
+		//	            },
+		//	            "TagPropagationConfiguration": {
+		//	              "additionalProperties": false,
+		//	              "properties": {
+		//	                "DestinationRoleArn": {
+		//	                  "description": "The ARN of the destination account IAM role used for tag propagation.",
+		//	                  "maxLength": 2048,
+		//	                  "minLength": 20,
+		//	                  "pattern": "^arn:aws[a-zA-Z-]*:iam::\\d{12}:role/[\\w+=,.@/-]+$",
+		//	                  "type": "string"
+		//	                },
+		//	                "TagConflictResolutionStrategy": {
+		//	                  "description": "The strategy to resolve tag conflicts during propagation.",
+		//	                  "enum": [
+		//	                    "IN_SYNC",
+		//	                    "ADD_ONLY",
+		//	                    "UPDATE_SYNC"
+		//	                  ],
+		//	                  "type": "string"
+		//	                }
+		//	              },
+		//	              "required": [
+		//	                "DestinationRoleArn"
 		//	              ],
 		//	              "type": "object"
 		//	            }
@@ -225,7 +257,7 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(12, 12),
+								stringvalidator.UTF8LengthBetween(12, 12),
 								stringvalidator.RegexMatches(regexp.MustCompile("^[0-9]{12}$"), ""),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -243,7 +275,7 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 											Optional: true,
 											Computed: true,
 											Validators: []validator.String{ /*START VALIDATORS*/
-												stringvalidator.LengthBetween(1, 1011),
+												stringvalidator.UTF8LengthBetween(1, 1011),
 												stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws([a-z0-9\\-]+)?:([a-zA-Z0-9\\-]+):([a-z0-9\\-]+)?:([0-9]{12})?:(.+)$"), ""),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -255,7 +287,7 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 											Optional: true,
 											Computed: true,
 											Validators: []validator.String{ /*START VALIDATORS*/
-												stringvalidator.LengthAtLeast(1),
+												stringvalidator.UTF8LengthAtLeast(1),
 												fwvalidators.NotNullString(),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -277,7 +309,7 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 											Optional: true,
 											Computed: true,
 											Validators: []validator.String{ /*START VALIDATORS*/
-												stringvalidator.LengthBetween(1, 512),
+												stringvalidator.UTF8LengthBetween(1, 512),
 												stringvalidator.RegexMatches(regexp.MustCompile("^(?:[\\._\\-/#A-Za-z0-9]+|\\$\\{[A-Za-z]+(?:\\.[A-Za-z]+){1,2}\\})+$"), ""),
 												fwvalidators.NotNullString(),
 											}, /*END VALIDATORS*/
@@ -309,6 +341,20 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 												stringplanmodifier.UseStateForUnknown(),
 											}, /*END PLAN MODIFIERS*/
 										}, /*END ATTRIBUTE*/
+										// Property: EncryptionScope
+										"encryption_scope": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Optional: true,
+											Computed: true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												stringvalidator.OneOf(
+													"ENCRYPTED_SOURCE_ONLY",
+													"NEW_DESTINATION_LOG_GROUPS",
+												),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
 										// Property: EncryptionStrategy
 										"encryption_strategy": schema.StringAttribute{ /*START ATTRIBUTE*/
 											Optional: true,
@@ -329,8 +375,48 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 											Optional: true,
 											Computed: true,
 											Validators: []validator.String{ /*START VALIDATORS*/
-												stringvalidator.LengthBetween(1, 1011),
+												stringvalidator.UTF8LengthBetween(1, 1011),
 												stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws([a-z0-9\\-]+)?:([a-zA-Z0-9\\-]+):([a-z0-9\\-]+)?:([0-9]{12})?:(.+)$"), ""),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+									}, /*END SCHEMA*/
+									Optional: true,
+									Computed: true,
+									PlanModifiers: []planmodifier.Object{ /*START PLAN MODIFIERS*/
+										objectplanmodifier.UseStateForUnknown(),
+									}, /*END PLAN MODIFIERS*/
+								}, /*END ATTRIBUTE*/
+								// Property: TagPropagationConfiguration
+								"tag_propagation_configuration": schema.SingleNestedAttribute{ /*START ATTRIBUTE*/
+									Attributes: map[string]schema.Attribute{ /*START SCHEMA*/
+										// Property: DestinationRoleArn
+										"destination_role_arn": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "The ARN of the destination account IAM role used for tag propagation.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												stringvalidator.UTF8LengthBetween(20, 2048),
+												stringvalidator.RegexMatches(regexp.MustCompile("^arn:aws[a-zA-Z-]*:iam::\\d{12}:role/[\\w+=,.@/-]+$"), ""),
+												fwvalidators.NotNullString(),
+											}, /*END VALIDATORS*/
+											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
+												stringplanmodifier.UseStateForUnknown(),
+											}, /*END PLAN MODIFIERS*/
+										}, /*END ATTRIBUTE*/
+										// Property: TagConflictResolutionStrategy
+										"tag_conflict_resolution_strategy": schema.StringAttribute{ /*START ATTRIBUTE*/
+											Description: "The strategy to resolve tag conflicts during propagation.",
+											Optional:    true,
+											Computed:    true,
+											Validators: []validator.String{ /*START VALIDATORS*/
+												stringvalidator.OneOf(
+													"IN_SYNC",
+													"ADD_ONLY",
+													"UPDATE_SYNC",
+												),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 												stringplanmodifier.UseStateForUnknown(),
@@ -361,7 +447,7 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 											Optional: true,
 											Computed: true,
 											Validators: []validator.String{ /*START VALIDATORS*/
-												stringvalidator.LengthAtLeast(1),
+												stringvalidator.UTF8LengthAtLeast(1),
 												fwvalidators.NotNullString(),
 											}, /*END VALIDATORS*/
 											PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -386,7 +472,7 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 						"region": schema.StringAttribute{ /*START ATTRIBUTE*/
 							Required: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthAtLeast(1),
+								stringvalidator.UTF8LengthAtLeast(1),
 							}, /*END VALIDATORS*/
 						}, /*END ATTRIBUTE*/
 					}, /*END SCHEMA*/
@@ -402,7 +488,7 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 							Validators: []validator.Set{ /*START VALIDATORS*/
 								setvalidator.SizeAtLeast(1),
 								setvalidator.ValueStringsAre(
-									stringvalidator.LengthAtLeast(1),
+									stringvalidator.UTF8LengthAtLeast(1),
 								),
 							}, /*END VALIDATORS*/
 						}, /*END ATTRIBUTE*/
@@ -411,7 +497,7 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 							Optional: true,
 							Computed: true,
 							Validators: []validator.String{ /*START VALIDATORS*/
-								stringvalidator.LengthBetween(1, 2000),
+								stringvalidator.UTF8LengthBetween(1, 2000),
 							}, /*END VALIDATORS*/
 							PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 								stringplanmodifier.UseStateForUnknown(),
@@ -425,7 +511,7 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 									Optional: true,
 									Computed: true,
 									Validators: []validator.String{ /*START VALIDATORS*/
-										stringvalidator.LengthBetween(1, 2000),
+										stringvalidator.UTF8LengthBetween(1, 2000),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 										stringplanmodifier.UseStateForUnknown(),
@@ -451,7 +537,7 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 									Optional: true,
 									Computed: true,
 									Validators: []validator.String{ /*START VALIDATORS*/
-										stringvalidator.LengthBetween(1, 2000),
+										stringvalidator.UTF8LengthBetween(1, 2000),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 										stringplanmodifier.UseStateForUnknown(),
@@ -472,7 +558,7 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 									Optional: true,
 									Computed: true,
 									Validators: []validator.String{ /*START VALIDATORS*/
-										stringvalidator.LengthBetween(1, 2000),
+										stringvalidator.UTF8LengthBetween(1, 2000),
 									}, /*END VALIDATORS*/
 									PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
 										stringplanmodifier.UseStateForUnknown(),
@@ -518,7 +604,7 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 		"rule_name": schema.StringAttribute{ /*START ATTRIBUTE*/
 			Required: true,
 			Validators: []validator.String{ /*START VALIDATORS*/
-				stringvalidator.LengthBetween(1, 100),
+				stringvalidator.UTF8LengthBetween(1, 100),
 				stringvalidator.RegexMatches(regexp.MustCompile("^[0-9A-Za-z-]+$"), ""),
 			}, /*END VALIDATORS*/
 			PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -566,7 +652,7 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(1, 128),
+							stringvalidator.UTF8LengthBetween(1, 128),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -579,7 +665,7 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 						Optional:    true,
 						Computed:    true,
 						Validators: []validator.String{ /*START VALIDATORS*/
-							stringvalidator.LengthBetween(0, 256),
+							stringvalidator.UTF8LengthBetween(0, 256),
 							fwvalidators.NotNullString(),
 						}, /*END VALIDATORS*/
 						PlanModifiers: []planmodifier.String{ /*START PLAN MODIFIERS*/
@@ -629,8 +715,10 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 		"destination":                             "Destination",
 		"destination_logs_configuration":          "DestinationLogsConfiguration",
 		"destination_metrics_configuration":       "DestinationMetricsConfiguration",
+		"destination_role_arn":                    "DestinationRoleArn",
 		"encrypted_log_group_strategy":            "EncryptedLogGroupStrategy",
 		"encryption_conflict_resolution_strategy": "EncryptionConflictResolutionStrategy",
+		"encryption_scope":                        "EncryptionScope",
 		"encryption_strategy":                     "EncryptionStrategy",
 		"key":                                     "Key",
 		"kms_key_arn":                             "KmsKeyArn",
@@ -648,6 +736,8 @@ func organizationCentralizationRuleResource(ctx context.Context) (resource.Resou
 		"source":                                  "Source",
 		"source_logs_configuration":               "SourceLogsConfiguration",
 		"source_metrics_configuration":            "SourceMetricsConfiguration",
+		"tag_conflict_resolution_strategy":        "TagConflictResolutionStrategy",
+		"tag_propagation_configuration":           "TagPropagationConfiguration",
 		"tags":                                    "Tags",
 		"value":                                   "Value",
 	})

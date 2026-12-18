@@ -253,7 +253,7 @@
           "$ref": "#/definitions/Location"
         },
         "MetricName": {
-          "description": "Name of the Amazon GameLift-defined metric that is used to trigger a scaling adjustment.",
+          "description": "Name of the Amazon GameLift-defined metric that is used to trigger a scaling adjustment. This is required for RuleBased and TargetBased policies.",
           "type": "string",
           "enum": [
             "ActivatingGameSessions",
@@ -281,7 +281,8 @@
           "type": "string",
           "enum": [
             "RuleBased",
-            "TargetBased"
+            "TargetBased",
+            "ManagedScaling"
           ]
         },
         "ScalingAdjustment": {
@@ -328,7 +329,6 @@
       },
       "additionalProperties": false,
       "required": [
-        "MetricName",
         "Name"
       ]
     },

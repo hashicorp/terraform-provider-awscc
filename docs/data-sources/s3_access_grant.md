@@ -45,8 +45,8 @@ Read-Only:
 
 Read-Only:
 
-- `grantee_identifier` (String) The unique identifier of the Grantee
-- `grantee_type` (String) Configures the transfer acceleration state for an Amazon S3 bucket.
+- `grantee_identifier` (String) The unique identifier of the Grantee. For IAM, the ARN of an IAM role or user. For DIRECTORY_USER or DIRECTORY_GROUP, the IAM Identity Center user or group ID, or the user name or group display name. For ATTRIBUTE, a key=value claim, for example aws:TransactionContext/IdentityProvider/department=Finance.
+- `grantee_type` (String) The type of the grantee: an IAM principal, a directory user, a directory group, or an attribute from the caller's identity provider.
 
 
 <a id="nestedatt--tags"></a>
