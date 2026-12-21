@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_network_performance_metric_subscription Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotwireless_fuota_task Resource - terraform-provider-awscc"
 subcategory: ""

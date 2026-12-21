@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_quicksight_data_set Resource - terraform-provider-awscc"
 subcategory: ""

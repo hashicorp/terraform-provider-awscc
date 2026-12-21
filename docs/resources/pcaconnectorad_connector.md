@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_pcaconnectorad_connector Resource - terraform-provider-awscc"
 subcategory: ""

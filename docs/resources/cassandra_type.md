@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cassandra_type Resource - terraform-provider-awscc"
 subcategory: ""

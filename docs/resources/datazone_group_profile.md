@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_datazone_group_profile Resource - terraform-provider-awscc"
 subcategory: ""

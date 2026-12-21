@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_datasync_storage_system Resource - terraform-provider-awscc"
 subcategory: ""

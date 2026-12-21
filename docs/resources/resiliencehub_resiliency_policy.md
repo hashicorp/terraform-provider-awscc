@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_resiliencehub_resiliency_policy Resource - terraform-provider-awscc"
 subcategory: ""

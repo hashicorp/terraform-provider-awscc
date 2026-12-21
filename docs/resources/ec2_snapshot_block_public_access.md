@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_snapshot_block_public_access Resource - terraform-provider-awscc"
 subcategory: ""

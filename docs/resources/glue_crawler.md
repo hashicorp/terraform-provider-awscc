@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_glue_crawler Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_neptunegraph_private_graph_endpoint Resource - terraform-provider-awscc"
 subcategory: ""

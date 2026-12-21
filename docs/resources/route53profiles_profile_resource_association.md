@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_route53profiles_profile_resource_association Resource - terraform-provider-awscc"
 subcategory: ""

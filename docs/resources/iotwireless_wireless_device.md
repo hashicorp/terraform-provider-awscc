@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotwireless_wireless_device Resource - terraform-provider-awscc"
 subcategory: ""

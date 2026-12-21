@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_connect_view_version Resource - terraform-provider-awscc"
 subcategory: ""

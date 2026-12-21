@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_timestream_influx_db_instance Resource - terraform-provider-awscc"
 subcategory: ""

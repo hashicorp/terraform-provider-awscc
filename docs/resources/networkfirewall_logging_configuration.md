@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_networkfirewall_logging_configuration Resource - terraform-provider-awscc"
 subcategory: ""

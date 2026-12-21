@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ses_mail_manager_traffic_policy Resource - terraform-provider-awscc"
 subcategory: ""

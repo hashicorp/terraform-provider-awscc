@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ssm_association Resource - terraform-provider-awscc"
 subcategory: ""

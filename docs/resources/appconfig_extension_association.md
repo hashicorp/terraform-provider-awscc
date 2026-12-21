@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_appconfig_extension_association Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_bedrock_application_inference_profile Resource - terraform-provider-awscc"
 subcategory: ""

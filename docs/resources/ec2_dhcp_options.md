@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_dhcp_options Resource - terraform-provider-awscc"
 subcategory: ""

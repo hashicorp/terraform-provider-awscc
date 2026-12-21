@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotwireless_destination Resource - terraform-provider-awscc"
 subcategory: ""

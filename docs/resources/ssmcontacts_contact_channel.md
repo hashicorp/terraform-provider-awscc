@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ssmcontacts_contact_channel Resource - terraform-provider-awscc"
 subcategory: ""

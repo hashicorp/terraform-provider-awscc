@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_kinesisvideo_stream Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ivs_storage_configuration Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_eks_identity_provider_config Resource - terraform-provider-awscc"
 subcategory: ""

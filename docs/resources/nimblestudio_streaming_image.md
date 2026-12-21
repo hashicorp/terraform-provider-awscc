@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_nimblestudio_streaming_image Resource - terraform-provider-awscc"
 subcategory: ""

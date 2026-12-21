@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_glue_database Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_dms_instance_profile Resource - terraform-provider-awscc"
 subcategory: ""

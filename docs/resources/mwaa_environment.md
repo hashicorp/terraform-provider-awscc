@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_mwaa_environment Resource - terraform-provider-awscc"
 subcategory: ""

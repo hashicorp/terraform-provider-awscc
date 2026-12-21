@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_mediapackagev2_origin_endpoint Resource - terraform-provider-awscc"
 subcategory: ""

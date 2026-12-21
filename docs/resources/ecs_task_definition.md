@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ecs_task_definition Resource - terraform-provider-awscc"
 subcategory: ""

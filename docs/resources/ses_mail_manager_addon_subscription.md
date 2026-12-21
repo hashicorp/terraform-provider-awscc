@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ses_mail_manager_addon_subscription Resource - terraform-provider-awscc"
 subcategory: ""

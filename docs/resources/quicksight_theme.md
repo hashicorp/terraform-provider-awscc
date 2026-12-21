@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_quicksight_theme Resource - terraform-provider-awscc"
 subcategory: ""

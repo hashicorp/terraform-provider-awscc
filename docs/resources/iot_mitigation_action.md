@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iot_mitigation_action Resource - terraform-provider-awscc"
 subcategory: ""

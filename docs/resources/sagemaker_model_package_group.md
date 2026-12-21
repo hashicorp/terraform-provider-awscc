@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_sagemaker_model_package_group Resource - terraform-provider-awscc"
 subcategory: ""

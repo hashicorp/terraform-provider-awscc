@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iot_account_audit_configuration Resource - terraform-provider-awscc"
 subcategory: ""

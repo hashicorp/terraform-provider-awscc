@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_route53recoveryreadiness_recovery_group Resource - terraform-provider-awscc"
 subcategory: ""

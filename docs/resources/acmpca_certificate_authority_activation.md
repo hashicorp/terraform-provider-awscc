@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_acmpca_certificate_authority_activation Resource - terraform-provider-awscc"
 subcategory: ""

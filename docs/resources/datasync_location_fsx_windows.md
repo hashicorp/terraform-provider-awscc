@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_datasync_location_fsx_windows Resource - terraform-provider-awscc"
 subcategory: ""

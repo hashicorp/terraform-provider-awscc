@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_codedeploy_deployment_config Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ecr_repository_creation_template Resource - terraform-provider-awscc"
 subcategory: ""

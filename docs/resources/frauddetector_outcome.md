@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_frauddetector_outcome Resource - terraform-provider-awscc"
 subcategory: ""

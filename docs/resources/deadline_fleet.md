@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_deadline_fleet Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cognito_log_delivery_configuration Resource - terraform-provider-awscc"
 subcategory: ""

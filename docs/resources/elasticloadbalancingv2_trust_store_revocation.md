@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_elasticloadbalancingv2_trust_store_revocation Resource - terraform-provider-awscc"
 subcategory: ""

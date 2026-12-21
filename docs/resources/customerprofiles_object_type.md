@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_customerprofiles_object_type Resource - terraform-provider-awscc"
 subcategory: ""

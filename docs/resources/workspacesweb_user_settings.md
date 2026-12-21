@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_workspacesweb_user_settings Resource - terraform-provider-awscc"
 subcategory: ""

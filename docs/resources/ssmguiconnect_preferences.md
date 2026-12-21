@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ssmguiconnect_preferences Resource - terraform-provider-awscc"
 subcategory: ""

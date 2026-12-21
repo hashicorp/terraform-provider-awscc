@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ses_mail_manager_relay Resource - terraform-provider-awscc"
 subcategory: ""

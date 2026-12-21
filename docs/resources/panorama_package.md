@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_panorama_package Resource - terraform-provider-awscc"
 subcategory: ""

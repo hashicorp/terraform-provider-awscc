@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_route53recoverycontrol_safety_rule Resource - terraform-provider-awscc"
 subcategory: ""

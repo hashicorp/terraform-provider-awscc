@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_appsync_domain_name_api_association Resource - terraform-provider-awscc"
 subcategory: ""

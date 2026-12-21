@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_workspacesweb_user_access_logging_settings Resource - terraform-provider-awscc"
 subcategory: ""

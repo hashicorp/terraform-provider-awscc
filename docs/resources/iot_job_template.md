@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iot_job_template Resource - terraform-provider-awscc"
 subcategory: ""

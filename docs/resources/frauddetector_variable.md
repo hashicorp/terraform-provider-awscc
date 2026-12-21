@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_frauddetector_variable Resource - terraform-provider-awscc"
 subcategory: ""

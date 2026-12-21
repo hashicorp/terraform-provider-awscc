@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cloudfront_vpc_origin Resource - terraform-provider-awscc"
 subcategory: ""

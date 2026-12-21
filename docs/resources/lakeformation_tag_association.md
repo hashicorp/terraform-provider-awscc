@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_lakeformation_tag_association Resource - terraform-provider-awscc"
 subcategory: ""

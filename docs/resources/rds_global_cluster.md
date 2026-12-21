@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_rds_global_cluster Resource - terraform-provider-awscc"
 subcategory: ""

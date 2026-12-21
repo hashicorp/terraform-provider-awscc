@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_codestarconnections_repository_link Resource - terraform-provider-awscc"
 subcategory: ""

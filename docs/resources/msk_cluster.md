@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_msk_cluster Resource - terraform-provider-awscc"
 subcategory: ""

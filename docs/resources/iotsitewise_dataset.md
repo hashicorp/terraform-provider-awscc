@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotsitewise_dataset Resource - terraform-provider-awscc"
 subcategory: ""

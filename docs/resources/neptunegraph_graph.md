@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_neptunegraph_graph Resource - terraform-provider-awscc"
 subcategory: ""

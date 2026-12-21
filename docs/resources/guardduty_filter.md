@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_guardduty_filter Resource - terraform-provider-awscc"
 subcategory: ""

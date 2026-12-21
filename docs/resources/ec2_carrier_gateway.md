@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_carrier_gateway Resource - terraform-provider-awscc"
 subcategory: ""

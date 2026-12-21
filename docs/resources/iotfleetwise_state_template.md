@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotfleetwise_state_template Resource - terraform-provider-awscc"
 subcategory: ""

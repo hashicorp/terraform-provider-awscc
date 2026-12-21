@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotfleetwise_vehicle Resource - terraform-provider-awscc"
 subcategory: ""

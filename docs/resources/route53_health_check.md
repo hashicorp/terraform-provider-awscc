@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_route53_health_check Resource - terraform-provider-awscc"
 subcategory: ""

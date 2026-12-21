@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iot_scheduled_audit Resource - terraform-provider-awscc"
 subcategory: ""

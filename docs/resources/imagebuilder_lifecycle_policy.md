@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_imagebuilder_lifecycle_policy Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_apigateway_account Resource - terraform-provider-awscc"
 subcategory: ""

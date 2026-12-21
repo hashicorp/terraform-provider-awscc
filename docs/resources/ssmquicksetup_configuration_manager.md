@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ssmquicksetup_configuration_manager Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_datasync_location_fsx_ontap Resource - terraform-provider-awscc"
 subcategory: ""

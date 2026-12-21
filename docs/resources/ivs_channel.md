@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ivs_channel Resource - terraform-provider-awscc"
 subcategory: ""

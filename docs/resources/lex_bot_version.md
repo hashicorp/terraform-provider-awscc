@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_lex_bot_version Resource - terraform-provider-awscc"
 subcategory: ""

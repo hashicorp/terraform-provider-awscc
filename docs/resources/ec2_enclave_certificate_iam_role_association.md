@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_enclave_certificate_iam_role_association Resource - terraform-provider-awscc"
 subcategory: ""

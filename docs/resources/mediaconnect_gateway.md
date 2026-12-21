@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_mediaconnect_gateway Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_sagemaker_model_explainability_job_definition Resource - terraform-provider-awscc"
 subcategory: ""

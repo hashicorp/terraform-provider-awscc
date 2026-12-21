@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_pcs_compute_node_group Resource - terraform-provider-awscc"
 subcategory: ""

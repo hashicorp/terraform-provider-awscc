@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_guardduty_threat_intel_set Resource - terraform-provider-awscc"
 subcategory: ""

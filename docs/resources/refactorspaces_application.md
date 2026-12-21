@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_refactorspaces_application Resource - terraform-provider-awscc"
 subcategory: ""

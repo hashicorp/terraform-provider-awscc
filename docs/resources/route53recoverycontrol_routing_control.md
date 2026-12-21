@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_route53recoverycontrol_routing_control Resource - terraform-provider-awscc"
 subcategory: ""
