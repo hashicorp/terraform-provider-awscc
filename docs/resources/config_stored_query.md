@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_config_stored_query Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cognito_managed_login_branding Resource - terraform-provider-awscc"
 subcategory: ""

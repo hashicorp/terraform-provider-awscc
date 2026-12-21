@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_s3express_access_point Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotsitewise_dashboard Resource - terraform-provider-awscc"
 subcategory: ""

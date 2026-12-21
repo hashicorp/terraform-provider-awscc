@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iot_provisioning_template Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_securityhub_insight Resource - terraform-provider-awscc"
 subcategory: ""

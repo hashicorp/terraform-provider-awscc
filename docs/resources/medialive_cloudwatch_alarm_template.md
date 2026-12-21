@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_medialive_cloudwatch_alarm_template Resource - terraform-provider-awscc"
 subcategory: ""

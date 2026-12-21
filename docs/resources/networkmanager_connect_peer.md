@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_networkmanager_connect_peer Resource - terraform-provider-awscc"
 subcategory: ""

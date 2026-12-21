@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_scheduler_schedule_group Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_simspaceweaver_simulation Resource - terraform-provider-awscc"
 subcategory: ""

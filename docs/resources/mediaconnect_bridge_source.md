@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_mediaconnect_bridge_source Resource - terraform-provider-awscc"
 subcategory: ""

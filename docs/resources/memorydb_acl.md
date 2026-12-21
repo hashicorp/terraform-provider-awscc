@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_memorydb_acl Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cleanrooms_membership Resource - terraform-provider-awscc"
 subcategory: ""

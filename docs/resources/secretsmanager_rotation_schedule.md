@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_secretsmanager_rotation_schedule Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotanalytics_channel Resource - terraform-provider-awscc"
 subcategory: ""

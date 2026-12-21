@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotanalytics_datastore Resource - terraform-provider-awscc"
 subcategory: ""

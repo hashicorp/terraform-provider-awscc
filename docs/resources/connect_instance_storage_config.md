@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_connect_instance_storage_config Resource - terraform-provider-awscc"
 subcategory: ""

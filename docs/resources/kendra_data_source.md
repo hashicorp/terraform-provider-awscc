@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_kendra_data_source Resource - terraform-provider-awscc"
 subcategory: ""

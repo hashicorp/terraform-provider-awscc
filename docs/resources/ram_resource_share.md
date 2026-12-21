@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ram_resource_share Resource - terraform-provider-awscc"
 subcategory: ""

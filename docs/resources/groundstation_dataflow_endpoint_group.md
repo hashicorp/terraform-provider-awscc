@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_groundstation_dataflow_endpoint_group Resource - terraform-provider-awscc"
 subcategory: ""

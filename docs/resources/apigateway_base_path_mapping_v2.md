@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_apigateway_base_path_mapping_v2 Resource - terraform-provider-awscc"
 subcategory: ""

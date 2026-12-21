@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_imagebuilder_workflow Resource - terraform-provider-awscc"
 subcategory: ""

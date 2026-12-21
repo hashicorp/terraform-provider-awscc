@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotfleetwise_signal_catalog Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_workspacesthinclient_environment Resource - terraform-provider-awscc"
 subcategory: ""

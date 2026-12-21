@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_amazonmq_configuration Resource - terraform-provider-awscc"
 subcategory: ""

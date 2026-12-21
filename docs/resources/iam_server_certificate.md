@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iam_server_certificate Resource - terraform-provider-awscc"
 subcategory: ""

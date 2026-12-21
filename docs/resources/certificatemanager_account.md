@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_certificatemanager_account Resource - terraform-provider-awscc"
 subcategory: ""

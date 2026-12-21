@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_b2bi_capability Resource - terraform-provider-awscc"
 subcategory: ""

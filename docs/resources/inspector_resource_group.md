@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_inspector_resource_group Resource - terraform-provider-awscc"
 subcategory: ""

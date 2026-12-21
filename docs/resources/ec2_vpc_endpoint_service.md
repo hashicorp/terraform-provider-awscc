@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_vpc_endpoint_service Resource - terraform-provider-awscc"
 subcategory: ""

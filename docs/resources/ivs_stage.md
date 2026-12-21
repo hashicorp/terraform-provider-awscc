@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ivs_stage Resource - terraform-provider-awscc"
 subcategory: ""

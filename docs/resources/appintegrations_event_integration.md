@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_appintegrations_event_integration Resource - terraform-provider-awscc"
 subcategory: ""

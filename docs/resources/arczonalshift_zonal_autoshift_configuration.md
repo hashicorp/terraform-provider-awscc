@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_arczonalshift_zonal_autoshift_configuration Resource - terraform-provider-awscc"
 subcategory: ""

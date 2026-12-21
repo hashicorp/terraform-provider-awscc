@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_imagebuilder_image_recipe Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_quicksight_dashboard Resource - terraform-provider-awscc"
 subcategory: ""

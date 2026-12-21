@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_location_route_calculator Resource - terraform-provider-awscc"
 subcategory: ""

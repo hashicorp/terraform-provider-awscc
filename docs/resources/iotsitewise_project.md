@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotsitewise_project Resource - terraform-provider-awscc"
 subcategory: ""

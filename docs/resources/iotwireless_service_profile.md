@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotwireless_service_profile Resource - terraform-provider-awscc"
 subcategory: ""

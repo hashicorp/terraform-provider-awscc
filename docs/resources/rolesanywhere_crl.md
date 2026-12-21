@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_rolesanywhere_crl Resource - terraform-provider-awscc"
 subcategory: ""

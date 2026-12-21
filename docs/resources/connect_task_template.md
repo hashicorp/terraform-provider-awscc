@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_connect_task_template Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotwireless_partner_account Resource - terraform-provider-awscc"
 subcategory: ""

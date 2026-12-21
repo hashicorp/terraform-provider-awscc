@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_forecast_dataset Resource - terraform-provider-awscc"
 subcategory: ""

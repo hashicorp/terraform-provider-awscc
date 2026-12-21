@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_backup_report_plan Resource - terraform-provider-awscc"
 subcategory: ""

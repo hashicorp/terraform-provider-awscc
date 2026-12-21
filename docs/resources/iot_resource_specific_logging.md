@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iot_resource_specific_logging Resource - terraform-provider-awscc"
 subcategory: ""

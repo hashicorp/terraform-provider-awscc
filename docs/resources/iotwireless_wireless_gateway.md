@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotwireless_wireless_gateway Resource - terraform-provider-awscc"
 subcategory: ""

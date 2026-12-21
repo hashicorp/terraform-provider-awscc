@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_gamelift_container_group_definition Resource - terraform-provider-awscc"
 subcategory: ""

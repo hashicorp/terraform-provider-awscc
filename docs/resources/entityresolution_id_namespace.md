@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_entityresolution_id_namespace Resource - terraform-provider-awscc"
 subcategory: ""

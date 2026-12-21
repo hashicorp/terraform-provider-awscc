@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_vpc_peering_connection Resource - terraform-provider-awscc"
 subcategory: ""

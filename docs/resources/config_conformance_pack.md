@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_config_conformance_pack Resource - terraform-provider-awscc"
 subcategory: ""

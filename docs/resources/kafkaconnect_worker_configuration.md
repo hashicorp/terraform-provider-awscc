@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_kafkaconnect_worker_configuration Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_lex_bot_alias Resource - terraform-provider-awscc"
 subcategory: ""

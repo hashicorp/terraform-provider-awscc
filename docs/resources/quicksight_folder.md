@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_quicksight_folder Resource - terraform-provider-awscc"
 subcategory: ""

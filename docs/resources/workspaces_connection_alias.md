@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_workspaces_connection_alias Resource - terraform-provider-awscc"
 subcategory: ""

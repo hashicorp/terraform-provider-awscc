@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_evs_environment Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ses_template Resource - terraform-provider-awscc"
 subcategory: ""

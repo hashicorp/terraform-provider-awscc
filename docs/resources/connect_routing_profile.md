@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_connect_routing_profile Resource - terraform-provider-awscc"
 subcategory: ""

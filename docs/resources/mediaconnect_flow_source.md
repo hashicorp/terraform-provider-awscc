@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_mediaconnect_flow_source Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_route53resolver_firewall_domain_list Resource - terraform-provider-awscc"
 subcategory: ""

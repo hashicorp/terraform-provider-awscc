@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_apprunner_vpc_connector Resource - terraform-provider-awscc"
 subcategory: ""

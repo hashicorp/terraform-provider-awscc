@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_kafkaconnect_custom_plugin Resource - terraform-provider-awscc"
 subcategory: ""

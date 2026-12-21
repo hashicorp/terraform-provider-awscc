@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_rum_app_monitor Resource - terraform-provider-awscc"
 subcategory: ""

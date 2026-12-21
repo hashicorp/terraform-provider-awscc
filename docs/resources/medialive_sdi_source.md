@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_medialive_sdi_source Resource - terraform-provider-awscc"
 subcategory: ""

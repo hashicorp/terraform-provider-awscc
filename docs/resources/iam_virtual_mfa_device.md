@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iam_virtual_mfa_device Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_applicationinsights_application Resource - terraform-provider-awscc"
 subcategory: ""

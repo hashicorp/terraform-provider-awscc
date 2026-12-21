@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_logs_subscription_filter Resource - terraform-provider-awscc"
 subcategory: ""

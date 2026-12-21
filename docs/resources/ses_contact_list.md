@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ses_contact_list Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_stepfunctions_state_machine_alias Resource - terraform-provider-awscc"
 subcategory: ""

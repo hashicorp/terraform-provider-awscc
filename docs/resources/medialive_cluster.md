@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_medialive_cluster Resource - terraform-provider-awscc"
 subcategory: ""

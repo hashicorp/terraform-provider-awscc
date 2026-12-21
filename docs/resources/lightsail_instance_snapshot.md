@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_lightsail_instance_snapshot Resource - terraform-provider-awscc"
 subcategory: ""

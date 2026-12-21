@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_fms_notification_channel Resource - terraform-provider-awscc"
 subcategory: ""

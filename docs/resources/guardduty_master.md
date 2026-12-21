@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_guardduty_master Resource - terraform-provider-awscc"
 subcategory: ""

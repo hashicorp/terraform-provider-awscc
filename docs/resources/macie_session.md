@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_macie_session Resource - terraform-provider-awscc"
 subcategory: ""

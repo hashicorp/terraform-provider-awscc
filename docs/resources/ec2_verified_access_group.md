@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_verified_access_group Resource - terraform-provider-awscc"
 subcategory: ""

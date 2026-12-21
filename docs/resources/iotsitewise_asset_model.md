@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotsitewise_asset_model Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ce_anomaly_monitor Resource - terraform-provider-awscc"
 subcategory: ""

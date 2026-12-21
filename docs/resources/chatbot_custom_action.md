@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_chatbot_custom_action Resource - terraform-provider-awscc"
 subcategory: ""

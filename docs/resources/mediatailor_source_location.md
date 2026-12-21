@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_mediatailor_source_location Resource - terraform-provider-awscc"
 subcategory: ""

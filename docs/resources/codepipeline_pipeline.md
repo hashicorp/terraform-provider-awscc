@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_codepipeline_pipeline Resource - terraform-provider-awscc"
 subcategory: ""

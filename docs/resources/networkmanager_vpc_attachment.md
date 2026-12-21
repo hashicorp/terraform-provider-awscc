@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_networkmanager_vpc_attachment Resource - terraform-provider-awscc"
 subcategory: ""
