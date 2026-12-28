@@ -4,6 +4,8 @@
 package generic
 
 import (
+	"encoding/json"
+	"fmt"
 	"reflect"
 	"testing"
 
@@ -324,5 +326,166 @@ func Test_replaceKeyValueArrayPatchesWithFullReplace_Nested(t *testing.T) {
 				t.Errorf("replaceKeyValueArrayPatchesWithFullReplace() = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func Test_resolveMutuallyExclusiveProperties(t *testing.T) {
+	const (
+		bm = `{"Rules": [{"Name": "r1", "Statement": {"ByteMatchStatement": {"SearchString": %q, "SearchStringBase64": %q, "PositionalConstraint": "CONTAINS"}}}]}`
+		// Two rules; the first rule is deleted below, so the second moves to index 0.
+		twoRules = `{"Rules": [
+			{"Name": "a", "Statement": {"ByteMatchStatement": {"SearchString": "/a", "SearchStringBase64": "L2E="}}},
+			{"Name": "b", "Statement": {"ByteMatchStatement": {"SearchString": "/b", "SearchStringBase64": "L2I="}}}
+		]}`
+		// Rule "b" planned at index 0: the configured member (SearchStringBase64) comes from
+		// the configuration, the computed one (SearchString) from the prior state at index 0.
+		secondRuleMoved = `{"Rules": [
+			{"Name": "b", "Statement": {"ByteMatchStatement": {"SearchString": "/a", "SearchStringBase64": "L2I="}}}
+		]}`
+	)
+	pair := func(s, b64 string) string { return fmt.Sprintf(bm, s, b64) }
+
+	tests := []struct {
+		name     string
+		oldState string
+		newState string
+		patch    []jsonpatch.JsonPatchOperation
+		want     []jsonpatch.JsonPatchOperation
+	}{
+		{
+			name:     "unrelated change drops derived member",
+			oldState: pair("marker", "bWFya2Vy"),
+			newState: pair("marker", "bWFya2Vy"),
+			patch: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Description", Value: "new"},
+			},
+			want: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Description", Value: "new"},
+				{Operation: "remove", Path: "/Rules/0/Statement/ByteMatchStatement/SearchString"},
+			},
+		},
+		{
+			name:     "changing derived member drops the other",
+			oldState: pair("marker", "bWFya2Vy"),
+			newState: pair("changed", "bWFya2Vy"),
+			patch: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Rules/0/Statement/ByteMatchStatement/SearchString", Value: "changed"},
+			},
+			want: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Rules/0/Statement/ByteMatchStatement/SearchString", Value: "changed"},
+				{Operation: "remove", Path: "/Rules/0/Statement/ByteMatchStatement/SearchStringBase64"},
+			},
+		},
+		{
+			name:     "changing canonical member drops derived member",
+			oldState: pair("marker", "bWFya2Vy"),
+			newState: pair("marker", "Y2hhbmdlZA=="),
+			patch: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Rules/0/Statement/ByteMatchStatement/SearchStringBase64", Value: "Y2hhbmdlZA=="},
+			},
+			want: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Rules/0/Statement/ByteMatchStatement/SearchStringBase64", Value: "Y2hhbmdlZA=="},
+				{Operation: "remove", Path: "/Rules/0/Statement/ByteMatchStatement/SearchString"},
+			},
+		},
+		{
+			name:     "both changed is left alone",
+			oldState: pair("marker", "bWFya2Vy"),
+			newState: pair("a", "YQ=="),
+			patch: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Rules/0/Statement/ByteMatchStatement/SearchString", Value: "a"},
+				{Operation: "replace", Path: "/Rules/0/Statement/ByteMatchStatement/SearchStringBase64", Value: "YQ=="},
+			},
+			want: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Rules/0/Statement/ByteMatchStatement/SearchString", Value: "a"},
+				{Operation: "replace", Path: "/Rules/0/Statement/ByteMatchStatement/SearchStringBase64", Value: "YQ=="},
+			},
+		},
+		{
+			name:     "derived change is seen through a whole-array replace",
+			oldState: pair("marker", "bWFya2Vy"),
+			newState: pair("changed", "bWFya2Vy"),
+			patch: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Rules", Value: "..."},
+			},
+			want: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Rules", Value: "..."},
+				{Operation: "remove", Path: "/Rules/0/Statement/ByteMatchStatement/SearchStringBase64"},
+			},
+		},
+		{
+			name:     "removal addresses the element's new index",
+			oldState: twoRules,
+			newState: secondRuleMoved,
+			patch: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Rules", Value: "..."},
+			},
+			want: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Rules", Value: "..."},
+				{Operation: "remove", Path: "/Rules/0/Statement/ByteMatchStatement/SearchString"},
+			},
+		},
+		{
+			name:     "single member present is untouched",
+			oldState: `{"Rules": [{"Statement": {"ByteMatchStatement": {"SearchStringBase64": "bWFya2Vy"}}}]}`,
+			newState: `{"Rules": [{"Statement": {"ByteMatchStatement": {"SearchStringBase64": "bWFya2Vy"}}}]}`,
+			patch: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Description", Value: "new"},
+			},
+			want: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Description", Value: "new"},
+			},
+		},
+		{
+			name:     "invalid new state is a no-op",
+			oldState: pair("marker", "bWFya2Vy"),
+			newState: "not json",
+			patch: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Description", Value: "new"},
+			},
+			want: []jsonpatch.JsonPatchOperation{
+				{Operation: "replace", Path: "/Description", Value: "new"},
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := resolveMutuallyExclusiveProperties(tt.patch, tt.oldState, tt.newState)
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("resolveMutuallyExclusiveProperties() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+// The pair removals must come after every other operation, so that they address the
+// document the patch produces.
+func Test_patchDocument_mutuallyExclusivePropertiesLast(t *testing.T) {
+	oldState := `{"Rules": [
+		{"Name": "a", "Statement": {"ByteMatchStatement": {"SearchString": "/a", "SearchStringBase64": "L2E="}}},
+		{"Name": "b", "Statement": {"ByteMatchStatement": {"SearchString": "/b", "SearchStringBase64": "L2I="}}}
+	]}`
+	newState := `{"Rules": [
+		{"Name": "b", "Statement": {"ByteMatchStatement": {"SearchString": "/a", "SearchStringBase64": "L2I="}}}
+	]}`
+
+	got, err := patchDocument(oldState, newState, nil)
+	if err != nil {
+		t.Fatalf("patchDocument() error = %v", err)
+	}
+
+	var ops []jsonpatch.JsonPatchOperation
+	if err := json.Unmarshal([]byte(got), &ops); err != nil {
+		t.Fatalf("unmarshal %s: %v", got, err)
+	}
+	want := jsonpatch.JsonPatchOperation{Operation: "remove", Path: "/Rules/0/Statement/ByteMatchStatement/SearchString"}
+	if len(ops) == 0 || !reflect.DeepEqual(ops[len(ops)-1], want) {
+		t.Fatalf("patchDocument() = %s, want it to end with %v", got, want)
+	}
+	for _, op := range ops[:len(ops)-1] {
+		if op.Path == want.Path && op.Operation == "remove" {
+			t.Errorf("patchDocument() = %s, removes %s twice", got, want.Path)
+		}
 	}
 }
