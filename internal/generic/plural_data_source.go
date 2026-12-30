@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	tfcloudcontrol "github.com/hashicorp/terraform-provider-awscc/internal/service/cloudcontrol"
+	"github.com/hashicorp/terraform-provider-awscc/internal/tfresource"
 )
 
 // NewPluralDataSource returns a new plural DataSource from the specified variadic list of functional options.
@@ -71,7 +72,10 @@ func (pd *genericPluralDataSource) Read(ctx context.Context, _ datasource.ReadRe
 
 	descriptions, err := pd.list(ctx, conn)
 
-	if err != nil {
+	// A plural data source that matches no resources is not an error condition.
+	// Return a successful read with an empty collection so configurations can
+	// use the result for discovery and conditional logic.
+	if err != nil && !tfresource.NotFound(err) {
 		response.Diagnostics.Append(ServiceOperationErrorDiag("CloudControl", "ListResources", err))
 
 		return
