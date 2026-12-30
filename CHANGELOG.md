@@ -1,5 +1,9 @@
 ## 1.113.0 (Unreleased)
 
+BUG FIXES:
+
+* provider: Plural (list) data sources now return an empty collection instead of an error when no matching resources exist
+
 ## 1.112.0 (Unreleased)
 
 FEATURES:
