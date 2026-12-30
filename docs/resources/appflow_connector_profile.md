@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_appflow_connector_profile Resource - terraform-provider-awscc"
 subcategory: ""

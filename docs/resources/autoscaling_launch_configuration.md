@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_autoscaling_launch_configuration Resource - terraform-provider-awscc"
 subcategory: ""

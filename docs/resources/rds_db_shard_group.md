@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_rds_db_shard_group Resource - terraform-provider-awscc"
 subcategory: ""

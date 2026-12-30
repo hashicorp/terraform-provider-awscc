@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_devopsguru_notification_channel Resource - terraform-provider-awscc"
 subcategory: ""

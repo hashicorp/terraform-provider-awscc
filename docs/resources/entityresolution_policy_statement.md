@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_entityresolution_policy_statement Resource - terraform-provider-awscc"
 subcategory: ""

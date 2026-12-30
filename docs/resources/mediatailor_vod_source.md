@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_mediatailor_vod_source Resource - terraform-provider-awscc"
 subcategory: ""

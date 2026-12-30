@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_organizations_policy Resource - terraform-provider-awscc"
 subcategory: ""

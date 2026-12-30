@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_entityresolution_schema_mapping Resource - terraform-provider-awscc"
 subcategory: ""

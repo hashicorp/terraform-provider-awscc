@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_connect_user Resource - terraform-provider-awscc"
 subcategory: ""

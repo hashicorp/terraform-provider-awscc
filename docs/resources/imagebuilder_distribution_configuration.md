@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_imagebuilder_distribution_configuration Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_codestarnotifications_notification_rule Resource - terraform-provider-awscc"
 subcategory: ""

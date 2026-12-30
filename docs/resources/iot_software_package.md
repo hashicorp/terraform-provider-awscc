@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iot_software_package Resource - terraform-provider-awscc"
 subcategory: ""

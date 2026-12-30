@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_transfer_connector Resource - terraform-provider-awscc"
 subcategory: ""

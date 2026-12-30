@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_s3tables_table_bucket Resource - terraform-provider-awscc"
 subcategory: ""

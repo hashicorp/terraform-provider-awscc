@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_vpn_connection_route Resource - terraform-provider-awscc"
 subcategory: ""

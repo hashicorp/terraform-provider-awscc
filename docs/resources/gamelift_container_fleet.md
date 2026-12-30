@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_gamelift_container_fleet Resource - terraform-provider-awscc"
 subcategory: ""

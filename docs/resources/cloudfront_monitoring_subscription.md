@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cloudfront_monitoring_subscription Resource - terraform-provider-awscc"
 subcategory: ""

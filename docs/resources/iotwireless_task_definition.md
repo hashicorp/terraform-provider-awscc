@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotwireless_task_definition Resource - terraform-provider-awscc"
 subcategory: ""

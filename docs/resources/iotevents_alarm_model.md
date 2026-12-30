@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotevents_alarm_model Resource - terraform-provider-awscc"
 subcategory: ""

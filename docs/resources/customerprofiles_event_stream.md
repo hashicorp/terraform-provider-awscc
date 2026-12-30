@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_customerprofiles_event_stream Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_invoicing_invoice_unit Resource - terraform-provider-awscc"
 subcategory: ""

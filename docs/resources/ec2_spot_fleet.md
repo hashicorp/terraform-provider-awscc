@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_spot_fleet Resource - terraform-provider-awscc"
 subcategory: ""

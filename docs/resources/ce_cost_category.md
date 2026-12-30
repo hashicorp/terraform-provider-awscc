@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ce_cost_category Resource - terraform-provider-awscc"
 subcategory: ""

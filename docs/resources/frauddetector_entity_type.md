@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_frauddetector_entity_type Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_guardduty_publishing_destination Resource - terraform-provider-awscc"
 subcategory: ""

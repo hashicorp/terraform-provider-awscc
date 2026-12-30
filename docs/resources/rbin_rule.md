@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_rbin_rule Resource - terraform-provider-awscc"
 subcategory: ""

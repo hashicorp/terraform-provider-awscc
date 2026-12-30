@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_elasticache_global_replication_group Resource - terraform-provider-awscc"
 subcategory: ""

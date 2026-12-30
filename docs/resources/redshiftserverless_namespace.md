@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_redshiftserverless_namespace Resource - terraform-provider-awscc"
 subcategory: ""

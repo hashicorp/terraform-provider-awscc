@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_fsx_data_repository_association Resource - terraform-provider-awscc"
 subcategory: ""

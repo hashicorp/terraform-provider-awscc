@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_wisdom_knowledge_base Resource - terraform-provider-awscc"
 subcategory: ""

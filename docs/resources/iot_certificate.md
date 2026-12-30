@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iot_certificate Resource - terraform-provider-awscc"
 subcategory: ""

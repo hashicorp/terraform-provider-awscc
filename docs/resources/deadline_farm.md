@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_deadline_farm Resource - terraform-provider-awscc"
 subcategory: ""

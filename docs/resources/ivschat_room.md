@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ivschat_room Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_batch_job_definition Resource - terraform-provider-awscc"
 subcategory: ""

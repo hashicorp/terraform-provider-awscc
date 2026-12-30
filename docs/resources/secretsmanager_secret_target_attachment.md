@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_secretsmanager_secret_target_attachment Resource - terraform-provider-awscc"
 subcategory: ""

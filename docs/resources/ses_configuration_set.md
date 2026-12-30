@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ses_configuration_set Resource - terraform-provider-awscc"
 subcategory: ""

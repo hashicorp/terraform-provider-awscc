@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_internetmonitor_monitor Resource - terraform-provider-awscc"
 subcategory: ""

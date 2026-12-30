@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cloudfront_origin_access_control Resource - terraform-provider-awscc"
 subcategory: ""

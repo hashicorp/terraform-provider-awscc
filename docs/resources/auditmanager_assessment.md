@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_auditmanager_assessment Resource - terraform-provider-awscc"
 subcategory: ""

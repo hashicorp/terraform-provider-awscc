@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_appstream_app_block Resource - terraform-provider-awscc"
 subcategory: ""

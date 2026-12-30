@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_emr_studio Resource - terraform-provider-awscc"
 subcategory: ""

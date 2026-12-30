@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_xray_transaction_search_config Resource - terraform-provider-awscc"
 subcategory: ""

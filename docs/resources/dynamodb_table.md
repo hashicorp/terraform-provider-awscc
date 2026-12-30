@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_dynamodb_table Resource - terraform-provider-awscc"
 subcategory: ""

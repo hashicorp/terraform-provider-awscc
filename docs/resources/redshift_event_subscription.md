@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_redshift_event_subscription Resource - terraform-provider-awscc"
 subcategory: ""

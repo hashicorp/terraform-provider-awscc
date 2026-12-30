@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_sagemaker_space Resource - terraform-provider-awscc"
 subcategory: ""

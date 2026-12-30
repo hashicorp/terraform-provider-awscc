@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_datasync_task Resource - terraform-provider-awscc"
 subcategory: ""

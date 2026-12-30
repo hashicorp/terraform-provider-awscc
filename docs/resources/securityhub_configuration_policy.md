@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_securityhub_configuration_policy Resource - terraform-provider-awscc"
 subcategory: ""

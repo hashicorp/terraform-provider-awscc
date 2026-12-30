@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_servicecatalogappregistry_application Resource - terraform-provider-awscc"
 subcategory: ""

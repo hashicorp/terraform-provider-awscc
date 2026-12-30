@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_location_tracker_consumer Resource - terraform-provider-awscc"
 subcategory: ""

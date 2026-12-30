@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_codeartifact_domain Resource - terraform-provider-awscc"
 subcategory: ""

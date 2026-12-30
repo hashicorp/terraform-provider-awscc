@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_kendra_faq Resource - terraform-provider-awscc"
 subcategory: ""

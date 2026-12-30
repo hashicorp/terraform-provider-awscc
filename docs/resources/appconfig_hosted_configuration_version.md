@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_appconfig_hosted_configuration_version Resource - terraform-provider-awscc"
 subcategory: ""

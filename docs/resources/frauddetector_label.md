@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_frauddetector_label Resource - terraform-provider-awscc"
 subcategory: ""

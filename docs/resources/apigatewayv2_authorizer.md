@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_apigatewayv2_authorizer Resource - terraform-provider-awscc"
 subcategory: ""

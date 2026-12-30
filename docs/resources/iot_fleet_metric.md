@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iot_fleet_metric Resource - terraform-provider-awscc"
 subcategory: ""

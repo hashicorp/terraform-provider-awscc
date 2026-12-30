@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iottwinmaker_sync_job Resource - terraform-provider-awscc"
 subcategory: ""

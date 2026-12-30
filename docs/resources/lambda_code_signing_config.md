@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_lambda_code_signing_config Resource - terraform-provider-awscc"
 subcategory: ""

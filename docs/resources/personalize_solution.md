@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_personalize_solution Resource - terraform-provider-awscc"
 subcategory: ""

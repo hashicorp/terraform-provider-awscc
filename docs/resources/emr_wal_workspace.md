@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_emr_wal_workspace Resource - terraform-provider-awscc"
 subcategory: ""

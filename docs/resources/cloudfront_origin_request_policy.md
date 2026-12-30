@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cloudfront_origin_request_policy Resource - terraform-provider-awscc"
 subcategory: ""

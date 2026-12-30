@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_redshift_scheduled_action Resource - terraform-provider-awscc"
 subcategory: ""

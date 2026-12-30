@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iot_topic_rule_destination Resource - terraform-provider-awscc"
 subcategory: ""

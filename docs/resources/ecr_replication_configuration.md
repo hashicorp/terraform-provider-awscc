@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ecr_replication_configuration Resource - terraform-provider-awscc"
 subcategory: ""

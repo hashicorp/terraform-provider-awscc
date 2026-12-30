@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_networkfirewall_tls_inspection_configuration Resource - terraform-provider-awscc"
 subcategory: ""

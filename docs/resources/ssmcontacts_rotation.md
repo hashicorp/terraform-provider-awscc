@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ssmcontacts_rotation Resource - terraform-provider-awscc"
 subcategory: ""

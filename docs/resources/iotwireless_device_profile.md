@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotwireless_device_profile Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_events_endpoint Resource - terraform-provider-awscc"
 subcategory: ""

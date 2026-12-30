@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_route53_cidr_collection Resource - terraform-provider-awscc"
 subcategory: ""

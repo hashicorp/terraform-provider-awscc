@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_sagemaker_studio_lifecycle_config Resource - terraform-provider-awscc"
 subcategory: ""

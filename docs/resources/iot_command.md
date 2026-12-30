@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iot_command Resource - terraform-provider-awscc"
 subcategory: ""

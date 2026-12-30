@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iot_authorizer Resource - terraform-provider-awscc"
 subcategory: ""

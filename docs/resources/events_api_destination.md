@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_events_api_destination Resource - terraform-provider-awscc"
 subcategory: ""

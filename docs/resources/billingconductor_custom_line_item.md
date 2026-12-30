@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_billingconductor_custom_line_item Resource - terraform-provider-awscc"
 subcategory: ""

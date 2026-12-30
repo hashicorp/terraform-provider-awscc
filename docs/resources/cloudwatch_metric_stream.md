@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cloudwatch_metric_stream Resource - terraform-provider-awscc"
 subcategory: ""

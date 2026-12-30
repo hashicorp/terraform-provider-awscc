@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ses_dedicated_ip_pool Resource - terraform-provider-awscc"
 subcategory: ""

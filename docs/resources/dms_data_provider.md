@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_dms_data_provider Resource - terraform-provider-awscc"
 subcategory: ""

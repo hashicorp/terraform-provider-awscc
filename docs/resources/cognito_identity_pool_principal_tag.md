@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cognito_identity_pool_principal_tag Resource - terraform-provider-awscc"
 subcategory: ""

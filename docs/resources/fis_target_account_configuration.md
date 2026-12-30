@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_fis_target_account_configuration Resource - terraform-provider-awscc"
 subcategory: ""

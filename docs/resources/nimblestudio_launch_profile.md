@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_nimblestudio_launch_profile Resource - terraform-provider-awscc"
 subcategory: ""

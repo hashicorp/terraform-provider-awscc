@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_sagemaker_inference_experiment Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iot_thing_group Resource - terraform-provider-awscc"
 subcategory: ""

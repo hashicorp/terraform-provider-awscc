@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_backup_logically_air_gapped_backup_vault Resource - terraform-provider-awscc"
 subcategory: ""

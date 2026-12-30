@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_appsync_channel_namespace Resource - terraform-provider-awscc"
 subcategory: ""

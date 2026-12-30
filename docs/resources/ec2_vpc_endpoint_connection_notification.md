@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_vpc_endpoint_connection_notification Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_location_place_index Resource - terraform-provider-awscc"
 subcategory: ""

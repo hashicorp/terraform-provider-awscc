@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_vpc_block_public_access_options Resource - terraform-provider-awscc"
 subcategory: ""

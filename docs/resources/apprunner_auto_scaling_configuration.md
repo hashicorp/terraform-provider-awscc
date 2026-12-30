@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_apprunner_auto_scaling_configuration Resource - terraform-provider-awscc"
 subcategory: ""

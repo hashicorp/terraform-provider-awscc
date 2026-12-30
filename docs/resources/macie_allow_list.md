@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_macie_allow_list Resource - terraform-provider-awscc"
 subcategory: ""

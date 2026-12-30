@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_elasticloadbalancingv2_trust_store Resource - terraform-provider-awscc"
 subcategory: ""

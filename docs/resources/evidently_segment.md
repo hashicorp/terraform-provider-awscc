@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_evidently_segment Resource - terraform-provider-awscc"
 subcategory: ""

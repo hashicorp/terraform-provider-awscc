@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_networkmanager_direct_connect_gateway_attachment Resource - terraform-provider-awscc"
 subcategory: ""

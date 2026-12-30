@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_kinesisvideo_signaling_channel Resource - terraform-provider-awscc"
 subcategory: ""

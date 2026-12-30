@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_inspector_assessment_target Resource - terraform-provider-awscc"
 subcategory: ""

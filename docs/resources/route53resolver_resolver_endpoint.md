@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_route53resolver_resolver_endpoint Resource - terraform-provider-awscc"
 subcategory: ""

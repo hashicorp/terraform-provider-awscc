@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cleanrooms_configured_table Resource - terraform-provider-awscc"
 subcategory: ""

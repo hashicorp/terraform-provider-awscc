@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_route53_key_signing_key Resource - terraform-provider-awscc"
 subcategory: ""

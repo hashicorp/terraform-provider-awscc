@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_datazone_connection Resource - terraform-provider-awscc"
 subcategory: ""

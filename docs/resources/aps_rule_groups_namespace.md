@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_aps_rule_groups_namespace Resource - terraform-provider-awscc"
 subcategory: ""

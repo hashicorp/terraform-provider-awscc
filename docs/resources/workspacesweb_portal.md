@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_workspacesweb_portal Resource - terraform-provider-awscc"
 subcategory: ""

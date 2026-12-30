@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_directoryservice_simple_ad Resource - terraform-provider-awscc"
 subcategory: ""

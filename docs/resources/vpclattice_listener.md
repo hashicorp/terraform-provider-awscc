@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_vpclattice_listener Resource - terraform-provider-awscc"
 subcategory: ""

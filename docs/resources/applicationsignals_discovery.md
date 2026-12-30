@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_applicationsignals_discovery Resource - terraform-provider-awscc"
 subcategory: ""

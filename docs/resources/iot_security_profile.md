@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iot_security_profile Resource - terraform-provider-awscc"
 subcategory: ""

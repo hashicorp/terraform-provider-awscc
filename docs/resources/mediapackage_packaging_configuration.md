@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_mediapackage_packaging_configuration Resource - terraform-provider-awscc"
 subcategory: ""

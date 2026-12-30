@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_fms_policy Resource - terraform-provider-awscc"
 subcategory: ""

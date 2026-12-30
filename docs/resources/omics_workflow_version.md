@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_omics_workflow_version Resource - terraform-provider-awscc"
 subcategory: ""

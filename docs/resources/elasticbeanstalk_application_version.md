@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_elasticbeanstalk_application_version Resource - terraform-provider-awscc"
 subcategory: ""

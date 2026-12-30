@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_detective_organization_admin Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_connect_traffic_distribution_group Resource - terraform-provider-awscc"
 subcategory: ""

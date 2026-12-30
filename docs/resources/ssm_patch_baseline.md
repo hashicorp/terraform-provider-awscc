@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ssm_patch_baseline Resource - terraform-provider-awscc"
 subcategory: ""

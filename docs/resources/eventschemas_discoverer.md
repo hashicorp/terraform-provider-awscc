@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_eventschemas_discoverer Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_batch_consumable_resource Resource - terraform-provider-awscc"
 subcategory: ""

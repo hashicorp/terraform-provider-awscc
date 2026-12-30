@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ivs_playback_restriction_policy Resource - terraform-provider-awscc"
 subcategory: ""

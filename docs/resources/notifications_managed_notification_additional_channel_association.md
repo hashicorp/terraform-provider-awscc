@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_notifications_managed_notification_additional_channel_association Resource - terraform-provider-awscc"
 subcategory: ""

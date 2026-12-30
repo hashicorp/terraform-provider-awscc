@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_sagemaker_device Resource - terraform-provider-awscc"
 subcategory: ""

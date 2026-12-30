@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_backup_restore_testing_selection Resource - terraform-provider-awscc"
 subcategory: ""

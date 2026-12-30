@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_autoscaling_scaling_policy Resource - terraform-provider-awscc"
 subcategory: ""

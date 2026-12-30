@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_budgets_budgets_action Resource - terraform-provider-awscc"
 subcategory: ""

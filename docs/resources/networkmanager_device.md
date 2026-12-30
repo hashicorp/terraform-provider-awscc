@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_networkmanager_device Resource - terraform-provider-awscc"
 subcategory: ""

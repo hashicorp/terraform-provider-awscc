@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_arczonalshift_autoshift_observer_notification_status Resource - terraform-provider-awscc"
 subcategory: ""

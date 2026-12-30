@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_devopsguru_resource_collection Resource - terraform-provider-awscc"
 subcategory: ""

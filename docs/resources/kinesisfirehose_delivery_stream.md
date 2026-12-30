@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_kinesisfirehose_delivery_stream Resource - terraform-provider-awscc"
 subcategory: ""

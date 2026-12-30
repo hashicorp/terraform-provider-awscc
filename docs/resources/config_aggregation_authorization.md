@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_config_aggregation_authorization Resource - terraform-provider-awscc"
 subcategory: ""

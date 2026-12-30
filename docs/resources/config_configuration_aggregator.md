@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_config_configuration_aggregator Resource - terraform-provider-awscc"
 subcategory: ""

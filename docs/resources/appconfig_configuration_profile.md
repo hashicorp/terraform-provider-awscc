@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_appconfig_configuration_profile Resource - terraform-provider-awscc"
 subcategory: ""

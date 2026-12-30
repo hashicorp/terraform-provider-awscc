@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ivs_public_key Resource - terraform-provider-awscc"
 subcategory: ""

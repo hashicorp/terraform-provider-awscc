@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_connect_predefined_attribute Resource - terraform-provider-awscc"
 subcategory: ""

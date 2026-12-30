@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ivschat_logging_configuration Resource - terraform-provider-awscc"
 subcategory: ""

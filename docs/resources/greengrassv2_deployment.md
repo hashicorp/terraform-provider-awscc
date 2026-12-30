@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_greengrassv2_deployment Resource - terraform-provider-awscc"
 subcategory: ""

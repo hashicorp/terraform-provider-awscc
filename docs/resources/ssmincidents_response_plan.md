@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ssmincidents_response_plan Resource - terraform-provider-awscc"
 subcategory: ""

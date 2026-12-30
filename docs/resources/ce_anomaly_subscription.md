@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ce_anomaly_subscription Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_transfer_certificate Resource - terraform-provider-awscc"
 subcategory: ""

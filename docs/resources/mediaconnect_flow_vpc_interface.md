@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_mediaconnect_flow_vpc_interface Resource - terraform-provider-awscc"
 subcategory: ""

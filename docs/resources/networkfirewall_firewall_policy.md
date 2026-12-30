@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_networkfirewall_firewall_policy Resource - terraform-provider-awscc"
 subcategory: ""

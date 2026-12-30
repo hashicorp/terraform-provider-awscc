@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cognito_identity_pool_role_attachment Resource - terraform-provider-awscc"
 subcategory: ""

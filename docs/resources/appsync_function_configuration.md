@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_appsync_function_configuration Resource - terraform-provider-awscc"
 subcategory: ""

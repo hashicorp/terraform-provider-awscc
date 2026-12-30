@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_sns_subscription Resource - terraform-provider-awscc"
 subcategory: ""

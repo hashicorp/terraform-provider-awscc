@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_medialive_event_bridge_rule_template_group Resource - terraform-provider-awscc"
 subcategory: ""

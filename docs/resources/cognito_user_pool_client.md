@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cognito_user_pool_client Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_deadline_license_endpoint Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cur_report_definition Resource - terraform-provider-awscc"
 subcategory: ""

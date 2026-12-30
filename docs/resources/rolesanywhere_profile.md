@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_rolesanywhere_profile Resource - terraform-provider-awscc"
 subcategory: ""

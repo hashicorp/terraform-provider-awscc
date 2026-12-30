@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_apprunner_observability_configuration Resource - terraform-provider-awscc"
 subcategory: ""

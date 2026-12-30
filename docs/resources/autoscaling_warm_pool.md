@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_autoscaling_warm_pool Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_sagemaker_image_version Resource - terraform-provider-awscc"
 subcategory: ""

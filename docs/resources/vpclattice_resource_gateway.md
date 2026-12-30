@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_vpclattice_resource_gateway Resource - terraform-provider-awscc"
 subcategory: ""

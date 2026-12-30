@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_appconfig_deployment_strategy Resource - terraform-provider-awscc"
 subcategory: ""

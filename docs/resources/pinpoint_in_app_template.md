@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_pinpoint_in_app_template Resource - terraform-provider-awscc"
 subcategory: ""

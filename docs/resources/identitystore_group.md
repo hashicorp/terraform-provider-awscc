@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_identitystore_group Resource - terraform-provider-awscc"
 subcategory: ""

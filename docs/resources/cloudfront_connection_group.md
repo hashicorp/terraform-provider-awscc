@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cloudfront_connection_group Resource - terraform-provider-awscc"
 subcategory: ""

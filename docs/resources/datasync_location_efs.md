@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_datasync_location_efs Resource - terraform-provider-awscc"
 subcategory: ""

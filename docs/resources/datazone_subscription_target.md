@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_datazone_subscription_target Resource - terraform-provider-awscc"
 subcategory: ""

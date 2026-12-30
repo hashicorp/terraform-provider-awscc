@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_s3_access_grants_instance Resource - terraform-provider-awscc"
 subcategory: ""

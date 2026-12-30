@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_sagemaker_data_quality_job_definition Resource - terraform-provider-awscc"
 subcategory: ""

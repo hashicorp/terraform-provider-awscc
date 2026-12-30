@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_transit_gateway_route_table Resource - terraform-provider-awscc"
 subcategory: ""

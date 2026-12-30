@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ses_vdm_attributes Resource - terraform-provider-awscc"
 subcategory: ""

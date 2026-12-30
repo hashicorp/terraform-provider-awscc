@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cloudfront_realtime_log_config Resource - terraform-provider-awscc"
 subcategory: ""

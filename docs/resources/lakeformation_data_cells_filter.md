@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_lakeformation_data_cells_filter Resource - terraform-provider-awscc"
 subcategory: ""

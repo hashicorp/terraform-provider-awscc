@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_route Resource - terraform-provider-awscc"
 subcategory: ""

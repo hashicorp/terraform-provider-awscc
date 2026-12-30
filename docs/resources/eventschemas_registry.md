@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_eventschemas_registry Resource - terraform-provider-awscc"
 subcategory: ""

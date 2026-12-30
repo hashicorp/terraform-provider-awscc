@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_route53resolver_resolver_query_logging_config Resource - terraform-provider-awscc"
 subcategory: ""

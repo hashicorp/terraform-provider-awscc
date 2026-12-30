@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_nimblestudio_studio_component Resource - terraform-provider-awscc"
 subcategory: ""

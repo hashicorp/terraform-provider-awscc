@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_evidently_launch Resource - terraform-provider-awscc"
 subcategory: ""

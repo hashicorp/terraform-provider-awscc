@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_mediapackage_asset Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_codepipeline_custom_action_type Resource - terraform-provider-awscc"
 subcategory: ""

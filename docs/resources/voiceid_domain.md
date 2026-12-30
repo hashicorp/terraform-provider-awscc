@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_voiceid_domain Resource - terraform-provider-awscc"
 subcategory: ""

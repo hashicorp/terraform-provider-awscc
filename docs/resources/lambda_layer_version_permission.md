@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_lambda_layer_version_permission Resource - terraform-provider-awscc"
 subcategory: ""

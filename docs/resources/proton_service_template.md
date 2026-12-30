@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_proton_service_template Resource - terraform-provider-awscc"
 subcategory: ""

@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ec2_subnet_cidr_block Resource - terraform-provider-awscc"
 subcategory: ""

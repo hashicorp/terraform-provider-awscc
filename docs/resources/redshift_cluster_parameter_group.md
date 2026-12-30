@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_redshift_cluster_parameter_group Resource - terraform-provider-awscc"
 subcategory: ""

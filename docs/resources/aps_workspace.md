@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_aps_workspace Resource - terraform-provider-awscc"
 subcategory: ""

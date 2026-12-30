@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_omics_reference_store Resource - terraform-provider-awscc"
 subcategory: ""

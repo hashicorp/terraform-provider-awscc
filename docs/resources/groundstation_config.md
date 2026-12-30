@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_groundstation_config Resource - terraform-provider-awscc"
 subcategory: ""

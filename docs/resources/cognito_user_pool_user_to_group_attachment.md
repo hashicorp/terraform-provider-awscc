@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_cognito_user_pool_user_to_group_attachment Resource - terraform-provider-awscc"
 subcategory: ""

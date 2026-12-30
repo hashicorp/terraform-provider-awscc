@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_ses_email_identity Resource - terraform-provider-awscc"
 subcategory: ""

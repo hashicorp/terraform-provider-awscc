@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_vpclattice_access_log_subscription Resource - terraform-provider-awscc"
 subcategory: ""

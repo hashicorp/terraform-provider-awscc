@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_wisdom_ai_agent_version Resource - terraform-provider-awscc"
 subcategory: ""

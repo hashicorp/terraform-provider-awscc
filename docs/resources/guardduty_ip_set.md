@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_guardduty_ip_set Resource - terraform-provider-awscc"
 subcategory: ""

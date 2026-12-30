@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_iotfleetwise_model_manifest Resource - terraform-provider-awscc"
 subcategory: ""

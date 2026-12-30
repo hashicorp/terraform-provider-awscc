@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_codeconnections_connection Resource - terraform-provider-awscc"
 subcategory: ""

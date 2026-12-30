@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_mediatailor_live_source Resource - terraform-provider-awscc"
 subcategory: ""

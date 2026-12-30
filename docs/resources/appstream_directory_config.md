@@ -1,4 +1,3 @@
-
 ---
 page_title: "awscc_appstream_directory_config Resource - terraform-provider-awscc"
 subcategory: ""
